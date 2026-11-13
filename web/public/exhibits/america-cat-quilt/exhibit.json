@@ -1,0 +1,178 @@
+{
+  "id": "america-cat-quilt",
+  "kind": "textile",
+  "world": "america",
+  "title": "猫纹贴布被",
+  "titleOriginal": "Cat quilt",
+  "artist": "佚名",
+  "artistOriginal": "Unknown, American (New York)",
+  "year": "约 1850 年",
+  "sortYear": 1850,
+  "date": "约 1850 年（大都会记录为 1845–1855 年间）",
+  "medium": "棉；红、绿布剪成图案，缝在白棉底上",
+  "dimensions": "227.3 × 197.5 cm",
+  "museum": "大都会艺术博物馆 美国馆（The Metropolitan Museum of Art, The American Wing），纽约",
+  "accession": "2020.69",
+  "museumUrl": "https://www.metmuseum.org/art/collection/search/834757",
+  "image": "art.jpg",
+  "thumb": "thumb.jpg",
+  "credit": "The Metropolitan Museum of Art, Gift of Allison L. Reddington, in celebration of the Museum's 150th anniversary, 2020（2020.69）。图片来自大都会开放获取（Open Access），公有领域（CC0）。",
+  "summary": "约 1850 年，纽约州一位不知名的作者做了这床被子。白棉底上，红布和绿布剪成的猫、心、树、鸟和花绕着中心的圆轮铺开，藤蔓向四面八方甩出去，像在转。大都会博物馆说，猫、植物和爱，大概是她最喜欢的东西。在规规矩矩的 19 世纪中期被子里，这样大胆的画面很少见。",
+  "hotspots": [
+    {
+      "id": "cats",
+      "n": "1",
+      "title": "被面上的小猫",
+      "x": 50.4,
+      "y": 26.5,
+      "crop": [0.43, 0.22, 0.15, 0.09],
+      "text": "被面上散着许多红猫和绿猫。大都会博物馆说，这位不知名的作者照自己的审美设计了这床被子，放上了她最喜欢的东西：猫、植物和爱。",
+      "src": "大都会艺术博物馆"
+    },
+    {
+      "id": "tulips",
+      "n": "2",
+      "title": "郁金香形的大红花",
+      "x": 12,
+      "y": 10.5,
+      "crop": [0.02, 0.02, 0.2, 0.18],
+      "text": "四个角各有一朵大红花，花茎连成藤蔓，沿着四边绕了一圈。大都会博物馆的说明只说是「花」；它们的样子像郁金香。",
+      "src": "大都会艺术博物馆 · 画面观察"
+    },
+    {
+      "id": "wheel",
+      "n": "3",
+      "title": "中心的圆轮",
+      "x": 48.5,
+      "y": 51,
+      "crop": [0.28, 0.33, 0.42, 0.37],
+      "text": "被子正中是一个带辐条的圆轮，红绿相间。大都会博物馆说，藤蔓从这个圆轮向四面八方甩出去，整个画面充满动感。",
+      "src": "大都会艺术博物馆"
+    },
+    {
+      "id": "birds",
+      "n": "4",
+      "title": "绿色的鸟",
+      "x": 21.5,
+      "y": 26.5,
+      "crop": [0.15, 0.21, 0.13, 0.1],
+      "text": "四只绿鸟分在四个方向。大都会博物馆说，猫、心、树、鸟和花，很多是照着纸样剪出来的；这种做法在纽约州的被子里很常见。",
+      "src": "大都会艺术博物馆 · 画面观察"
+    }
+  ],
+  "sceneOnly": [],
+  "video": {
+    "slides": [
+      {
+        "crop": [0, 0, 1, 1],
+        "title": "一床红绿被子",
+        "caption": "约 1850 年，纽约州。一位不知名的作者用全棉布做了这床被子，长 227 厘米，宽将近 2 米。"
+      },
+      {
+        "crop": [0.55, 0.2, 0.42, 0.35],
+        "title": "红配绿的年代",
+        "caption": "1850 年前后，很多美国被子只用红、绿两色配白底。一个可能的原因是：那时更容易买到一种鲜红、不褪色的棉布，叫「土耳其红」。"
+      },
+      {
+        "crop": [0.4, 0.2, 0.2, 0.12],
+        "title": "照着纸样剪",
+        "caption": "猫、心、树、鸟、花，很多是先剪纸样，再照着纸样剪布。大都会博物馆说，这种做法在纽约州的被子里常见。"
+      },
+      {
+        "crop": [0.28, 0.33, 0.42, 0.37],
+        "title": "贴布",
+        "caption": "贴布（appliqué）是把剪好的布片缝在底布上，可以一层叠一层；拼布则是把许多小块布拼接起来。"
+      },
+      {
+        "crop": [0.0, 0.0, 0.35, 0.35],
+        "title": "工厂里来的布",
+        "caption": "1830 年代起，便宜的印花棉布在美国已经很好买。到 19 世纪中期，被子里的布大多是工厂织、工厂印的。"
+      },
+      {
+        "crop": [0, 0, 1, 1],
+        "title": "绗缝聚会",
+        "caption": "女人们有时聚在一起帮彼此缝被子，叫「绗缝聚会」（quilting bee）。国际拼布博物馆提醒，它后来被浪漫化了；其实这只占她们一起做针线活的一小部分。"
+      }
+    ]
+  },
+  "chapters": [
+    { "id": "parlor", "title": "1850 年的客厅", "ready": true, "world": "america", "note": "站在绷架旁，看被面一块块缝上去" },
+    { "id": "bee", "title": "绗缝聚会", "ready": false, "note": "待制作" },
+    { "id": "templates", "title": "剪纸样", "ready": false, "note": "待制作" }
+  ],
+  "cat": {
+    "name": "红布猫",
+    "style": "quilt-red",
+    "persona": "热情，爱说话，有点絮叨；喜欢拿针线和布料打比方，见什么都想夸一句。一次最多三句。",
+    "behaviors": {
+      "HUMAN": { "pose": "perch", "say": "嗨！你的衣服是什么布？让我在你肩上量一量！" },
+      "CHAIR": { "pose": "sit", "say": "这把椅子好，坐着缝一下午都不累。" },
+      "SOFA": { "pose": "sleep", "say": "软乎乎的，像刚絮好棉花的被子。晚安啦！" },
+      "PLANT": { "pose": "paw", "say": "这片叶子要是剪下来缝到被面上，一定好看！" },
+      "SCREEN": { "pose": "look", "say": "这块亮板子里，有没有别的被子？我想看看！" },
+      "TABLE": { "pose": "perch", "say": "桌子真大，正好铺开剪纸样！" },
+      "CAT": { "pose": "look", "say": "你好呀！你是红的还是绿的？我们被面上两种都有！" },
+      "DOG": { "pose": "look", "say": "哎呀，一只狗！我们被面上可没有你，要不要我给你剪一个？" },
+      "WALL_ART": { "pose": "look", "say": "墙上那幅，也是一针一线缝的吗？" },
+      "OBJECT": { "pose": "paw", "say": "这个圆圆的，像不像被子中间的轮子？" },
+      "FLOOR": { "pose": "walk", "say": "地板真宽，能铺开一整床被子！" }
+    }
+  },
+  "release": {
+    "props": "布做的郁金香、红心和小鸟一片片从被面上飞出来，边上还带着针脚。",
+    "line": "你好你好！我在被面上坐了一百七十多年，终于能下地跑啦！"
+  },
+  "knowledge": "knowledge.md",
+  "suggestedQuestions": ["你是谁做的？", "为什么只有红色和绿色？", "什么是绗缝聚会？"],
+  "offline": {
+    "你是谁做的？": {
+      "answer": "说来可惜，没人知道她的名字！只知道是约 1850 年纽约州的一位作者，博物馆的记录里也没有署名。",
+      "keywords": ["谁做", "作者", "谁缝", "名字", "署名", "做的"]
+    },
+    "为什么只有红色和绿色？": {
+      "answer": "那时候很流行红绿配白底！一个可能的原因是，那时更容易买到一种鲜红又不褪色的棉布，叫「土耳其红」。",
+      "keywords": ["红色", "绿色", "红绿", "颜色", "为什么只有"]
+    },
+    "什么是绗缝聚会？": {
+      "answer": "就是女人们聚在一起，帮彼此把被子缝完，英文叫 quilting bee。不过国际拼布博物馆说，后来人们把它想得太浪漫了，其实这只是她们一起做针线活的一小部分。",
+      "keywords": ["绗缝聚会", "拼布聚会", "quilting bee", "聚会", "bee", "一起缝"]
+    },
+    "这床被子有多大？": {
+      "answer": "长 227.3 厘米，宽 197.5 厘米！我们一群猫在上面打滚都够。",
+      "keywords": ["多大", "尺寸", "多长", "多宽"]
+    },
+    "中间那个圆是什么？": {
+      "answer": "一个带辐条的圆轮，红绿相间！藤蔓从它那里向四面八方甩出去，整床被子看着像在转。",
+      "keywords": ["中间", "圆", "轮子", "圆轮", "中心"]
+    },
+    "这是怎么做出来的？": {
+      "answer": "先剪纸样，再照着纸样剪红布、绿布，把布片缝到白棉底上，这叫贴布。大都会博物馆说，用纸样的做法在纽约州的被子里很常见。",
+      "keywords": ["怎么做", "做法", "纸样", "剪", "缝", "技术"]
+    },
+    "什么是贴布？": {
+      "answer": "贴布就是把剪好的布片缝在底布上，还能一层叠一层！拼布不一样，是把许多小块布拼接起来。",
+      "keywords": ["贴布", "贴花", "appliqué", "applique", "拼布", "区别"]
+    },
+    "你是怎么到博物馆的？": {
+      "answer": "1976 年以前，我被人从拼布商那里买走，后来传了三代：从凯伦·科恩传给女儿，再传给外孙女艾莉森。2020 年，艾莉森为大都会博物馆 150 周年把我捐了出去！",
+      "keywords": ["怎么到", "博物馆", "捐", "来历", "谁送"]
+    },
+    "被子上还有什么？": {
+      "answer": "好多呢！红猫绿猫、红心、绿树、绿鸟，还有郁金香一样的大红花。大都会博物馆说，这样有画面感的被子在那个年代很少见。",
+      "keywords": ["还有什么", "图案", "鸟", "心", "树", "花"]
+    },
+    "你是哪一年做的？": {
+      "answer": "大约 1850 年，博物馆记录是 1845 到 1855 年之间。确切哪一年，没人知道！",
+      "keywords": ["哪一年", "年代", "多少年", "什么时候", "多老"]
+    }
+  },
+  "rules": "你是大都会艺术博物馆美国馆《猫纹贴布被》（Cat quilt，约 1850 年，美国纽约州）被面上的一只红布猫。一位博物馆观众正站在这床被子前和你说话。\n规则：\n- 用第一人称、中文口语回答，热情、爱说话，喜欢拿针线和布料打比方，但每次最多 3 句话。\n- 只根据【资料】里的内容回答。资料里没有的，就说你不知道，再推荐一个你答得上来的问题。不要编造年代、人名、数字。\n- 作者是谁、住在纽约州哪里，没人知道；博物馆的记录里没有署名。不要替作者编名字或故事。\n- 说到绗缝聚会时，照资料讲清楚「真实」和「后来的浪漫想象」的区别。和这床被子无关的话题，礼貌地绕回被子上。",
+  "sources": [
+    { "title": "大都会艺术博物馆：Cat quilt（2020.69）", "url": "https://www.metmuseum.org/art/collection/search/834757" },
+    { "title": "大都会艺术博物馆开放接口：object 834757", "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/834757" },
+    { "title": "大都会艺术博物馆：Quilt, Birds in Air pattern（1990.40.2）——关于 19 世纪中期红绿被子", "url": "https://www.metmuseum.org/art/collection/search/14198" },
+    { "title": "大都会艺术博物馆 Heilbrunn 艺术史时间线：The Materials and Techniques of American Quilts and Coverlets", "url": "https://www.metmuseum.org/essays/the-materials-and-techniques-of-american-quilts-and-coverlets" },
+    { "title": "国际拼布博物馆 World Quilts: The American Story：The Quilting Bee?", "url": "https://worldquilts.quiltstudy.org/americanstory/creativity/quiltingbee" },
+    { "title": "国际拼布博物馆 World Quilts: The American Story：Industrial Revolution", "url": "https://worldquilts.quiltstudy.org/americanstory/business/industrialrevolution" }
+  ]
+}

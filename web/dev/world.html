@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>场景调试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: calc(100vw - 20px); z-index: 2; }
+  #ui button, #ui select { background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+  #ui button[aria-pressed="true"] { background: #e8c27a; color: #111; }
+  #stats { position: fixed; right: 10px; top: 10px; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.5); padding: 6px 8px; border-radius: 6px; white-space: pre; z-index: 2; }
+  .tag { position: fixed; transform: translate(-50%, -100%); font: 11px system-ui; padding: 2px 6px; border-radius: 4px; pointer-events: none; white-space: nowrap; z-index: 1; }
+  .tag.spot { background: rgba(80,160,255,.85); }
+  .tag.hot { background: rgba(255,200,90,.9); color: #111; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <select id="w"><option>edo</option><option>joseon</option><option>egypt</option><option>america</option></select>
+  <select id="q"><option value="high">high</option><option value="low">low</option></select>
+  <button id="spawn">回到出生点</button>
+  <button id="markers" aria-pressed="true">标记点</button>
+  <button id="emit">放出道具</button>
+  <button id="rotate" aria-pressed="false">自动环绕</button>
+</div>
+<div id="stats"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(location.search);
+const sel = document.getElementById('w');
+const qsel = document.getElementById('q');
+sel.value = params.get('w') || 'edo';
+qsel.value = params.get('q') || 'high';
+sel.onchange = qsel.onchange = () => { location.search = `?w=${sel.value}&q=${qsel.value}`; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+let world = null, props = null;
+const tags = [];
+try {
+  const mod = await import(`../src/worlds/${sel.value}.js`);
+  world = mod.buildWorld({ quality: qsel.value });
+  scene.add(world.group);
+  scene.background = world.background ?? new THREE.Color('#222');
+  scene.fog = world.fog ?? null;
+  if (mod.buildReleaseProps) { props = mod.buildReleaseProps(); scene.add(props.group); }
+  const goSpawn = () => { camera.position.copy(world.spawn.position); controls.target.copy(world.spawn.target); controls.update(); };
+  goSpawn();
+  document.getElementById('spawn').onclick = goSpawn;
+  for (const s of world.catSpots || []) tags.push({ el: mk('spot', '猫·' + (s.label || s.id)), pos: s.position });
+  for (const h of world.hotspots || []) tags.push({ el: mk('hot', '★' + (h.label || h.id)), pos: h.position });
+} catch (e) {
+  document.getElementById('stats').textContent = '加载失败：' + e.message;
+  console.error(e);
+}
+function mk(cls, text) { const d = document.createElement('div'); d.className = 'tag ' + cls; d.textContent = text; document.body.appendChild(d); return d; }
+
+const mb = document.getElementById('markers');
+mb.onclick = () => { const on = mb.getAttribute('aria-pressed') !== 'true'; mb.setAttribute('aria-pressed', on); tags.forEach(t => t.el.style.display = on ? '' : 'none'); };
+const rb = document.getElementById('rotate');
+rb.onclick = () => { const on = rb.getAttribute('aria-pressed') !== 'true'; rb.setAttribute('aria-pressed', on); controls.autoRotate = on; };
+document.getElementById('emit').onclick = () => {
+  if (!props) return;
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  props.emit(camera.position.clone().addScaledVector(dir, 2), dir.clone().negate());
+};
+
+const clock = new THREE.Clock();
+const stats = document.getElementById('stats');
+let frames = 0, acc = 0, fps = 0;
+const v = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+  world?.update?.(dt, t); props?.update?.(dt, t);
+  controls.update();
+  renderer.render(scene, camera);
+  for (const tg of tags) {
+    v.copy(tg.pos).project(camera);
+    const vis = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2;
+    tg.el.style.visibility = vis ? 'visible' : 'hidden';
+    tg.el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px';
+    tg.el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+  }
+  frames++; acc += dt;
+  if (acc > 0.5) { fps = Math.round(frames / acc); frames = 0; acc = 0;
+    const i = renderer.info.render;
+    stats.textContent = `${sel.value}  ${fps} fps\ndraw ${i.calls}  tri ${(i.triangles/1000).toFixed(1)}k`; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>活展 · 九命猫</title>
+<meta name="description" content="在展品前，让展品里的猫活过来：读、问、看、走进去、放出来。PICO 头显作品「活展」的网页体验版。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap">
+<link rel="stylesheet" href="/src/ui/app.css">
+</head>
+<body>
+<!-- 现实层：摄像头画面或演示展厅（相当于头显的视频透视） -->
+<div id="reality" aria-hidden="true">
+  <video id="cam" playsinline muted></video>
+  <canvas id="demo-room"></canvas>
+</div>
+<!-- 虚拟层：猫、道具、时代场景 -->
+<canvas id="stage" aria-label="三维画面"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<svg id="reticle" viewBox="0 0 44 44" hidden aria-hidden="true">
+  <circle cx="22" cy="22" r="17" class="ring"/>
+  <circle cx="22" cy="22" r="17" class="prog" id="reticle-prog"/>
+  <circle cx="22" cy="22" r="2.6" class="dot"/>
+</svg>
+<div id="say" class="say" hidden></div>
+
+<!-- 顶栏 -->
+<header id="top">
+  <button class="brand" id="go-home" type="button" title="回到展览首页"><b>活展</b><span>九命猫</span></button>
+  <nav id="exhibit-tabs" aria-label="切换展品"></nav>
+  <div class="top-right">
+    <span class="space-chip" id="space-chip">Shared Space</span>
+    <button class="ghost" id="reality-btn" type="button">打开摄像头</button>
+    <button class="ghost" id="pico-btn" type="button" aria-expanded="false">在 PICO 上</button>
+  </div>
+</header>
+
+<!-- 首页：展览入口 -->
+<section id="home" class="home">
+  <div class="home-inner">
+    <p class="eyebrow">活展 · 网页体验版</p>
+    <h1>九命猫</h1>
+    <p class="lede" id="home-sub">四只来自不同博物馆的猫。站到展品前，读它、问它、看它怎么被做出来，走进它的时代，再把它放出来。</p>
+    <div class="cards" id="cards"></div>
+    <div class="home-actions">
+      <button class="primary" id="scan-btn" type="button">用摄像头认出展品</button>
+      <span class="hint" id="scan-hint">对准四件展品中任意一件的原作、打印件或另一块屏幕上的图</span>
+    </div>
+    <p class="fine">这是 PICO 头显作品「活展」的网页版，界面按头显里的窗口来画。没有摄像头也能体验，会换成一间画出来的演示展厅。</p>
+  </div>
+</section>
+
+<!-- 展品体验：窗口层 -->
+<main id="hud" hidden>
+  <!-- 展签窗 -->
+  <section class="win" id="win-label" aria-label="展签窗">
+    <div class="win-bar"><span>展签窗 · PLANAR</span><button type="button" class="collapse" id="label-collapse" aria-label="收起展签窗">–</button></div>
+    <div class="win-body">
+      <p class="l-series" id="l-series"></p>
+      <h2 class="l-title" id="l-title"></h2>
+      <p class="l-meta" id="l-meta"></p>
+      <p class="l-sum clamp" id="l-sum"></p>
+      <button type="button" class="linkbtn" id="l-more" aria-expanded="false">展开简介</button>
+      <div class="detail" id="l-detail" hidden></div>
+      <div class="entries">
+        <button type="button" class="entry" data-go="ask"><b>问它</b><span>对话窗</span></button>
+        <button type="button" class="entry" data-go="video"><b>看视频</b><span>视频窗</span></button>
+        <button type="button" class="entry" data-go="enter"><b>走进去</b><span>STAGE · PROGRESSIVE</span></button>
+        <button type="button" class="entry" data-go="release"><b>放它出来</b><span>STAGE · MIXED</span></button>
+      </div>
+      <div class="souv">你带回来的<div class="souv-list" id="souv"><em>走进去或放它出来以后，这里会多一样东西。</em></div></div>
+      <button type="button" class="next-life" id="next-life" hidden><span class="eyebrow">九命 · 下一只猫</span><b></b><small></small></button>
+      <p class="credit" id="l-credit"></p>
+    </div>
+  </section>
+
+  <!-- 展品体 -->
+  <section class="win" id="win-volume" aria-label="展品体">
+    <div class="win-bar"><span>展品体 · VOLUMETRIC</span><span class="muted">拖动旋转 · 点一下听声音</span></div>
+    <div class="vol-stage" id="vol-stage"><canvas id="vol-canvas"></canvas></div>
+    <div class="vol-tools">
+      <button type="button" class="btn-g" id="vol-flip">翻到背面</button>
+      <button type="button" class="btn-g" id="zoom-out" aria-label="缩小">−</button>
+      <span id="zoom-val">1.0×</span>
+      <button type="button" class="btn-g" id="zoom-in" aria-label="放大">+</button>
+      <button type="button" class="btn-g" id="vol-reset">摆正</button>
+    </div>
+  </section>
+
+  <!-- 对话窗 -->
+  <section class="win" id="win-chat" aria-label="对话窗" hidden>
+    <div class="win-bar"><span>对话窗 · PLANAR</span><button type="button" data-close="chat" aria-label="关闭对话窗">×</button></div>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chips" id="chat-chips"></div>
+    <form class="chat-form" id="chat-form">
+      <button type="button" class="btn-g" id="chat-mic" title="按住说话" hidden>说</button>
+      <input id="chat-input" autocomplete="off" placeholder="问展品里的猫…" maxlength="200">
+      <button type="submit" class="btn-g primary" id="chat-send">问</button>
+    </form>
+    <div class="chat-note"><span id="chat-note">正在连接…</span><label class="tts"><input type="checkbox" id="tts-on"> 朗读</label></div>
+  </section>
+
+  <!-- 视频窗 -->
+  <section class="win" id="win-video" aria-label="视频窗" hidden>
+    <div class="win-bar"><span>视频窗 · PLANAR</span><button type="button" data-close="video" aria-label="关闭视频窗">×</button></div>
+    <div class="vid-screen"><canvas id="vid-canvas" width="640" height="400"></canvas></div>
+    <div class="vid-cap" aria-live="polite"><b id="vid-title"></b><span id="vid-caption"></span></div>
+    <div class="vid-ctl">
+      <button type="button" class="btn-g" id="vid-play">暂停</button>
+      <input id="vid-pos" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+      <span class="muted" id="vid-n"></span>
+    </div>
+  </section>
+
+  <!-- 章节窗（走进去） -->
+  <section class="win" id="win-stage" aria-label="Stage 控制" hidden>
+    <div class="win-bar"><span id="stage-title">STAGE</span><button type="button" data-close="stage" aria-label="回到现在">×</button></div>
+    <div class="win-body">
+      <div id="stage-chapters"></div>
+      <div class="immersion" id="immersion">
+        <label for="imm-range">沉浸度</label>
+        <input id="imm-range" type="range" min="0" max="100" value="0">
+        <output id="imm-val">0</output>
+      </div>
+      <p class="muted" id="stage-hint"></p>
+      <div class="stage-actions">
+        <button type="button" class="btn-g" id="emit-btn">再放一些出来</button>
+        <button type="button" class="btn-g primary" id="exit-stage">回到现在</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 在 PICO 上：每一步对应的头显能力 -->
+<aside id="pico" hidden>
+  <p class="eyebrow">此刻在 PICO 上</p>
+  <h3 id="pc-title"></h3>
+  <dl>
+    <dt>空间状态</dt><dd id="pc-space"></dd>
+    <dt>窗口</dt><dd id="pc-wins"></dd>
+    <dt>SDK 能力</dt><dd id="pc-sdk"></dd>
+    <dt>网页里</dt><dd id="pc-web"></dd>
+  </dl>
+  <p class="eyebrow">联动记录</p>
+  <ol class="log" id="log"></ol>
+</aside>
+
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/src/app/main.js"></script>
+</body>
+</html>

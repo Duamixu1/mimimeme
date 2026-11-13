@@ -1,0 +1,608 @@
+// 活展 · 网页体验版：把「读、问、看、走进去、放出来」五步串起来。
+import * as THREE from 'three';
+import { createStage } from './stage.js';
+import { createVolume } from './volume.js';
+import { createVideo } from './video.js';
+import { STEPS } from './pico.js';
+import * as sfx from './audio.js';
+import { askCat, chatStatus, speak, stopSpeaking, createListener } from '../chat/chat.js';
+
+const BASE = import.meta.env.BASE_URL;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const SEM_ZH = { HUMAN: '人', CHAIR: '椅子', SOFA: '沙发', TABLE: '桌子', PLANT: '植物', SCREEN: '屏幕', CAT: '猫', DOG: '狗', OBJECT: '物件', LAMP: '灯', WALL_ART: '墙上的画', FLOOR: '地面', BED: '床' };
+const WORLD_AMB = { edo: 'edo', egypt: 'egypt', joseon: 'joseon', america: 'america' };
+const SOUVENIRS = {
+  edo: { release: '一支熊手发簪', enter: '鹫神社的一盏灯笼' },
+  egypt: { release: '一枚金色安卡', enter: '供桌上的一朵莲花' },
+  joseon: { release: '一根麻雀羽毛', enter: '老树的一片落叶' },
+  america: { release: '一块红心贴布', enter: '一段绗缝线' },
+};
+
+// ---------- 模块（角色、场景、视觉由各自的角色负责，按需加载，缺了也不让整页崩） ----------
+const catMod = import('../cat/index.js').catch(e => { console.warn('猫模块未就绪', e); return null; });
+const arMod = import('../ar/index.js').catch(e => { console.warn('视觉模块未就绪', e); return null; });
+const worldMods = {};
+function loadWorld(name) {
+  worldMods[name] ??= import(`../worlds/${name}.js`).catch(e => { console.warn('场景未就绪', name, e); return null; });
+  return worldMods[name];
+}
+// 没有猫模块时的替身：一个会跳的小方块，保证流程能走
+function fallbackCat(THREE) {
+  return () => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.45), new THREE.MeshStandardMaterial({ color: '#f5f0e6' }));
+    o.geometry.translate(0, 0.11, 0);
+    const g = new THREE.Group(); g.add(o);
+    return { object: g, setState() {}, update() {}, dispose() {} };
+  };
+}
+
+// ---------- 状态 ----------
+const S = {
+  index: null, exhibits: {}, ex: null, step: 'home',
+  reality: 'demo', demo: null, cam: null, det: null, rec: null, gaze: null,
+  chatHistory: {}, souvenirs: {}, pointer: { x: innerWidth / 2, y: innerHeight / 2 }, touch: false,
+  scanning: false, busy: false, dets: [], relRun: 0, releasing: false,
+};
+
+// ---------- 小工具 ----------
+function toast(text, ms = 2600) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, ms); }
+function log(text) { const li = document.createElement('li'); li.textContent = text; $('#log').prepend(li); while ($('#log').children.length > 8) $('#log').lastChild.remove(); }
+function setStep(step) {
+  S.step = step; const s = STEPS[step] || STEPS.read;
+  $('#space-chip').textContent = s.chip;
+  $('#pc-title').textContent = s.title; $('#pc-space').textContent = s.space; $('#pc-wins').textContent = s.wins;
+  $('#pc-sdk').textContent = s.sdk; $('#pc-web').textContent = s.web;
+}
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+// ---------- 展品数据 ----------
+async function loadIndex() {
+  const r = await fetch(`${BASE}exhibits/index.json`);
+  if (!r.ok) throw new Error('展览目录读取失败');
+  return r.json();
+}
+async function loadExhibit(id) {
+  if (S.exhibits[id]) return S.exhibits[id];
+  const r = await fetch(`${BASE}exhibits/${id}/exhibit.json`);
+  if (!r.ok) throw new Error('展品配置读取失败：' + id);
+  const ex = await r.json();
+  ex.id ??= id;
+  ex.base = `${BASE}exhibits/${id}/`;
+  ex.imageUrl = ex.base + (ex.image || 'art.jpg');
+  ex.thumbUrl = ex.base + (ex.thumb || 'thumb.jpg');
+  S.exhibits[id] = ex;
+  return ex;
+}
+
+// ---------- 现实层 ----------
+const video = $('#cam');
+async function useDemoRoom(ex) {
+  S.reality = 'demo';
+  stage?.setDemoScale?.(true);
+  const ar = await arMod;
+  const holder = $('#reality');
+  holder.querySelectorAll('canvas.ar-demo').forEach(c => c.remove());
+  video.hidden = true;
+  if (ar?.createDemoRoom && ex) {
+    try {
+      S.demo = await ar.createDemoRoom(ex);
+      if (S.demo?.canvas) { S.demo.canvas.classList.add('ar-demo'); holder.appendChild(S.demo.canvas); $('#demo-room').hidden = true; return; }
+    } catch (e) { console.warn('演示展厅创建失败', e); }
+  }
+  S.demo = null; $('#demo-room').hidden = false; drawPlainRoom(ex);
+}
+// 视觉模块缺席时的最简展厅：一面墙挂着展品
+function drawPlainRoom(ex) {
+  const c = $('#demo-room'); c.width = innerWidth; c.height = innerHeight;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, c.height); grd.addColorStop(0, '#4b5058'); grd.addColorStop(0.72, '#3a3e45'); grd.addColorStop(0.72, '#26282c'); grd.addColorStop(1, '#1b1d20');
+  g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+  if (!ex) return;
+  const img = new Image(); img.src = ex.thumbUrl;
+  img.onload = () => {
+    const b = artBoxPx(); const ar = img.width / img.height; let w = b.w, h = w / ar; if (h > b.h) { h = b.h; w = h * ar; }
+    g.fillStyle = '#2a2420'; g.fillRect(b.x + (b.w - w) / 2 - 10, b.y + (b.h - h) / 2 - 10, w + 20, h + 20);
+    g.drawImage(img, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
+  };
+}
+function artBoxPx() { const b = currentArtBox(); return { x: b.x * innerWidth, y: b.y * innerHeight, w: b.w * innerWidth, h: b.h * innerHeight }; }
+function currentArtBox() {
+  if (S.reality === 'demo' && S.demo?.artBox) return toScreen(S.demo.artBox);
+  return { x: 0.34, y: 0.16, w: 0.32, h: 0.4 }; // 摄像头模式：请观众把展品放在画面中间
+}
+// 现实层用 object-fit: cover 铺满屏幕；检测框是相对原始画面归一化的，要换算成屏幕上的位置
+function srcSize() {
+  if (S.reality === 'camera') return [video.videoWidth || 1280, video.videoHeight || 720];
+  const c = S.demo?.canvas; return c ? [c.width, c.height] : [innerWidth, innerHeight];
+}
+function toScreen(b) {
+  const [sw, sh] = srcSize(), W = innerWidth, H = innerHeight;
+  const s = Math.max(W / sw, H / sh), ox = (W - sw * s) / 2, oy = (H - sh * s) / 2;
+  return { x: (b.x * sw * s + ox) / W, y: (b.y * sh * s + oy) / H, w: b.w * sw * s / W, h: b.h * sh * s / H };
+}
+
+async function useCamera() {
+  const ar = await arMod;
+  if (!ar?.startCamera) { toast('视觉模块还没准备好'); return false; }
+  try {
+    await ar.startCamera(video, { facingMode: 'environment' });
+    video.hidden = false; $('#demo-room').hidden = true;
+    $('#reality').querySelectorAll('canvas.ar-demo').forEach(c => c.hidden = true);
+    S.reality = 'camera';
+    stage?.setDemoScale?.(false);
+    $('#reality-btn').textContent = '换成演示展厅'; $('#reality-btn').setAttribute('aria-pressed', 'true');
+    return true;
+  } catch (e) {
+    toast(e.message || '摄像头打不开，先用演示展厅');
+    return false;
+  }
+}
+async function toggleReality() {
+  if (S.reality === 'camera') {
+    (await arMod)?.stopCamera?.(video);
+    $('#reality-btn').textContent = '打开摄像头'; $('#reality-btn').setAttribute('aria-pressed', 'false');
+    $('#reality').querySelectorAll('canvas.ar-demo').forEach(c => c.hidden = false);
+    await useDemoRoom(S.ex);
+  } else {
+    await useCamera();
+  }
+}
+function realitySource() { return S.reality === 'camera' ? video : (S.demo?.canvas || $('#demo-room')); }
+
+// ---------- 首页 ----------
+async function renderHome() {
+  S.index = await loadIndex();
+  if (S.index.subtitle) $('#home-sub').textContent = S.index.subtitle;
+  const order = S.index.order || (S.index.cards || []).map(c => c.id);
+  const cards = $('#cards'); cards.innerHTML = '';
+  const tabs = $('#exhibit-tabs'); tabs.innerHTML = '';
+  for (const id of order) {
+    const c = (S.index.cards || []).find(x => x.id === id) || { id };
+    const b = document.createElement('button');
+    b.className = 'card'; b.type = 'button'; b.dataset.id = id;
+    const thumb = `${BASE}exhibits/${id}/${(c.thumb || 'thumb.jpg').replace(/^.*\//, '')}`;
+    b.innerHTML = `<div class="art" style="background-image:url('${thumb}')"></div><div class="meta"><span class="culture"></span><span class="t"></span><span class="m"></span></div>`;
+    b.querySelector('.culture').textContent = [c.culture, c.year].filter(Boolean).join(' · ');
+    b.querySelector('.t').textContent = c.title || id;
+    b.querySelector('.m').textContent = c.museum || '';
+    b.addEventListener('click', () => openExhibit(id));
+    cards.appendChild(b);
+    const tb = document.createElement('button'); tb.type = 'button'; tb.dataset.id = id;
+    tb.textContent = c.short || (c.culture || '').split(' · ')[0] || c.title || id;
+    tb.addEventListener('click', () => openExhibit(id));
+    tabs.appendChild(tb);
+  }
+}
+function goHome() {
+  stopScan(); exitStage(true);
+  $('#home').hidden = false; $('#hud').hidden = true; $('#reality').classList.add('dim');
+  $$('#exhibit-tabs button').forEach(b => b.removeAttribute('aria-current'));
+  sfx.stopAmbience(); stopSpeaking();
+  setStep('home');
+}
+
+// ---------- 用摄像头认出展品 ----------
+let scanRaf = 0;
+async function startScan() {
+  if (S.scanning) { stopScan(); return; }
+  const ok = S.reality === 'camera' || await useCamera();
+  if (!ok) return;
+  const ar = await arMod;
+  $('#scan-btn').setAttribute('aria-pressed', 'true'); $('#scan-btn').textContent = '停止识别';
+  $('#scan-hint').textContent = '正在加载识别模型…';
+  $('#reality').classList.remove('dim'); $('#home').style.background = 'rgba(13,15,18,.55)';
+  setStep('scan');
+  try {
+    if (!S.rec) {
+      const list = await Promise.all((S.index.order || []).map(loadExhibit));
+      S.rec = await ar.createExhibitRecognizer(list.map(e => ({ id: e.id, imageUrl: e.imageUrl })));
+    }
+  } catch (e) { toast('识别模型加载失败：' + e.message); stopScan(); return; }
+  S.scanning = true;
+  $('#scan-hint').textContent = '把展品放在画面中间，停一两秒';
+  let lastT = 0;
+  const loop = async now => {
+    if (!S.scanning) return;
+    scanRaf = requestAnimationFrame(loop);
+    if (now - lastT < 250 || video.readyState < 2) return;
+    lastT = now;
+    const r = await S.rec.recognize(video, now);
+    $$('.card').forEach(c => c.classList.toggle('found', r?.id === c.dataset.id));
+    if (r?.id) {
+      sfx.chime(); log(`摄像头认出了《${S.exhibits[r.id]?.title || r.id}》（相似度 ${r.score?.toFixed?.(2) ?? '—'}）`);
+      stopScan(); setTimeout(() => openExhibit(r.id, { fromScan: true }), 500);
+    }
+  };
+  scanRaf = requestAnimationFrame(loop);
+}
+function stopScan() {
+  S.scanning = false; cancelAnimationFrame(scanRaf);
+  $('#scan-btn').setAttribute('aria-pressed', 'false'); $('#scan-btn').textContent = '用摄像头认出展品';
+  $('#scan-hint').textContent = '对准四件展品中任意一件的原作、打印件或另一块屏幕上的图';
+  $('#home').style.background = '';
+}
+
+// ---------- 打开一件展品 ----------
+let stage, volume, vid;
+async function openExhibit(id, { fromScan = false } = {}) {
+  sfx.unlockAudio();
+  if (S.busy) return;
+  S.busy = true;
+  try {
+    stopScan(); await exitStage(true);
+    const ex = await loadExhibit(id);
+    S.ex = ex;
+    $('#home').hidden = true; $('#hud').hidden = false; $('#reality').classList.remove('dim');
+    $$('#exhibit-tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === id));
+    $$('#exhibit-tabs button').forEach(b => { if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); });
+    if (S.reality !== 'camera') await useDemoRoom(ex);
+    renderLabel(ex);
+    const [cm, wm] = await Promise.all([catMod, loadWorld(ex.world)]);
+    stage.setExhibit(ex, { createCat: cm?.createCat || fallbackCat(THREE), worldModule: wm });
+    await volume.show(ex, { createStatue: cm?.createStatue });
+    vid.load(ex);
+    setupChat(ex);
+    closeWin('chat'); closeWin('video');
+    setStep('read');
+    if (fromScan) toast(`认出来了：《${ex.title}》`);
+  } catch (e) {
+    console.error(e); toast(e.message || '打开失败');
+  } finally { S.busy = false; }
+}
+
+// ---------- 展签窗 ----------
+function renderLabel(ex) {
+  $('#l-series').textContent = [ex.series, ex.culture].filter(Boolean).join(' · ') || (ex.kind || '').toUpperCase();
+  $('#l-title').textContent = ex.title;
+  $('#l-meta').textContent = [ex.artist, ex.year, ex.medium, [ex.museum, ex.accession].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  $('#l-sum').textContent = ex.summary || '';
+  $('#l-sum').classList.add('clamp'); $('#l-more').textContent = '展开简介'; $('#l-more').setAttribute('aria-expanded', 'false');
+  $('#l-detail').hidden = true;
+  $('#l-credit').textContent = ex.credit ? `图片：${ex.credit}` : '';
+  renderSouvenirs();
+  // 九命：四只猫串成一条线，看完一件可以去找下一只
+  const order = S.index?.order || [];
+  const nextId = order[(order.indexOf(ex.id) + 1) % order.length];
+  const card = (S.index?.cards || []).find(c => c.id === nextId);
+  const nb = $('#next-life');
+  if (nextId && nextId !== ex.id && card) {
+    nb.hidden = false;
+    nb.querySelector('b').textContent = card.title || nextId;
+    nb.querySelector('small').textContent = [card.culture, card.museum].filter(Boolean).join(' · ');
+    nb.onclick = () => { log(`九命：从《${ex.title}》去找下一只猫`); openExhibit(nextId); };
+  } else nb.hidden = true;
+}
+function showDetail(id, why) {
+  const ex = S.ex; if (!ex) return;
+  const h = (ex.hotspots || []).concat(ex.sceneOnly || []).find(x => x.id === id);
+  if (!h) return;
+  const d = $('#l-detail'); d.hidden = false; d.innerHTML = '';
+  if (h.x != null && h.y != null) {
+    const crop = document.createElement('div'); crop.className = 'crop';
+    crop.style.backgroundImage = `url('${ex.imageUrl}')`;
+    crop.style.backgroundSize = '320%';
+    crop.style.backgroundPosition = `${h.x}% ${h.y}%`;
+    d.appendChild(crop);
+  }
+  const t = document.createElement('h4'); t.textContent = h.title || id; d.appendChild(t);
+  const p = document.createElement('p'); p.textContent = h.text || ''; d.appendChild(p);
+  if (h.src) { const s = document.createElement('p'); s.className = 'src'; s.textContent = '出处：' + h.src; d.appendChild(s); }
+  d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  flash($('#win-label'));
+  if (why) log(why);
+}
+function renderSouvenirs() {
+  const list = S.souvenirs[S.ex?.id] || [];
+  const el = $('#souv');
+  if (!list.length) { el.innerHTML = '<em>走进去或放它出来以后，这里会多一样东西。</em>'; return; }
+  el.innerHTML = ''; list.forEach(s => { const sp = document.createElement('span'); sp.textContent = s; el.appendChild(sp); });
+}
+function addSouvenir(name) {
+  const arr = (S.souvenirs[S.ex.id] ||= []);
+  if (!arr.includes(name)) { arr.push(name); renderSouvenirs(); log(`展签窗「你带回来的」多了：${name}`); }
+}
+
+// ---------- 对话窗 ----------
+let chatAbort = null;
+function setupChat(ex) {
+  const logEl = $('#chat-log'); logEl.innerHTML = '';
+  const hist = S.chatHistory[ex.id] ||= [];
+  hist.forEach(m => addMsg(m.role === 'user' ? 'user' : 'cat', m.content));
+  if (!hist.length) addMsg('cat', ex.cat?.greeting || ex.release?.line || '喵。你想知道什么？');
+  const chips = $('#chat-chips'); chips.innerHTML = '';
+  (ex.suggestedQuestions || []).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); chips.appendChild(b); });
+  chatStatus().then(st => {
+    $('#chat-note').textContent = st.live ? `在线：Claude 扮演这只猫，只按展品资料回答` : '离线：用预设回答。配置 Claude 凭证后可以自由提问';
+  });
+}
+function addMsg(who, text) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  $('#chat-log').appendChild(d); $('#chat-log').scrollTop = 1e6; return d;
+}
+async function ask(q) {
+  q = q.trim(); if (!q || !S.ex) return;
+  openWin('chat');
+  chatAbort?.abort(); chatAbort = new AbortController();
+  const ex = S.ex, hist = S.chatHistory[ex.id] ||= [];
+  addMsg('user', q);
+  const m = addMsg('cat', ''); m.classList.add('pending');
+  const scene = S.step === 'enter' ? `观众已经走进了「${ex.chapters?.[0]?.title || '展品的时代'}」场景` : S.step === 'release' ? '你已经从展品里出来了，正在观众身边的真实展厅里' : '观众站在展品前';
+  try {
+    const { text, source } = await askCat({ exhibit: ex, history: hist.slice(-8), question: q, scene, signal: chatAbort.signal, onText: t => { m.textContent = t; m.classList.remove('pending'); $('#chat-log').scrollTop = 1e6; } });
+    m.textContent = text; m.classList.remove('pending');
+    hist.push({ role: 'user', content: q }, { role: 'assistant', content: text });
+    if ($('#tts-on').checked) speak(text);
+    sfx.meow({ pitch: 1 + Math.random() * 0.2 });
+    // 联动：回答里提到某个热点，展品体上的那个热点闪一下
+    for (const h of ex.hotspots || []) {
+      const keys = [h.title, ...(h.keywords || [])].filter(Boolean);
+      if (keys.some(k => text.includes(k.replace(/^.*?的/, '')) || text.includes(k))) { volume.flashHotspot(h.id); log(`猫在对话里提到「${h.title}」→ 展品体上的热点闪了一下`); break; }
+    }
+    if (source === 'offline') $('#chat-note').textContent = '离线：用预设回答。配置 Claude 凭证后可以自由提问';
+  } catch (e) { if (e.name !== 'AbortError') { m.textContent = '喵……我有点困，等会儿再聊。'; m.classList.remove('pending'); } }
+}
+
+// ---------- 窗口开关 ----------
+function openWin(name) {
+  const el = $('#win-' + name); el.hidden = false; flash(el);
+  if (name === 'video') { vid.start(); setStep('video'); }
+  if (name === 'chat') { setStep('ask'); setTimeout(() => $('#chat-input').focus({ preventScroll: true }), 50); }
+  $$('.entry').forEach(b => b.classList.toggle('on', (b.dataset.go === 'ask' && !$('#win-chat').hidden) || (b.dataset.go === 'video' && !$('#win-video').hidden)));
+}
+function closeWin(name) {
+  const el = $('#win-' + name); if (!el) return; el.hidden = true;
+  if (name === 'video') vid?.stop();
+  if (name === 'chat') stopSpeaking();
+  $$('.entry').forEach(b => b.classList.toggle('on', (b.dataset.go === 'ask' && !$('#win-chat').hidden) || (b.dataset.go === 'video' && !$('#win-video').hidden)));
+  if (S.step !== 'enter' && S.step !== 'release') setStep('read');
+}
+
+// ---------- 走进去 ----------
+async function enterWorld() {
+  const ex = S.ex; if (!ex || S.busy || stage.mode === 'enter') return;
+  if (stage.mode === 'release') await stopRelease();
+  try {
+    toast('正在打开那个时代…', 1500);
+    const world = await stage.enter(currentArtBox());
+    document.body.classList.add('stage-on');
+    closeWin('video'); closeWin('chat');
+    $('#win-stage').hidden = false;
+    $('#stage-title').textContent = 'STAGE · PROGRESSIVE';
+    const ch = ex.chapters?.[0];
+    $('#stage-chapters').innerHTML = '';
+    (ex.chapters || []).forEach((c, i) => {
+      const row = document.createElement('div'); row.className = 'chap';
+      row.innerHTML = `<div><b></b><small></small></div><span class="muted"></span>`;
+      row.querySelector('b').textContent = c.title; row.querySelector('small').textContent = c.note || '';
+      row.querySelector('span').textContent = i === 0 ? '正在看' : (c.ready === false ? '待制作' : '');
+      $('#stage-chapters').appendChild(row);
+    });
+    $('#emit-btn').hidden = true;
+    $('#imm-range').value = 100; $('#imm-val').value = 100;
+    $('#stage-hint').textContent = '拖动画面环顾，滚轮或 WASD 走动；点亮着的标签，展签窗会圈出原作里的这一处。';
+    setStep('enter');
+    sfx.whoosh(); sfx.ambience(WORLD_AMB[ex.world]);
+    log(`打开 Stage（Progressive），沉浸度 0 → 100：${ch?.title || ex.world}`);
+    setTimeout(() => { if (stage.mode === 'enter') addSouvenir(SOUVENIRS[ex.world]?.enter || `${ch?.title || '那个时代'}的一角`); }, 9000);
+  } catch (e) { toast(e.message); }
+}
+async function exitStage(silent = false) {
+  if (!stage) return;
+  if (stage.mode === 'enter') { await stage.exitEnter(silent); sfx.stopAmbience(); }
+  if (stage.mode === 'release') await stopRelease(silent);
+  stage.setIdle();
+  document.body.classList.remove('stage-on');
+  $('#win-stage').hidden = true;
+  $('#labels').innerHTML = '';
+  $('#reticle').hidden = true;
+  if (!silent) { setStep('read'); log('回到现在：关闭 Stage，回到 Shared Space'); }
+}
+
+// ---------- 放它出来 ----------
+let relRaf = 0, detBusy = false;
+async function startRelease() {
+  const ex = S.ex; if (!ex || S.busy || stage.mode === 'release') return;
+  if (stage.mode === 'enter') { await stage.exitEnter(); sfx.stopAmbience(); }
+  document.body.classList.add('stage-on');
+  closeWin('video');
+  $('#win-stage').hidden = false;
+  $('#stage-title').textContent = 'STAGE · MIXED';
+  $('#stage-chapters').innerHTML = '';
+  $('#immersion').hidden = true; $('#emit-btn').hidden = false;
+  $('#stage-hint').textContent = S.touch ? '把屏幕中心的准星对准身边的人、椅子、植物，停一秒，猫就跳过去。' : '把鼠标停在身边的人、椅子、植物上一秒，猫就跳过去。看回原作，它就回去。';
+  setStep('release');
+  const ar = await arMod;
+  if (S.reality === 'camera' && ar?.createObjectDetector && !S.det) {
+    try { toast('正在加载物体检测模型…', 1500); S.det = await ar.createObjectDetector(); } catch (e) { toast('检测模型加载失败，猫只在演示物体之间跳'); }
+  }
+  S.gaze = ar?.createGaze ? ar.createGaze({ dwellMs: 1000 }) : null;
+  $('#reticle').hidden = false;
+  sfx.whoosh(); setTimeout(() => sfx.meow(), 500);
+  S.artArmed = false;
+  const myRun = ++S.relRun;
+  S.releasing = true;
+  const ok = await stage.release(currentArtBox());
+  S.releasing = false;
+  // 跳出来的过程中被「回到现在」或换展品打断了：不再往下走
+  if (!ok || myRun !== S.relRun || stage.mode !== 'release') return;
+  if (ex.release?.line) stage.say(ex.release.line, 3800);
+  log('打开 Stage（Mixed）：猫从展品里跳了出来');
+  setTimeout(() => { if (stage.mode === 'release') addSouvenir(SOUVENIRS[ex.world]?.release || '一样从展品里掉出来的小东西'); }, 6000);
+  let last = 0;
+  const loop = async now => {
+    relRaf = requestAnimationFrame(loop);
+    const dt = last ? (now - last) / 1000 : 0; last = now;
+    await updateDetections(now);
+    const boxes = S.dets;
+    let p = S.touch ? { x: 0.5, y: 0.5 } : { x: S.pointer.x / innerWidth, y: S.pointer.y / innerHeight };
+    // 鼠标停在窗口或顶栏上时不算视线
+    if (!S.touch && document.elementFromPoint(S.pointer.x, S.pointer.y)?.closest('.win, #top, #pico')) p = { x: -1, y: -1 };
+    const r = S.gaze ? S.gaze.update(p, boxes, dt) : null;
+    drawBoxes(boxes, r?.hover);
+    const ret = $('#reticle');
+    ret.style.left = (p.x * innerWidth) + 'px'; ret.style.top = (p.y * innerHeight) + 'px';
+    $('#reticle-prog').style.strokeDashoffset = String(106.8 * (1 - (r?.progress || 0)));
+    // 视线先离开过原作，看回原作才让猫回去（刚放出来时鼠标常常还停在画上）
+    if (r?.hover && !r.hover.isExhibit) S.artArmed = true;
+    if (r?.dwell && stage.catOut) {
+      const d = r.dwell;
+      if (d.semantic === 'WALL_ART' && d.isExhibit) {
+        if (!S.artArmed) return;
+        S.artArmed = false;
+        log('视线回到原作 → 猫回到画里');
+        await stage.recall();
+        stage.say('');
+        setTimeout(() => { if (stage.mode === 'release') stage.release(currentArtBox()).then(() => log('它又出来了')); }, 2500);
+        return;
+      }
+      if (d.semantic === 'FLOOR') { d.gazeX = p.x; d.gazeY = p.y; }
+      sfx.meow({ pitch: 0.95 + Math.random() * 0.25 });
+      const beh = await stage.catTo(d);
+      log(`视线停在${SEM_ZH[d.semantic] || d.label}上 1 秒 → 猫${beh?.pose ? `做了「${beh.pose}」` : '跳了过去'}`);
+    }
+  };
+  relRaf = requestAnimationFrame(loop);
+}
+async function stopRelease(instant = false) {
+  S.relRun++;
+  cancelAnimationFrame(relRaf); relRaf = 0;
+  $('#immersion').hidden = false;
+  if (stage.catOut && !instant) await stage.recall();
+  else stage.hideCat();
+  stage.setIdle();
+  $('#labels').innerHTML = ''; $('#reticle').hidden = true;
+}
+async function updateDetections(now) {
+  const art = currentArtBox();
+  const base = [{ label: 'artwork', semantic: 'WALL_ART', isExhibit: true, score: 1, box: art }];
+  if (S.reality === 'camera' && S.det && !detBusy && video.readyState >= 2) {
+    detBusy = true;
+    try { const list = await S.det.detect(video, now); S.camDets = list || []; } catch { S.camDets = []; }
+    detBusy = false;
+  }
+  const raw = S.reality === 'camera' ? (S.camDets || []) : (S.demo?.detections || []).filter(d => !d.isExhibit && d.semantic !== 'WALL_ART' || d.semantic === 'WALL_ART' && !sameBox(d.box, S.demo?.artBox));
+  const others = raw.map(d => ({ ...d, box: toScreen(d.box) }));
+  const floor = { label: 'floor', semantic: 'FLOOR', score: 1, box: { x: 0, y: 0.8, w: 1, h: 0.2 } };
+  // 小的、具体的物体排在前面，地面最后
+  S.dets = [...base, ...others.filter(d => d.semantic !== 'FLOOR').sort((a, b) => a.box.w * a.box.h - b.box.w * b.box.h), ...(others.find(d => d.semantic === 'FLOOR') ? [others.find(d => d.semantic === 'FLOOR')] : [floor])];
+}
+function sameBox(a, b) { return !!a && !!b && Math.abs(a.x - b.x) < 0.02 && Math.abs(a.y - b.y) < 0.02 && Math.abs(a.w - b.w) < 0.02; }
+function drawBoxes(boxes, hover) {
+  const L = $('#labels');
+  L.querySelectorAll('.detbox, .wlabel.det').forEach(n => n.remove());
+  for (const d of boxes) {
+    if (d.semantic === 'FLOOR') continue;
+    const b = document.createElement('div');
+    b.className = 'detbox' + (d === hover || (hover && hover.box === d.box) ? ' hot' : '') + (d.isExhibit ? ' art' : '');
+    Object.assign(b.style, { left: d.box.x * 100 + '%', top: d.box.y * 100 + '%', width: d.box.w * 100 + '%', height: d.box.h * 100 + '%' });
+    const t = document.createElement('span'); t.className = 'wlabel det';
+    t.textContent = d.isExhibit ? '原作 · WALL_ART' : `${SEM_ZH[d.semantic] || d.label} · ${d.semantic}`;
+    Object.assign(t.style, { left: (d.box.x + d.box.w / 2) * 100 + '%', top: d.box.y * 100 + '%' });
+    L.append(b, t);
+  }
+}
+
+// ---------- 启动 ----------
+async function boot() {
+  S.touch = matchMedia('(pointer: coarse)').matches;
+  stage = createStage({
+    canvas: $('#stage'), labelsEl: $('#labels'), sayEl: $('#say'),
+    onWorldHotspot: id => {
+      const h = (S.ex?.hotspots || []).concat(S.ex?.sceneOnly || []).find(x => x.id === id);
+      showDetail(id, `在场景里点了「${h?.title || id}」→ 展签窗翻到原作里的这一处`);
+    },
+  });
+  volume = createVolume($('#vol-canvas'), {
+    onHotspot: id => {
+      const h = S.ex?.hotspots?.find(x => x.id === id);
+      showDetail(id, `点展品体上的热点「${h?.title || id}」→ 展签窗翻到这一段`);
+      if (h && !$('#win-video').hidden && vid.jumpToHotspot(h)) log('→ 视频窗跳到对应的画面');
+    },
+    onTap: m => sfx.tap(m),
+  });
+  vid = createVideo($('#vid-canvas'), {
+    onSlide: (i, s, n) => {
+      $('#vid-title').textContent = s.title || ''; $('#vid-caption').textContent = s.caption || '';
+      $('#vid-n').textContent = `${i + 1} / ${n}`;
+      if ($('#tts-on').checked && !$('#win-video').hidden) speak(`${s.title || ''}。${s.caption || ''}`, { pitch: 1 });
+    },
+  });
+  if (import.meta.env.DEV) window.__huozhan = { S, stage: () => stage, volume: () => volume };
+  setInterval(() => { if (!$('#win-video').hidden) $('#vid-pos').value = Math.round(vid.progress * 1000); }, 250);
+
+  // 顶栏
+  $('#go-home').onclick = goHome;
+  $('#reality-btn').onclick = toggleReality;
+  $('#pico-btn').onclick = () => { const on = $('#pico').hidden; $('#pico').hidden = !on; $('#pico-btn').setAttribute('aria-expanded', on); };
+  $('#scan-btn').onclick = startScan;
+
+  // 展签窗
+  $('#l-more').onclick = () => { const open = $('#l-sum').classList.toggle('clamp'); $('#l-more').textContent = open ? '展开简介' : '收起'; $('#l-more').setAttribute('aria-expanded', String(!open)); };
+  $('#label-collapse').onclick = () => $('#win-label').classList.toggle('collapsed');
+  $$('.entry').forEach(b => b.onclick = () => {
+    sfx.unlockAudio();
+    const go = b.dataset.go;
+    if (go === 'ask') $('#win-chat').hidden ? openWin('chat') : closeWin('chat');
+    else if (go === 'video') $('#win-video').hidden ? openWin('video') : closeWin('video');
+    else if (go === 'enter') enterWorld();
+    else if (go === 'release') startRelease();
+  });
+  $$('[data-close]').forEach(b => b.onclick = () => { const w = b.dataset.close; if (w === 'stage') exitStage(); else closeWin(w); });
+  $('#exit-stage').onclick = () => exitStage();
+  $('#emit-btn').onclick = () => { stage.emitProps(); sfx.whoosh(); };
+  $('#imm-range').oninput = e => { const v = +e.target.value; $('#imm-val').value = v; stage.setImmersion(v / 100); if (v === 0) log('沉浸度降到 0：又看得到现实了'); };
+
+  // 展品体
+  $('#vol-flip').onclick = () => { const back = volume.flip(); $('#vol-flip').textContent = back ? '翻回正面' : '翻到背面'; sfx.tap(S.ex?.kind === 'statue' ? 'bronze' : 'paper'); };
+  $('#zoom-in').onclick = () => { $('#zoom-val').textContent = volume.setZoom(volume.zoom * 1.25).toFixed(1) + '×'; };
+  $('#zoom-out').onclick = () => { $('#zoom-val').textContent = volume.setZoom(volume.zoom / 1.25).toFixed(1) + '×'; };
+  $('#vol-reset').onclick = () => { volume.reset(); $('#zoom-val').textContent = '1.0×'; $('#vol-flip').textContent = '翻到背面'; };
+
+  // 对话
+  $('#chat-form').onsubmit = e => { e.preventDefault(); const v = $('#chat-input').value; $('#chat-input').value = ''; ask(v); };
+  const listener = createListener((text, final) => { $('#chat-input').value = text; if (final) { $('#chat-mic').classList.remove('on'); ask(text); $('#chat-input').value = ''; } });
+  if (listener) {
+    const mic = $('#chat-mic'); mic.hidden = false;
+    mic.onclick = () => { if (mic.classList.toggle('on')) { try { listener.start(); } catch {} } else listener.stop(); };
+    listener.onend = () => mic.classList.remove('on');
+  }
+  $('#tts-on').onchange = e => { if (!e.target.checked) stopSpeaking(); };
+
+  // 视频
+  $('#vid-play').onclick = () => { $('#vid-play').textContent = vid.toggle() ? '暂停' : '播放'; };
+  $('#vid-pos').oninput = e => vid.seek(+e.target.value / 1000);
+
+  // 在 Claude 里打开（分享版）时拿不到摄像头：藏起摄像头入口，只用演示展厅
+  if (window.claude || location.protocol === 'file:') {
+    $('#reality-btn').hidden = true;
+    $('#scan-btn').hidden = true;
+    $('#scan-hint').textContent = '这里用的是一间画出来的演示展厅。要用摄像头认展品，请在本地运行网页版（见仓库 README）。';
+  }
+
+  // 视线（桌面用鼠标）
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { S.pointer.x = e.clientX; S.pointer.y = e.clientY; S.touch = false; } });
+  addEventListener('touchstart', () => { S.touch = true; }, { passive: true });
+  addEventListener('resize', () => { if (S.reality === 'demo' && !S.demo) drawPlainRoom(S.ex); });
+
+  // 演示展厅每帧轻微晃动，模拟手持
+  let rLast = 0;
+  const realityTick = now => {
+    requestAnimationFrame(realityTick);
+    const dt = rLast ? Math.min((now - rLast) / 1000, 0.1) : 0; rLast = now;
+    if (S.reality === 'demo') S.demo?.update?.(dt, now / 1000);
+  };
+  requestAnimationFrame(realityTick);
+
+  setStep('home');
+  $('#reality').classList.add('dim');
+  try { await renderHome(); }
+  catch (e) { $('#home-sub').textContent = '展品资料还在准备中：' + e.message; }
+  // 先用演示展厅当背景（不弹摄像头权限）
+  await useDemoRoom(null);
+  // 支持 #edo-white-cat 这样的地址直接打开某件展品
+  const hash = location.hash.slice(1);
+  if (hash && S.index?.order?.includes(hash)) openExhibit(hash);
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (S.index?.order?.includes(h)) openExhibit(h); });
+}
+boot();

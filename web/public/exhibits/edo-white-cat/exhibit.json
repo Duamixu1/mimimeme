@@ -1,0 +1,185 @@
+{
+  "id": "edo-white-cat",
+  "kind": "print",
+  "world": "edo",
+  "series": "名所江户百景",
+  "seriesOriginal": "名所江戸百景（Meisho Edo hyakkei）",
+  "title": "浅草田甫酉の町詣",
+  "titleZh": "浅草田圃 · 酉之市参拜",
+  "artist": "歌川广重",
+  "artistOriginal": "歌川広重（Utagawa Hiroshige，1797–1858）",
+  "year": "1857",
+  "sortYear": 1857,
+  "date": "1857 年（安政四年）11 月",
+  "medium": "木版套色（锦绘），纸本",
+  "dimensions": "33.2 × 22.1 cm（竖大判）",
+  "museum": "大都会艺术博物馆（The Metropolitan Museum of Art），纽约",
+  "accession": "JP60",
+  "museumUrl": "https://www.metmuseum.org/art/collection/search/36539",
+  "image": "art.jpg",
+  "thumb": "thumb.jpg",
+  "credit": "The Metropolitan Museum of Art, Rogers Fund, 1914（JP60）。图片来自大都会开放获取（Open Access），公有领域（CC0）。",
+  "summary": "一只白猫坐在吉原一间屋子的二楼格子窗边，背对着我们。窗外是浅草寺北边的稻田，远处是富士山，天色已近黄昏。田埂上的人扛着竹耙子「熊手」，去赶十一月的酉之市。屋里左下角放着几支熊手形状的发簪，可能是客人买给屋子主人的。主人不在画里，只有猫在看。",
+  "hotspots": [
+    {
+      "id": "cat",
+      "n": "1",
+      "title": "窗边的白猫",
+      "x": 31,
+      "y": 57,
+      "crop": [0.23, 0.49, 0.17, 0.17],
+      "text": "白猫坐在窗台上，背对着我们。广重把它画成背影，你只能顺着它的目光往外看。有一种解读认为，这只出不去、只能望着窗外的猫，就是不能离开吉原的女子。",
+      "src": "弗莱堡市立博物馆 · Ronin Gallery"
+    },
+    {
+      "id": "pins",
+      "n": "2",
+      "title": "熊手发簪",
+      "x": 15,
+      "y": 88,
+      "crop": [0.08, 0.82, 0.18, 0.11],
+      "text": "屋里左下角，一张纸上放着几支熊手形状的发簪。大都会博物馆认为，可能是客人在酉之市上买给屋子主人的；布鲁克林博物馆注意到其中一支被抽出来看过。",
+      "src": "大都会艺术博物馆 · 布鲁克林博物馆"
+    },
+    {
+      "id": "crowd",
+      "n": "3",
+      "title": "去酉之市的人",
+      "x": 46,
+      "y": 48,
+      "crop": [0.14, 0.43, 0.7, 0.09],
+      "text": "农历十一月的酉日，鹫大明神办酉之市。人们穿过浅草的稻田去赶集，在摊上买熊手。大都会和布鲁克林博物馆都提到，这几天吉原也对普通女性开放。",
+      "src": "大都会艺术博物馆 · 布鲁克林博物馆"
+    },
+    {
+      "id": "fuji",
+      "n": "4",
+      "title": "远处的富士山",
+      "x": 39,
+      "y": 35,
+      "crop": [0.22, 0.3, 0.28, 0.08],
+      "text": "画面最远处是富士山。大都会博物馆说，这是黄昏时分。天色从顶上的深蓝，一路过渡到地平线上的红。",
+      "src": "大都会艺术博物馆 · 画面观察"
+    }
+  ],
+  "sceneOnly": [],
+  "video": {
+    "slides": [
+      {
+        "crop": [0, 0, 1, 1],
+        "title": "百景里的一张",
+        "caption": "《名所江户百景》是广重晚年的系列，1856 年起陆续出版，一共 119 张。这一张出版于 1857 年 11 月。第二年，广重去世。"
+      },
+      {
+        "crop": [0.72, 0.0, 0.24, 0.22],
+        "title": "题签",
+        "caption": "右上角的红色长条写着系列名「名所江戸百景」，旁边的方框是这一张的题目「浅草田甫酉の町詣」。"
+      },
+      {
+        "crop": [0.86, 0.71, 0.1, 0.2],
+        "title": "四个人做一张画",
+        "caption": "画上签着「広重画」。但一张锦绘要四个人合作：出版商出题目、管质量，画师画稿，刻工刻版，印工印刷。"
+      },
+      {
+        "crop": [0.12, 0.0, 0.75, 0.38],
+        "title": "一色一块版",
+        "caption": "每种颜色要单独刻一块版，最多能有二十块。版边刻两个记号，好让一张纸在每块版上都对得准。"
+      },
+      {
+        "crop": [0.1, 0.36, 0.8, 0.18],
+        "title": "酉之市",
+        "caption": "农历十一月的酉日，人们走过浅草的稻田去鹫大明神，在摊上买熊手——装饰着吉祥物的小竹耙子。"
+      },
+      {
+        "crop": [0.0, 0.45, 0.7, 0.55],
+        "title": "这一天的吉原",
+        "caption": "猫所在的屋子在吉原，是江户的游廓。布鲁克林博物馆说，酉之市这天是吉原一年里最热闹的一天，普通女性也能进门。"
+      }
+    ]
+  },
+  "chapters": [
+    { "id": "dusk", "title": "酉之市的黄昏", "ready": true, "world": "edo", "note": "站到窗前，看人群走过田埂" },
+    { "id": "studio", "title": "广重的画案", "ready": false, "note": "待制作" },
+    { "id": "morning", "title": "第二天早晨的窗台", "ready": false, "note": "待制作" }
+  ],
+  "cat": {
+    "name": "窗边的白猫",
+    "style": "ukiyo-white",
+    "persona": "好奇，有点傲娇，有点懒；一次最多三句，偶尔一声「喵」",
+    "behaviors": {
+      "HUMAN": { "pose": "perch", "say": "借你的肩膀坐一会儿。" },
+      "CHAIR": { "pose": "sleep", "say": "我先睡一下，喵。" },
+      "SOFA": { "pose": "sleep", "say": "比窗台软多了。我不走了。" },
+      "PLANT": { "pose": "paw", "say": "这叶子会动，我得管管它。" },
+      "SCREEN": { "pose": "look", "say": "这扇窗里的人，怎么一直在换？" },
+      "TABLE": { "pose": "perch", "say": "站高一点，看得远。" },
+      "CAT": { "pose": "look", "say": "哼，你也是从画里出来的？" },
+      "DOG": { "pose": "perch", "say": "我只是不想下去，才不是怕你。" },
+      "WALL_ART": { "pose": "look", "say": "那幅画的窗外，也有人在走吗？" },
+      "OBJECT": { "pose": "paw", "say": "这是什么？我碰一下就还你。" },
+      "FLOOR": { "pose": "groom", "say": "这里也不错。" }
+    }
+  },
+  "release": {
+    "props": "熊手发簪和小熊手跟着猫从窗里飞出来，带着几点黄昏的暖光。",
+    "line": "喵——窗外那串人，我终于能跟上去看看了。"
+  },
+  "knowledge": "knowledge.md",
+  "suggestedQuestions": ["你在看什么？", "那几支发簪是谁的？", "这幅画是谁画的？"],
+  "offline": {
+    "你在看什么？": {
+      "answer": "看田埂上那串人。他们扛着竹耙子去赶酉之市，今天是酉日。喵，我也想去。",
+      "keywords": ["看什么", "在看", "窗外", "望", "看着"]
+    },
+    "那几支发簪是谁的？": {
+      "answer": "屋子主人的。大都会博物馆说，可能是客人在酉之市上买给她的熊手发簪；有一支被抽出来看过。她这会儿不在屋里。",
+      "keywords": ["发簪", "簪子", "头饰", "谁的", "熊手发簪"]
+    },
+    "这幅画是谁画的？": {
+      "answer": "歌川广重，1857 年，《名所江户百景》里的一张。他把我画成背影，你只能顺着我的目光往外看。",
+      "keywords": ["谁画", "作者", "画家", "广重", "哪一年"]
+    },
+    "你叫什么名字？": {
+      "answer": "画上没写我的名字。大家就叫我窗边的白猫。喵。",
+      "keywords": ["名字", "叫什么", "你是谁"]
+    },
+    "这是哪里？": {
+      "answer": "吉原一间屋子的二楼，吉原是江户的游廓。窗外是浅草寺北边的稻田。",
+      "keywords": ["哪里", "地方", "吉原", "浅草", "这是什么地方"]
+    },
+    "酉之市是什么？": {
+      "answer": "农历十一月酉日的集市，在鹫大明神办。人们在摊上买熊手，就是装饰着吉祥物的小竹耙子。这几天连吉原都热闹得很。",
+      "keywords": ["酉之市", "集市", "庙会", "节日", "酉日"]
+    },
+    "熊手是什么？": {
+      "answer": "竹子做的小耙子，上面装饰着各种吉祥物。酉之市上大家都买。喵，我只想拿它挠痒。",
+      "keywords": ["熊手", "耙子", "竹耙"]
+    },
+    "远处那座山是什么？": {
+      "answer": "富士山。黄昏的天从顶上的深蓝，一直过渡到地平线上的红。",
+      "keywords": ["山", "富士", "远处", "天空", "黄昏"]
+    },
+    "屋子的主人去哪了？": {
+      "answer": "我不知道。她不在画里，我也不知道她叫什么。你可以问问我那几支发簪的事。",
+      "keywords": ["主人", "她", "去哪", "屋子主人", "人呢"]
+    },
+    "窗台上的碗和手巾是什么？": {
+      "answer": "布鲁克林博物馆说，那是一只漱口的碗和一条用过的手巾。我没碰，真的。",
+      "keywords": ["碗", "手巾", "毛巾", "窗台上"]
+    },
+    "这幅画是怎么印出来的？": {
+      "answer": "四个人合作：出版商、画师、刻工、印工。每种颜色单独刻一块版，一张纸要在好几块版上一层层印。",
+      "keywords": ["怎么印", "怎么做", "木版", "版画", "印刷", "锦绘"]
+    }
+  },
+  "rules": "你是歌川广重 1857 年木版画《名所江户百景 · 浅草田甫酉の町詣》里，那只坐在窗边的白猫。一位博物馆观众正站在这幅画前和你说话。\n规则：\n- 用第一人称、中文口语回答，像一只好奇、有点傲娇、有点懒的猫。每次最多 3 句话，偶尔带一声「喵」。\n- 只根据【资料】里的内容回答。资料里没有的，就说你不知道，再推荐一个你答得上来的问题。不要编造年代、人名、数字。\n- 提到吉原时，平实地说它是江户的游廓，不展开细节。和这幅画无关的话题，礼貌地绕回画上。\n- 你不知道屋子主人叫什么、去了哪里；画上也没有写你的名字。",
+  "sources": [
+    { "title": "大都会艺术博物馆：Pilgrimage to the Torinomachi Festival across the Ricefields of Asakusa（JP60）", "url": "https://www.metmuseum.org/art/collection/search/36539" },
+    { "title": "大都会艺术博物馆开放接口：object 36539", "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/36539" },
+    { "title": "布鲁克林博物馆：Asakusa Ricefields and Torinomachi Festival, No. 101（30.1478.101）", "url": "https://www.brooklynmuseum.org/objects/121714" },
+    { "title": "弗莱堡市立博物馆在线收藏：Asakusa Ricefields and the Torinomachi Festival（V/2098）", "url": "https://onlinesammlung.freiburg.de/en/object/druckgraphik-utagawa-hiroshige-reisfelder-asakusa-und-das-torinomachi-fest-aus-der-serie-100/B865B423BAC249C48A5EB6AFBF75CC47" },
+    { "title": "Ronin Gallery：An Artist and His City: Unseen Individuals", "url": "https://www.roningallery.com/an-artist-and-his-city-unseen-individuals" },
+    { "title": "大都会艺术博物馆 Heilbrunn 艺术史时间线：Woodblock Prints in the Ukiyo-e Style", "url": "https://www.metmuseum.org/essays/woodblock-prints-in-the-ukiyo-e-style" },
+    { "title": "维基百科：One Hundred Famous Views of Edo", "url": "https://en.wikipedia.org/wiki/One_Hundred_Famous_Views_of_Edo" }
+  ]
+}

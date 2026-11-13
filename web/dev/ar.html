@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>视觉调试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 13px/1.45 system-ui, "PingFang SC", sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  video { display: none; }
+  .panel { position: fixed; z-index: 2; background: rgba(12,12,14,.72); backdrop-filter: blur(6px); border: 1px solid #333; border-radius: 8px; padding: 8px; }
+  #ui { left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: min(560px, calc(100vw - 40px)); }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
+  #ui .lbl { color: #999; font-size: 12px; min-width: 3em; }
+  button, select { background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; }
+  button:hover { border-color: #777; }
+  button[aria-pressed="true"] { background: #e8c27a; color: #111; border-color: #e8c27a; }
+  button:disabled { opacity: .5; cursor: default; }
+  #stats { right: 10px; top: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre; min-width: 300px; max-width: calc(100vw - 40px); overflow: hidden; }
+  #rec { right: 10px; bottom: 10px; font-size: 15px; display: none; padding: 8px 16px; }
+  #rec.on { display: block; border-color: #e8c27a; }
+  #log { left: 10px; bottom: 10px; font: 12px/1.45 ui-monospace, Menlo, monospace; max-height: 30vh; overflow: auto; white-space: pre-wrap; width: min(460px, calc(100vw - 40px)); }
+  #msg { left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: min(520px, 86vw); font-size: 14px; display: none; border-color: #b55; }
+  #test { right: 10px; bottom: 56px; width: min(620px, calc(100vw - 40px)); max-height: 62vh; overflow: auto; display: none; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  #test table { border-collapse: collapse; margin: 4px 0 8px; }
+  #test td, #test th { border: 1px solid #333; padding: 2px 6px; text-align: right; }
+  #test th { color: #aaa; font-weight: normal; }
+  #test h4 { margin: 8px 0 2px; font: 600 12px system-ui; color: #e8c27a; }
+  @media (max-width: 700px) { #stats { top: auto; bottom: 10px; right: 10px; font-size: 10px; min-width: 0; } #log { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<video id="video" playsinline muted></video>
+
+<div id="ui" class="panel">
+  <div class="row">
+    <span class="lbl">画面</span>
+    <button id="camBtn">打开摄像头</button>
+    <button id="flipBtn" disabled>切换前/后</button>
+    <button id="demoBtn" aria-pressed="false">演示展厅</button>
+    <select id="exSel" title="演示展厅里挂哪件展品"></select>
+  </div>
+  <div class="row">
+    <span class="lbl">展厅</span>
+    <button id="artBtn" aria-pressed="true">挂画</button>
+    <button id="swayBtn" aria-pressed="true">手持晃动</button>
+    <button id="truthBtn" aria-pressed="false" title="视线目标用展厅自带的真值框，而不是模型检测结果">用真值框</button>
+  </div>
+  <div class="row">
+    <span class="lbl">功能</span>
+    <button id="detBtn" aria-pressed="true">检测</button>
+    <button id="recBtn" aria-pressed="true">识别</button>
+    <button id="gazeBtn">视线：鼠标</button>
+    <button id="testBtn" disabled>识别测试</button>
+  </div>
+</div>
+<div id="stats" class="panel">加载中…</div>
+<div id="rec" class="panel"></div>
+<div id="msg" class="panel"></div>
+<div id="log" class="panel"></div>
+<div id="test" class="panel"></div>
+
+<script type="module">
+import {
+  startCamera, stopCamera, createObjectDetector, createExhibitRecognizer, createGaze, createDemoRoom, fitTransform, isCoarsePointer,
+} from '../src/ar/index.js';
+import { loadImage } from '../src/ar/canvas-utils.js';
+import { TEST_IMAGES, NEGATIVE_IMAGES, runRecognitionTest } from '../src/ar/testbench.js';
+
+const params = new URLSearchParams(location.search);
+// ?testbase=http://127.0.0.1:5297/  本地测试图（pos/<id>.jpg、neg/<id>.jpg）
+// ?cfg={"THRESHOLD":0.6}           覆盖识别常量（校准用）
+// ?autotest=1  ?trials=24  ?cam=1  ?ex=<id>
+const TESTBASE = params.get('testbase') || '';
+const CFG = params.get('cfg') ? JSON.parse(params.get('cfg')) : undefined;
+
+const EXHIBITS = [
+  { id: 'edo-white-cat', title: '浅草田甫酉の町詣', artist: '歌川广重', year: 1857, kind: 'print' },
+  { id: 'egypt-bastet', title: '盖尔-安德森猫', artist: '埃及晚期', year: '约前 600 年', kind: 'statue' },
+  { id: 'joseon-cat-sparrows', title: '猫雀图', artist: '卞相璧', year: '18 世纪', kind: 'painting' },
+  { id: 'america-cat-quilt', title: '猫纹贴布被', artist: '美国', year: '约 1850', kind: 'textile' },
+];
+const SEM_COLORS = { HUMAN: '#ff6b6b', CHAIR: '#4dabf7', SOFA: '#748ffc', PLANT: '#51cf66', SCREEN: '#22b8cf', TABLE: '#fcc419', CAT: '#ff922b', DOG: '#e599f7', OBJECT: '#adb5bd', LAMP: '#ffd43b', WALL_ART: '#f783ac', FLOOR: '#8d6e63', OTHER: '#868e96' };
+
+const $ = (id) => document.getElementById(id);
+const view = $('view'), vctx = view.getContext('2d');
+const video = $('video');
+const logEl = $('log');
+function log(s) {
+  const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  logEl.textContent = `${t} ${s}\n` + logEl.textContent.slice(0, 4000);
+  console.log('[ar-dev]', s);
+}
+function showMsg(s, ms = 6000) {
+  const m = $('msg'); m.textContent = s; m.style.display = 'block';
+  clearTimeout(showMsg.t); showMsg.t = setTimeout(() => (m.style.display = 'none'), ms);
+}
+const press = (el, on) => el.setAttribute('aria-pressed', on ? 'true' : 'false');
+const pressed = (el) => el.getAttribute('aria-pressed') === 'true';
+
+// ---------------------------------------------------------------- 展品图片
+async function firstLoadable(urls) {
+  for (const u of urls) {
+    if (!u) continue;
+    try { return { img: await loadImage(u), url: u }; } catch { /* 下一个 */ }
+  }
+  return null;
+}
+// 展品：优先用内容编辑放好的 /exhibits/<id>/art.jpg 和 exhibit.json；没有就用测试图。
+// 测试查询图：优先用另一份独立来源的图（?testbase 的 pos/<id>.jpg 或 TEST_IMAGES），没有才用展品图本身。
+const testImages = {};
+async function resolveExhibitImages() {
+  const out = [];
+  await Promise.all(EXHIBITS.map(async (ex) => {
+    let meta = {};
+    try {
+      const r = await fetch(`/exhibits/${ex.id}/exhibit.json`);
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) meta = await r.json();
+    } catch { /* 没有就用默认 */ }
+    const local = await firstLoadable([`/exhibits/${ex.id}/${typeof meta.image === 'string' ? meta.image : 'art.jpg'}`]);
+    const found = local || await firstLoadable([TESTBASE && `${TESTBASE}pos/${ex.id}.jpg`, ...(TEST_IMAGES[ex.id] || [])]);
+    if (!found) { log(`展品图 ${ex.id}：没有可用图片，跳过`); return; }
+    const title = meta.title || ex.title, artist = meta.artist || ex.artist, year = meta.year ?? ex.year, kind = meta.kind || ex.kind;
+    out.push({ ...ex, title, artist, year, kind, image: found.img, imageSrc: found.url, local: !!local });
+    log(`展品图 ${ex.id} ← ${found.url.length > 64 ? found.url.slice(0, 64) + '…' : found.url}`);
+  }));
+  out.sort((a, b) => EXHIBITS.findIndex((e) => e.id === a.id) - EXHIBITS.findIndex((e) => e.id === b.id));
+  return out;
+}
+/** 识别测试才需要：另一份独立来源的图当查询图（参考向量用的是 art.jpg）。 */
+async function loadTestImages() {
+  await Promise.all(exhibits.map(async (ex) => {
+    if (testImages[ex.id]) return;
+    const remote = ex.local ? await firstLoadable([TESTBASE && `${TESTBASE}pos/${ex.id}.jpg`, ...(TEST_IMAGES[ex.id] || [])]) : null;
+    testImages[ex.id] = remote ? { img: remote.img, independent: true } : { img: ex.image, independent: false };
+  }));
+}
+
+// ---------------------------------------------------------------- 状态
+let mode = 'none';          // 'camera' | 'demo' | 'none'
+let facing = 'environment';
+let room = null, roomExId = null;
+let det = null, rec = null, exhibits = [];
+const gaze = createGaze({ dwellMs: 1000 });
+let gazeMode = isCoarsePointer() ? 'center' : 'mouse';
+gaze.setMode(gazeMode);
+$('gazeBtn').textContent = gazeMode === 'center' ? '视线：准星' : '视线：鼠标';
+let fit = null;
+let flash = null;            // { box, until }
+let lastRec = null, recSince = null;
+const perf = { frameMs: 0, detMs: 0, recMs: 0, fps: 0, n: 0, acc: 0, t0: performance.now() };
+const timings = {};
+
+// ---------------------------------------------------------------- 画面切换
+async function useDemo(exId) {
+  const ex = exhibits.find((e) => e.id === exId) || exhibits[0] || null;
+  if (!room || roomExId !== (ex?.id ?? null)) {
+    room?.dispose();
+    const t = performance.now();
+    room = await createDemoRoom(ex ? { ...ex, image: ex.image } : null, { showArt: pressed($('artBtn')), sway: pressed($('swayBtn')) });
+    roomExId = ex?.id ?? null;
+    timings.room = performance.now() - t;
+  }
+  if (mode === 'camera') stopCamera();
+  mode = 'demo';
+  press($('demoBtn'), true);
+  $('camBtn').textContent = '打开摄像头';
+  $('flipBtn').disabled = true;
+  rec?.reset(); gaze.reset();
+  log(`演示展厅：${roomExId || '（无展品）'}${room.artMissing ? '（展品图片缺失，用占位图）' : ''}`);
+}
+
+async function useCamera() {
+  $('camBtn').disabled = true;
+  $('camBtn').textContent = '等待授权…';
+  try {
+    const cam = await startCamera(video, { facingMode: facing, timeoutMs: 12000 });
+    mode = 'camera';
+    press($('demoBtn'), false);
+    $('flipBtn').disabled = false;
+    $('camBtn').textContent = '关闭摄像头';
+    rec?.reset(); gaze.reset();
+    log(`摄像头：${cam.width}×${cam.height} ${cam.facingMode} ${cam.label}`);
+  } catch (e) {
+    log(`摄像头失败（${e.code || e.name}）：${e.message}`);
+    showMsg(`${e.message}\n\n已切换到演示展厅。`);
+    $('camBtn').textContent = '打开摄像头';
+    await useDemo($('exSel').value);
+  } finally {
+    $('camBtn').disabled = false;
+  }
+}
+
+$('camBtn').onclick = () => (mode === 'camera' ? useDemo($('exSel').value) : useCamera());
+$('flipBtn').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; useCamera(); };
+$('demoBtn').onclick = () => useDemo($('exSel').value);
+$('exSel').onchange = () => { if (mode === 'demo') useDemo($('exSel').value); };
+$('artBtn').onclick = () => { const on = !pressed($('artBtn')); press($('artBtn'), on); room?.setArtVisible(on); rec?.reset(); log(on ? '挂上展品' : '取下展品（测误报）'); };
+$('swayBtn').onclick = () => { const on = !pressed($('swayBtn')); press($('swayBtn'), on); room?.setSway(on); };
+$('truthBtn').onclick = () => press($('truthBtn'), !pressed($('truthBtn')));
+$('detBtn').onclick = () => { press($('detBtn'), !pressed($('detBtn'))); det?.reset(); };
+$('recBtn').onclick = () => { press($('recBtn'), !pressed($('recBtn'))); rec?.reset(); };
+$('gazeBtn').onclick = () => {
+  gazeMode = gazeMode === 'mouse' ? 'center' : 'mouse';
+  gaze.setMode(gazeMode);
+  $('gazeBtn').textContent = gazeMode === 'center' ? '视线：准星' : '视线：鼠标';
+};
+
+// ---------------------------------------------------------------- 视图
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  view.width = Math.round(innerWidth * dpr);
+  view.height = Math.round(innerHeight * dpr);
+}
+addEventListener('resize', resize);
+resize();
+gaze.attach(view, (px, py) => (fit ? fit.viewToSource(px, py) : { x: px / innerWidth, y: py / innerHeight }));
+
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+
+function draw(src, boxes, truth, g, recRes) {
+  const dpr = view.width / innerWidth;
+  vctx.setTransform(1, 0, 0, 1, 0, 0);
+  vctx.fillStyle = '#111';
+  vctx.fillRect(0, 0, view.width, view.height);
+  vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!src) return;
+  const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+  fit = fitTransform(sw, sh, innerWidth, innerHeight, 'contain');
+  const flip = mode === 'camera' && facing === 'user';
+  vctx.save();
+  if (flip) { vctx.translate(innerWidth, 0); vctx.scale(-1, 1); }
+  vctx.drawImage(src, fit.offsetX, fit.offsetY, fit.width, fit.height);
+  vctx.restore();
+
+  // 展厅真值框（虚线）
+  if (truth) {
+    vctx.setLineDash([4, 4]);
+    vctx.lineWidth = 1;
+    for (const d of truth) {
+      const b = fit.boxToView(d.box);
+      vctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      vctx.strokeRect(b.x, b.y, b.w, b.h);
+    }
+    vctx.setLineDash([]);
+  }
+  if (mode === 'demo' && room?.artBox) {
+    const b = fit.boxToView(room.artBox);
+    vctx.setLineDash([8, 5]); vctx.strokeStyle = '#e8c27a'; vctx.lineWidth = 2;
+    vctx.strokeRect(b.x, b.y, b.w, b.h); vctx.setLineDash([]);
+    vctx.fillStyle = '#e8c27a'; vctx.font = '12px system-ui'; vctx.fillText('artBox', b.x + 4, b.y - 5);
+  }
+  if (recRes?.region || rec?.last?.region) {
+    const r = (recRes || rec.last).region;
+    const b = fit.boxToView(r);
+    vctx.strokeStyle = recRes ? 'rgba(232,194,122,0.9)' : 'rgba(255,255,255,0.18)';
+    vctx.lineWidth = 1; vctx.strokeRect(b.x, b.y, b.w, b.h);
+  }
+
+  // 检测框
+  for (const d of boxes) {
+    const b = fit.boxToView(d.box);
+    const col = SEM_COLORS[d.semantic] || '#ccc';
+    const hov = g.hover && g.hover === d;
+    vctx.lineWidth = hov ? 3 : 1.6;
+    vctx.strokeStyle = col;
+    if (hov) { vctx.fillStyle = col + '33'; vctx.fillRect(b.x, b.y, b.w, b.h); }
+    vctx.strokeRect(b.x, b.y, b.w, b.h);
+    const text = `${d.semantic} ${d.label} ${d.score.toFixed(2)}`;
+    vctx.font = '600 11px system-ui';
+    const tw = vctx.measureText(text).width + 8;
+    const ty = b.y > 16 ? b.y - 16 : b.y;
+    vctx.fillStyle = col; vctx.fillRect(b.x, ty, tw, 16);
+    vctx.fillStyle = '#111'; vctx.fillText(text, b.x + 4, ty + 12);
+  }
+  if (flash && performance.now() < flash.until) {
+    const b = fit.boxToView(flash.box);
+    const a = (flash.until - performance.now()) / 600;
+    vctx.strokeStyle = `rgba(255,255,255,${a})`; vctx.lineWidth = 6;
+    vctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+  }
+
+  // 视线准星 + 停留进度环
+  const p = fit.pointToView(g.point);
+  if (g.point.x >= 0 && g.point.x <= 1 && g.point.y >= 0 && g.point.y <= 1) {
+    vctx.strokeStyle = 'rgba(255,255,255,0.9)'; vctx.lineWidth = 1.5;
+    vctx.beginPath();
+    vctx.moveTo(p.x - 10, p.y); vctx.lineTo(p.x - 4, p.y); vctx.moveTo(p.x + 4, p.y); vctx.lineTo(p.x + 10, p.y);
+    vctx.moveTo(p.x, p.y - 10); vctx.lineTo(p.x, p.y - 4); vctx.moveTo(p.x, p.y + 4); vctx.lineTo(p.x, p.y + 10);
+    vctx.stroke();
+    vctx.beginPath(); vctx.arc(p.x, p.y, 18, 0, Math.PI * 2); vctx.strokeStyle = 'rgba(255,255,255,0.25)'; vctx.lineWidth = 3; vctx.stroke();
+    if (g.progress > 0) {
+      vctx.beginPath(); vctx.arc(p.x, p.y, 18, -Math.PI / 2, -Math.PI / 2 + g.progress * Math.PI * 2);
+      vctx.strokeStyle = g.progress >= 1 ? '#e8c27a' : '#fff'; vctx.lineWidth = 3; vctx.stroke();
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 主循环
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+  const f0 = performance.now();
+  let src = null;
+  if (mode === 'camera' && video.readyState >= 2) src = video;
+  else if (mode === 'demo' && room) { room.update(dt); src = room.canvas; }
+
+  let dets = [];
+  const a = performance.now();
+  if (src && det && pressed($('detBtn'))) dets = det.detect(src, now);
+  const b = performance.now();
+  let recRes = null;
+  if (src && rec && pressed($('recBtn'))) recRes = rec.recognize(src, now);
+  const c = performance.now();
+
+  const truth = mode === 'demo' && room ? room.detections : null;
+  const targets = pressed($('truthBtn')) && truth ? truth : dets;
+  const g = gaze.update(null, targets, dt);
+  if (g.dwell) {
+    flash = { box: g.dwell.box, until: performance.now() + 600 };
+    log(`视线停留 → ${g.dwell.semantic}（${g.dwell.label}）：猫跳过去`);
+  }
+  if ((recRes?.id || null) !== (lastRec?.id || null)) {
+    if (recRes) log(`认出展品 ${recRes.id}（${recRes.score.toFixed(3)}）`);
+    else if (lastRec) log(`丢失展品 ${lastRec.id}`);
+    recSince = recRes ? now : null;
+  }
+  lastRec = recRes;
+  draw(src, targets, pressed($('truthBtn')) ? dets : truth, g, recRes);
+  const f1 = performance.now();
+
+  // 统计（检测/识别耗时只在真正推理的那一帧记）
+  perf.frameMs = perf.frameMs * 0.9 + (f1 - f0) * 0.1;
+  if (b - a > 1) perf.detMs = b - a;
+  if (c - b > 1) perf.recMs = c - b;
+  perf.n++;
+  if (now - perf.t0 > 500) { perf.fps = (perf.n * 1000) / (now - perf.t0); perf.n = 0; perf.t0 = now; }
+  renderStats(src, dets, g, recRes);
+  requestAnimationFrame(loop);
+}
+
+function renderStats(src, dets, g, recRes) {
+  const L = [];
+  const sw = src ? src.videoWidth || src.width : 0, sh = src ? src.videoHeight || src.height : 0;
+  L.push(`来源  ${mode === 'camera' ? '摄像头' : mode === 'demo' ? '演示展厅' : '无'} ${sw}×${sh}`);
+  L.push(`帧    ${perf.fps.toFixed(0)} fps · 本帧 ${perf.frameMs.toFixed(1)} ms`);
+  if (det) L.push(`检测  ${det.delegate} 每${det.intervalMs}ms · 推理 ${det.stats.inferenceMs.toFixed(1)} ms (均 ${det.stats.avgMs.toFixed(1)}) · ${dets.length} 个`);
+  else L.push('检测  加载中…');
+  if (rec) {
+    L.push(`识别  ${rec.stats.delegate} · ${rec.config.CENTER_CROPS.length + (rec.config.FULL_FRAME ? 1 : 0)} 次向量 · ${perf.recMs.toFixed(1)} ms · 参考 ${rec.stats.refs}`);
+    const m = rec.last;
+    if (m) {
+      const s = Object.entries(m.scores).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k.split('-')[0]} ${v.toFixed(3)}`).join(' / ');
+      L.push(`单帧  ${s}`);
+      L.push(`      差距 ${m.margin.toFixed(3)} ${m.accepted ? '✓过线' : '✗'} · 连续 ${rec.streak.count}/${rec.config.CONFIRM_FRAMES}`);
+    }
+    L.push(`结果  ${recRes ? `${recRes.id} ${recRes.score.toFixed(3)}` : '—'}`);
+  } else L.push('识别  加载中…');
+  L.push(`视线  ${gaze.mode === 'center' ? '准星' : '鼠标'} · ${g.hover ? `${g.hover.semantic} ${Math.round(g.progress * 100)}%` : '—'}`);
+  if (timings.det) L.push(`加载  检测 ${timings.det.toFixed(0)} ms · 识别 ${timings.rec?.toFixed(0) ?? '…'} ms · 展厅 ${timings.room?.toFixed(0) ?? '…'} ms`);
+  $('stats').textContent = L.join('\n');
+  const rb = $('rec');
+  if (recRes) { rb.className = 'panel on'; rb.textContent = `认出：${recRes.id}　${recRes.score.toFixed(3)}`; }
+  else rb.className = 'panel';
+}
+
+// ---------------------------------------------------------------- 识别测试
+async function runTest() {
+  if (!rec) return;
+  $('testBtn').disabled = true;
+  const panel = $('test');
+  panel.style.display = 'block';
+  panel.textContent = '准备测试图和负样本…';
+  await loadTestImages();
+  const negatives = [];
+  for (const n of NEGATIVE_IMAGES) {
+    const f = await firstLoadable([TESTBASE && `${TESTBASE}neg/${n.id}.jpg`, n.url]);
+    if (f) negatives.push({ ...n, image: f.img });
+    else log(`负样本 ${n.id} 加载失败`);
+  }
+  const roomNoArt = await createDemoRoom(null, { showArt: false });
+  const roomsWithArt = [];
+  for (const ex of exhibits) roomsWithArt.push({ id: ex.id, room: await createDemoRoom(ex) });
+  const wasRec = pressed($('recBtn'));
+  press($('recBtn'), false);
+  const t = performance.now();
+  const res = await runRecognitionTest(rec, {
+    exhibits: exhibits.map((e) => ({ id: e.id, image: testImages[e.id]?.img || e.image })), negatives, roomNoArt, roomsWithArt,
+    trials: Number(params.get('trials') || 24), negTrials: Number(params.get('negTrials') || 6), seqs: Number(params.get('seqs') || 8),
+    onProgress: (p) => (panel.textContent = `测试中… ${Math.round(p * 100)}%`),
+  });
+  res.totalSec = Math.round(performance.now() - t) / 1000;
+  res.queryImages = Object.fromEntries(Object.entries(testImages).map(([k, v]) => [k, v.independent ? '独立来源' : '同一张图']));
+  window.__arTestRaw = res.raw;
+  const { raw, ...summary } = res;
+  window.__arTest = summary;
+  try { localStorage.setItem('ar-dev-last-test', JSON.stringify({ at: new Date().toISOString(), url: location.search, summary })); } catch { /* 隐私模式 */ }
+  console.log('[ar-dev] 识别测试', JSON.stringify(summary));
+  roomNoArt.dispose(); roomsWithArt.forEach((r) => r.room.dispose());
+  press($('recBtn'), wasRec);
+  $('testBtn').disabled = false;
+  panel.innerHTML = renderTest(summary);
+  log(`识别测试完成：单帧识别 ${(summary.singleFrame.recognized * 100).toFixed(1)}%，无关负样本误报 ${(summary.negatives.byKind.photo.falseAccept * 100).toFixed(1)}%`);
+  return summary;
+}
+
+function pct(x) { return Number.isFinite(x) ? (x * 100).toFixed(1) + '%' : '—'; }
+function renderTest(s) {
+  const sf = s.singleFrame, nb = s.negatives.byKind, sq = s.sequences;
+  const rows = (obj, cols) => Object.entries(obj).map(([k, v]) => `<tr><th>${k}</th>${cols.map((c) => `<td>${typeof v[c] === 'number' && v[c] <= 1 && c !== 'n' && !c.includes('Score') && c !== 'p95' ? pct(v[c]) : v[c]}</td>`).join('')}</tr>`).join('');
+  return `<button onclick="this.parentElement.style.display='none'" style="float:right">关闭</button>
+  <h4>当前常量</h4>阈值 ${s.config.THRESHOLD} · 差距 ${s.config.MARGIN} · 连续 ${s.config.CONFIRM_FRAMES} 帧 · 中心 ${s.config.CENTER_CROPS.join('/')} + 整帧 ${s.config.FULL_FRAME} · 背景类 ${s.config.BACKGROUND} (${s.config.BG_MARGIN}) · 用时 ${s.totalSec}s<br>
+  查询图：${Object.entries(s.queryImages || {}).map(([k, v]) => `${k} ${v}`).join(' · ')}
+  <h4>单帧（${sf.n} 张）</h4>top-1 ${pct(sf.top1)} · 过线且正确 ${pct(sf.recognized)} · 过线但认错 ${pct(sf.wrong)}
+  <table><tr><th>难度</th><th>n</th><th>top-1</th><th>识别</th><th>认错</th></tr>${rows(sf.byLevel, ['n', 'top1', 'recognized', 'wrong'])}</table>
+  <table><tr><th>场景</th><th>n</th><th>识别</th></tr>${rows(sf.byMode, ['n', 'recognized'])}</table>
+  <table><tr><th>展品</th><th>n</th><th>top-1</th><th>识别</th></tr>${rows(sf.byExhibit, ['n', 'top1', 'recognized'])}</table>
+  <h4>负样本单帧（${s.negatives.n} 张）</h4>
+  <table><tr><th>类型</th><th>n</th><th>误报</th><th>最高分</th><th>p95</th></tr>${rows(nb, ['n', 'falseAccept', 'maxScore', 'p95'])}</table>
+  <table><tr><th>负样本</th><th>误报</th><th>最高分</th><th>认成</th></tr>${Object.entries(s.negatives.bySource).map(([k, v]) => `<tr><th>${k}</th><td>${pct(v.falseAccept)}</td><td>${v.maxScore}</td><td>${v.as.join(',') || ''}</td></tr>`).join('')}</table>
+  <h4>连续帧确认（recognize，8 帧内）</h4>
+  拍摄画面 ${pct(sq.shot.recognized)}（认错 ${pct(sq.shot.wrong)}，平均 ${sq.shot.meanFrames} 帧）· 演示展厅 ${pct(sq.demoRoom.recognized)}（平均 ${sq.demoRoom.meanFrames} 帧）<br>
+  误报：空展厅 ${pct(sq.negRoom.falseAlarm)} · 无关照片 ${pct(sq.negPhoto.falseAlarm)} · 同风格 ${pct(sq.negHard.falseAlarm)}
+  <h4>耗时</h4>单次匹配平均 ${s.timing.matchMeanMs} ms，p95 ${s.timing.matchP95Ms} ms（${s.timing.embedsPerMatch} 次向量）
+  <h4>分数分布</h4>正确匹配 p05 ${s.scores.positiveCorrect.p05} / p25 ${s.scores.positiveCorrect.p25} / 中位 ${s.scores.positiveCorrect.median}<br>
+  无关负样本 中位 ${s.scores.negEasy.median} / p95 ${s.scores.negEasy.p95} / 最高 ${s.scores.negEasy.max}<br>
+  同风格负样本 中位 ${s.scores.negHard.median} / p95 ${s.scores.negHard.p95} / 最高 ${s.scores.negHard.max}
+  <h4>阈值建议（无关负样本零误报、认错 ≤0.5%）</h4>
+  <table><tr><th>T</th><th>M</th><th>识别</th><th>非 hard 识别</th><th>认错</th><th>同风格误报</th></tr>${s.suggestion.map((x) => `<tr><td>${x.T}</td><td>${x.M}</td><td>${pct(x.tpr)}</td><td>${pct(x.tprNormal)}</td><td>${pct(x.wrong)}</td><td>${pct(x.fprHard)}</td></tr>`).join('')}</table>`;
+}
+$('testBtn').onclick = runTest;
+
+// ---------------------------------------------------------------- 启动
+requestAnimationFrame(loop);
+(async () => {
+  exhibits = await resolveExhibitImages();
+  $('exSel').innerHTML = exhibits.map((e) => `<option value="${e.id}">${e.id}</option>`).join('') || '<option value="">（无展品图）</option>';
+  if (params.get('ex')) $('exSel').value = params.get('ex');
+  if (params.get('cam') === '1') await useCamera();
+  else await useDemo($('exSel').value);
+
+  try {
+    let t = performance.now();
+    det = await createObjectDetector();
+    timings.det = performance.now() - t;
+    log(`检测器就绪：${det.delegate}，${timings.det.toFixed(0)} ms`);
+  } catch (e) { log(`检测器失败：${e.message}`); console.error(e); }
+  try {
+    const t = performance.now();
+    rec = await createExhibitRecognizer(exhibits.map((e) => ({ id: e.id, image: e.image })), { config: CFG });
+    timings.rec = performance.now() - t;
+    log(`识别器就绪：${rec.ids.length} 件展品，${rec.stats.refs} 个参考向量，${timings.rec.toFixed(0)} ms`);
+    if (rec.failed.length) log(`识别器跳过：${rec.failed.map((f) => f.id).join(', ')}`);
+    $('testBtn').disabled = false;
+    if (params.get('autotest') === '1') runTest();
+  } catch (e) { log(`识别器失败：${e.message}`); console.error(e); }
+})();
+window.__ar = { get det() { return det; }, get rec() { return rec; }, get room() { return room; }, gaze, get exhibits() { return exhibits; }, runTest, testImages };
+</script>
+</body>
+</html>

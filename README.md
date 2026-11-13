@@ -46,6 +46,8 @@ npm run dev
 
 调试页：`/dev/cat.html`（猫）、`/dev/world.html?w=edo`（场景）、`/dev/ar.html`（视觉）。
 
+分享版：`node scripts/build-share.mjs` 输出到 `web/dist-share/`，是不带摄像头和识别模型的静态页面，可以发布成 Claude Artifact（对话用 Claude 的 sample 能力）或放到任何静态托管上。
+
 ## 图片与资料
 
 展品图片来自各馆开放图像和维基共享资源，作者与许可写在每件展品的 `exhibit.json` 的 `credit` 和 `sources` 里。比赛作品，非商用。

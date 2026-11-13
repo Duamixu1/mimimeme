@@ -1,0 +1,39 @@
+{
+  "exhibition": "九命猫",
+  "subtitle": "四件藏品，四只猫：从古埃及神庙到 19 世纪美国的被面",
+  "order": ["edo-white-cat", "egypt-bastet", "joseon-cat-sparrows", "america-cat-quilt"],
+  "cards": [
+    {
+      "id": "edo-white-cat",
+      "title": "名所江户百景 · 浅草田甫酉の町詣",
+      "culture": "日本 · 江户时代",
+      "year": "1857",
+      "museum": "大都会艺术博物馆",
+      "thumb": "edo-white-cat/thumb.jpg"
+    },
+    {
+      "id": "egypt-bastet",
+      "title": "盖尔-安德森猫",
+      "culture": "古埃及 · 晚期",
+      "year": "约公元前 600 年",
+      "museum": "大英博物馆",
+      "thumb": "egypt-bastet/thumb.jpg"
+    },
+    {
+      "id": "joseon-cat-sparrows",
+      "title": "猫雀图",
+      "culture": "朝鲜王朝",
+      "year": "18 世纪",
+      "museum": "韩国国立中央博物馆",
+      "thumb": "joseon-cat-sparrows/thumb.jpg"
+    },
+    {
+      "id": "america-cat-quilt",
+      "title": "猫纹贴布被",
+      "culture": "美国 · 纽约州",
+      "year": "约 1850 年",
+      "museum": "大都会艺术博物馆",
+      "thumb": "america-cat-quilt/thumb.jpg"
+    }
+  ]
+}

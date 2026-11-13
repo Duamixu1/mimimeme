@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猫调试</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #efe9dc; --fg: #2a2520; --btn: #fffaf0; --bd: #cbbfa8; --on: #c8442f; }
+  body.dark { --bg: #1b1a1f; --fg: #eee; --btn: #2a2a30; --bd: #4a4a52; --on: #e8c27a; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: calc(100vw - 230px); z-index: 2; }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  #ui .lab { opacity: .6; margin-right: 2px; }
+  #ui button, #ui select { background: var(--btn); color: var(--fg); border: 1px solid var(--bd); border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  #ui button[aria-pressed="true"] { background: var(--on); color: #fff; border-color: var(--on); }
+  body.dark #ui button[aria-pressed="true"] { color: #111; }
+  #stats { position: fixed; right: 10px; top: 10px; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.55); color: #eee; padding: 6px 8px; border-radius: 6px; white-space: pre; z-index: 2; }
+  .tag { position: fixed; transform: translate(-50%, -100%); font: 11px system-ui; padding: 2px 6px; border-radius: 4px; pointer-events: none; white-space: nowrap; z-index: 1; background: rgba(40,30,20,.75); color: #fff; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div class="row"><span class="lab">显示</span><select id="only"><option value="">全部</option></select>
+    <span class="lab">视角</span><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="top">俯视</button><button data-view="back">背面</button><button data-view="three">斜 45°</button>
+    <button id="bg">深色背景</button><button id="bones" aria-pressed="false">骨骼</button><button id="slow" aria-pressed="false">慢放 ¼</button><button id="pause" aria-pressed="false">暂停</button>
+  </div>
+  <div class="row" id="states"><span class="lab">状态</span></div>
+  <div class="row"><span class="lab">演示</span><button id="walk">走一段</button><button id="jump">跳上台子</button><button id="down">跳下来</button><button id="run">跑一圈</button><button id="reset">复位</button><button id="look" aria-pressed="false">看镜头</button></div>
+</div>
+<div id="stats"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createCat, createStatue, CAT_STYLES, SLOTS, CAT_STATES } from '../src/cat/index.js';
+
+const params = new URLSearchParams(location.search);
+const only = params.get('only') || '';
+const sel = document.getElementById('only');
+for (const s of [...CAT_STYLES, 'statue']) { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); }
+sel.value = only;
+sel.onchange = () => { params.set('only', sel.value); if (!sel.value) params.delete('only'); location.search = params.toString(); };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// 灯光（≤4）
+const hemi = new THREE.HemisphereLight('#fff8ec', '#8a7a64', 1.1);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+sun.position.set(1.5, 3, 2.5);
+scene.add(sun);
+const rim = new THREE.DirectionalLight('#cfe0ff', 0.6);
+rim.position.set(-2, 1.5, -2);
+scene.add(rim);
+
+// 地面
+const floorMat = new THREE.MeshLambertMaterial({ color: '#e6dcc8' });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorMat);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+const grid = new THREE.GridHelper(12, 48, '#b9ab90', '#d2c6ae');
+grid.position.y = 0.0005;
+scene.add(grid);
+
+// 角色
+const styles = only ? (only === 'statue' ? [] : [only]) : CAT_STYLES;
+const showStatue = !only || only === 'statue';
+const SP = 0.6;
+const n = styles.length + (showStatue ? 1 : 0);
+const x0 = -((n - 1) * SP) / 2;
+const cats = [];
+styles.forEach((s, i) => {
+  const cat = createCat({ style: s, scale: 1 });
+  cat.home = new THREE.Vector3(x0 + i * SP, 0, 0);
+  cat.object.position.copy(cat.home);
+  scene.add(cat.object);
+  cats.push(cat);
+});
+let statue = null;
+if (showStatue) {
+  statue = createStatue({ kind: 'gayer-anderson' });
+  statue.position.set(x0 + styles.length * SP, 0, 0);
+  scene.add(statue);
+}
+const targets = [...cats.map(c => c.object), ...(statue ? [statue] : [])];
+
+// 台子（跳跃演示）
+const benchMat = new THREE.MeshLambertMaterial({ color: '#a8876a' });
+const benchH = 0.45, benchZ = -0.62;
+const bench = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.8, n * SP), benchH, 0.32), benchMat);
+bench.position.set(0, benchH / 2, benchZ);
+scene.add(bench);
+
+// 标签
+const tags = targets.map((o, i) => {
+  const d = document.createElement('div');
+  d.className = 'tag';
+  const slot = i < cats.length ? 'cat.' + cats[i].style : 'statue.gayer-anderson';
+  d.textContent = slot;
+  d.title = SLOTS[slot]?.label || '';
+  document.body.appendChild(d);
+  return d;
+});
+
+// 视角
+const center = new THREE.Vector3(0, 0.18, 0);
+const span = Math.max(0.9, n * SP);
+const views = {
+  front: () => [new THREE.Vector3(0, 0.3, span * 1.15 + 0.4), center],
+  back: () => [new THREE.Vector3(0, 0.35, -(span * 1.15 + 0.4)), center],
+  side: () => [new THREE.Vector3(span * 1.25 + 0.5, 0.22, 0.05), center],
+  top: () => [new THREE.Vector3(0, span * 1.5 + 0.6, 0.001), new THREE.Vector3(0, 0, 0)],
+  three: () => [new THREE.Vector3(span * 0.8 + 0.3, 0.55, span * 0.8 + 0.4), center],
+};
+function setView(v) {
+  let [p, t] = views[v]();
+  if (only) { // 单只：凑近
+    const k = 0.7;
+    p = t.clone().add(p.clone().sub(t).multiplyScalar(k));
+    if (v === 'side') p.x = 1.25; if (v === 'top') p.y = 1.5;
+  }
+  camera.position.copy(p); controls.target.copy(t); controls.update();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+setView(params.get('view') || 'three');
+
+// 背景
+let dark = params.get('bg') === 'dark';
+function applyBg() {
+  document.body.classList.toggle('dark', dark);
+  scene.background = new THREE.Color(dark ? '#1b1a1f' : '#efe9dc');
+  floorMat.color.set(dark ? '#2b2a31' : '#e6dcc8');
+  grid.material.color?.set?.(dark ? '#3a3a44' : '#d2c6ae');
+  document.getElementById('bg').textContent = dark ? '浅色背景' : '深色背景';
+}
+document.getElementById('bg').onclick = () => { dark = !dark; applyBg(); };
+applyBg();
+
+// 状态按钮
+const stRow = document.getElementById('states');
+const stBtns = {};
+for (const s of CAT_STATES) {
+  const b = document.createElement('button');
+  b.textContent = s; b.dataset.state = s;
+  b.onclick = () => { cats.forEach(c => c.setState(s)); mark(s); };
+  stRow.appendChild(b); stBtns[s] = b;
+}
+function mark(s) { for (const k in stBtns) stBtns[k].setAttribute('aria-pressed', k === s ? 'true' : 'false'); }
+const initState = params.get('state');
+if (initState) { cats.forEach(c => c.setState(initState)); mark(initState); } else mark('idle');
+
+// 演示
+document.getElementById('walk').onclick = async () => {
+  mark('');
+  await Promise.all(cats.map(async c => {
+    if (!(await c.walkTo(c.home.clone().add(new THREE.Vector3(0, 0, 0.7)), { speed: 0.45 }))) return;
+    if (!(await c.walkTo(c.home.clone(), { speed: 0.45 }))) return;
+    await c.walkTo(c.home.clone().add(new THREE.Vector3(0, 0, 0.002)), { speed: 0.3 });
+  }));
+};
+document.getElementById('run').onclick = async () => {
+  mark('');
+  await Promise.all(cats.map(async c => {
+    const h = c.home;
+    for (const p of [[0.0, 1.4], [0.0, 0.0]]) { if (!(await c.walkTo(new THREE.Vector3(h.x + p[0], 0, p[1]), { speed: 1.3 }))) return; }
+    await c.walkTo(h.clone().add(new THREE.Vector3(0, 0, 0.002)), { speed: 0.3 });
+  }));
+};
+document.getElementById('jump').onclick = () => { mark(''); cats.forEach(c => c.jumpTo(new THREE.Vector3(c.home.x, benchH, benchZ - 0.01), { height: 0.22, duration: 0.6 })); };
+document.getElementById('down').onclick = () => { mark(''); cats.forEach(c => c.jumpTo(new THREE.Vector3(c.home.x, 0, benchZ - 0.45), { height: 0.12, duration: 0.5 })); };
+document.getElementById('reset').onclick = () => { cats.forEach(c => { c.setState('idle'); c.object.position.copy(c.home); c.object.rotation.set(0, 0, 0); }); mark('idle'); };
+let lookCam = false;
+document.getElementById('look').onclick = (e) => { lookCam = !lookCam; e.target.setAttribute('aria-pressed', lookCam); if (!lookCam) cats.forEach(c => c.lookAt(null)); };
+
+// 骨骼显示
+const helpers = [];
+document.getElementById('bones').onclick = (e) => {
+  const on = e.target.getAttribute('aria-pressed') !== 'true';
+  e.target.setAttribute('aria-pressed', on);
+  if (on) cats.forEach(c => { const h = new THREE.SkeletonHelper(c.object); scene.add(h); helpers.push(h); });
+  else { helpers.forEach(h => { scene.remove(h); h.dispose(); }); helpers.length = 0; }
+};
+let slow = false, paused = false;
+document.getElementById('slow').onclick = (e) => { slow = !slow; e.target.setAttribute('aria-pressed', slow); };
+document.getElementById('pause').onclick = (e) => { paused = !paused; e.target.setAttribute('aria-pressed', paused); };
+
+// 统计
+const statsEl = document.getElementById('stats');
+const geoTris = cats.map(c => `${c.style.padEnd(14)} ${c.triangles}`);
+let statueTris = 0;
+if (statue) statue.traverse(o => { if (o.isMesh && !o.userData.isInk) statueTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+let frames = 0, acc = 0, fps = 0;
+const clock = new THREE.Clock();
+let simT = 0;
+const v = new THREE.Vector3();
+window.__setView = setView; window.__setState = (s) => { cats.forEach(c => c.setState(s)); mark(s); }; window.__pause = (v) => { paused = v; };
+// 手动推进（面板隐藏时 rAF 被节流，调试截图用）
+window.__step = (dt = 1 / 60, n = 1) => {
+  controls.enableDamping = false; window.__hold = true;
+  for (let i = 0; i < n; i++) { simT += dt; if (lookCam) cats.forEach(c => c.lookAt(camera.position)); cats.forEach(c => c.update(dt, simT)); }
+  if (!renderer.getScissorTest()) { controls.update(); renderer.render(scene, camera); }
+  return cats.map(c => c.state).join(',');
+};
+// 四视图（正/侧/顶/斜）拼成一张，便于检查
+window.__quad = (center = [0, 0.15, 0], dist = 0.95, hideUi = true) => {
+  window.__hold = true;
+  const w = innerWidth, h = innerHeight;
+  const dirs = [[0, 0.12, 1], [1, 0.12, 0.0001], [0.0001, 1, 0.02], [0.75, 0.45, 0.8]];
+  document.getElementById('ui').style.display = hideUi ? 'none' : '';
+  tags.forEach(t => (t.style.display = 'none'));
+  renderer.setScissorTest(true);
+  const c = new THREE.Vector3(...center);
+  dirs.forEach((d, i) => {
+    const x = (i % 2) * w / 2, y = i < 2 ? h / 2 : 0;
+    const cam = new THREE.PerspectiveCamera(32, w / h, 0.02, 100);
+    cam.position.copy(c).add(new THREE.Vector3(...d).normalize().multiplyScalar(dist));
+    cam.lookAt(c);
+    renderer.setViewport(x, y, w / 2, h / 2); renderer.setScissor(x, y, w / 2, h / 2);
+    renderer.render(scene, cam);
+  });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+  return 'quad';
+};
+// 胶片：同一视角，连续 4 个时刻（每格之间推进 gap 秒）
+window.__strip = (dir = [1, 0.15, 0.0001], center = [0, 0.16, 0], dist = 0.95, gap = 0.1, dt = 1 / 60) => {
+  window.__hold = true;
+  const w = innerWidth, h = innerHeight;
+  document.getElementById('ui').style.display = 'none';
+  tags.forEach(t => (t.style.display = 'none'));
+  renderer.setScissorTest(true);
+  const c = new THREE.Vector3(...center);
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    if (i > 0) window.__step(dt, Math.round(gap / dt));
+    const x = (i % 2) * w / 2, y = i < 2 ? h / 2 : 0;
+    const cam = new THREE.PerspectiveCamera(32, w / h, 0.02, 100);
+    cam.position.copy(c).add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));
+    cam.lookAt(c);
+    renderer.setScissorTest(true);
+    renderer.setViewport(x, y, w / 2, h / 2); renderer.setScissor(x, y, w / 2, h / 2);
+    renderer.render(scene, cam);
+    out.push(cats.map(k => k.state).join(','));
+  }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+  return out.join(' | ');
+};
+window.__live = () => { window.__hold = false; document.getElementById('ui').style.display = ''; controls.enableDamping = true; };
+window.__cats = cats; window.__statue = statue; window.__scene = scene; window.__camera = camera; window.__controls = controls;
+renderer.setAnimationLoop(() => {
+  const rdt = clock.getDelta();
+  if (window.__hold) return;
+  const dt = paused ? 0 : rdt * (slow ? 0.25 : 1);
+  simT += dt;
+  if (lookCam) cats.forEach(c => c.lookAt(camera.position));
+  cats.forEach(c => c.update(dt, simT));
+  statue?.update?.(dt, simT);
+  controls.update();
+  renderer.render(scene, camera);
+  frames++; acc += rdt;
+  if (acc > 0.5) { fps = frames / acc; frames = 0; acc = 0;
+    const info = renderer.info.render;
+    statsEl.textContent = `fps ${fps.toFixed(0)}\ndraw calls ${info.calls}\n渲染三角面(含描边) ${info.triangles}\n— 几何三角面(不含描边) —\n${geoTris.join('\n')}${statue ? `\nstatue          ${Math.round(statueTris)}` : ''}\n状态 ${cats.map(c => c.state).join(' ')}`;
+  }
+  targets.forEach((o, i) => {
+    o.getWorldPosition(v); v.y += i < cats.length ? 0.47 : 0.56;
+    v.project(camera);
+    const t = tags[i];
+    if (v.z > 1) { t.style.display = 'none'; return; }
+    t.style.display = '';
+    t.style.left = ((v.x + 1) / 2 * innerWidth) + 'px';
+    t.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+  });
+});
+</script>
+</body>
+</html>
