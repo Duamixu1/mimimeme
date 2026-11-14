@@ -1,0 +1,74 @@
+{
+ "tokyo-ext": {
+  "title": "File:Tokyo National Museum 2018-04-07.jpg",
+  "license": "CC0",
+  "artist": "jessedyck",
+  "page": "https://commons.wikimedia.org/wiki/File:Tokyo_National_Museum_2018-04-07.jpg",
+  "w": 6000,
+  "h": 4000
+ },
+ "tokyo-stair": {
+  "title": "File:The main staircase of the Tokyo National Museum in Japan.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Zohang Yuriy",
+  "page": "https://commons.wikimedia.org/wiki/File:The_main_staircase_of_the_Tokyo_National_Museum_in_Japan.jpg",
+  "w": 5388,
+  "h": 3592
+ },
+ "seoul-ext": {
+  "title": "File:Front view of national museum of korea.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Jinah78",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_national_museum_of_korea.jpg",
+  "w": 3388,
+  "h": 2137
+ },
+ "seoul-path": {
+  "title": "File:Interior View of the National Museum of Korea.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Ethan Doyle White",
+  "page": "https://commons.wikimedia.org/wiki/File:Interior_View_of_the_National_Museum_of_Korea.jpg",
+  "w": 4749,
+  "h": 3127
+ },
+ "london-ext": {
+  "title": "File:British Museum - panoramic (20496222784).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Elliott Brown from Birmingham, United Kingdom",
+  "page": "https://commons.wikimedia.org/wiki/File:British_Museum_-_panoramic_(20496222784).jpg",
+  "w": 12639,
+  "h": 3181
+ },
+ "london-room4": {
+  "title": "File:BM, AES Egyptian Sculpture (Room 4), View South + Towards Assyrian Sculpture Gallery (Room 6).JPG",
+  "license": "Public domain",
+  "artist": "",
+  "page": "https://commons.wikimedia.org/wiki/File:BM,_AES_Egyptian_Sculpture_(Room_4),_View_South_%2B_Towards_Assyrian_Sculpture_Gallery_(Room_6).JPG",
+  "w": 1600,
+  "h": 1200
+ },
+ "london-cat": {
+  "title": "File:PXL 20231219 110740689 British Museum Egyptian Artefacts 23 Gayer-Anderson Cat, a famous ancient Egyptian bronze statue.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Sourabh.biswas003",
+  "page": "https://commons.wikimedia.org/wiki/File:PXL_20231219_110740689_British_Museum_Egyptian_Artefacts_23_Gayer-Anderson_Cat,_a_famous_ancient_Egyptian_bronze_statue.jpg",
+  "w": 3072,
+  "h": 4080
+ },
+ "ny-ext": {
+  "title": "File:Metropolitan Museum of Art entrance NYC.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Arad",
+  "page": "https://commons.wikimedia.org/wiki/File:Metropolitan_Museum_of_Art_entrance_NYC.JPG",
+  "w": 1812,
+  "h": 1519
+ },
+ "ny-engelhard": {
+  "title": "File:Charles Engelhard Court, Metropolitan Museum of Art 20240523.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "颐园居",
+  "page": "https://commons.wikimedia.org/wiki/File:Charles_Engelhard_Court,_Metropolitan_Museum_of_Art_20240523.jpg",
+  "w": 4032,
+  "h": 3024
+ }
+}
