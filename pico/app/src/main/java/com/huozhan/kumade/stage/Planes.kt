@@ -51,21 +51,28 @@ object Planes {
         }.minByOrNull { it.second }?.first
     }
 
-    /** 调试：每面墙的中心、法线、尺寸、视线距离。 */
-    fun describeWalls(head: HeadPose): String {
-        val f = head.forward.horizontal().normalized()
-        return anchors.values.filter { it.semantics == SemanticLabelType.WALL || it.semantics == SemanticLabelType.WALL_ART }.joinToString("; ") { a ->
-            val (c, n) = centerNormal(a, head)
-            val denom = f dot (-n)
-            val t = if (denom > 0.01f) ((head.position - c) dot n) / denom else -1f
-            "${a.semantics.name.take(4)} c=$c n=$n ${"%.1f".format(a.boundingBoxSize.x)}x${"%.1f".format(a.boundingBoxSize.y)} cos=${"%.2f".format(denom)} t=${"%.2f".format(t)}"
-        }
-    }
+    /**
+     * 猫能跳上去的真实桌面（TABLE，朝上的水平面）：高 0.35–1.2 m，离 [from] 水平 1.8 m 以内，
+     * 在墙的观众这一侧（离墙面至少 0.1 m）。返回落脚点（世界坐标）：桌面中心往 [from] 那边挪，留 12 cm 边。
+     */
+    fun tableNear(from: Vec3, wallFrom: Vec3, wallNormal: Vec3): Vec3? =
+        anchors.values.filter { it.semantics == SemanticLabelType.TABLE }.mapNotNull { a ->
+            runCatching {
+                val c = a.transform.position.let { Vec3(it.x, it.y, it.z) }
+                val n = meshNormal(a)
+                if (kotlin.math.abs(n.y) < 0.85f) return@runCatching null
+                if (c.y !in 0.35f..1.2f) return@runCatching null
+                if (((c - wallFrom) dot wallNormal) < 0.1f) return@runCatching null
+                val d = (c - from).horizontal().length()
+                if (d > 1.8f || d < 0.2f) return@runCatching null
+                val r = (minOf(a.boundingBoxSize.x, a.boundingBoxSize.y) / 2f - 0.12f).coerceAtLeast(0f)
+                val toward = (from - c).horizontal().normalized()
+                (c + toward * minOf(r, d * 0.5f)) to d
+            }.getOrNull()
+        }.minByOrNull { it.second }?.first
 
-    private fun centerNormal(a: PlaneAnchor, head: HeadPose): Pair<Vec3, Vec3> {
-        val q = a.transform.quaternion
-        val c = a.transform.position.let { Vec3(it.x, it.y, it.z) }
-        // 法线用平面网格自己的三角形算（取面积最大的那个），不猜它铺在哪两个局部轴上
+    /** 平面网格自己的法线（世界坐标，未翻转），取面积最大的三角形。 */
+    private fun meshNormal(a: PlaneAnchor): Vec3 {
         val v = a.vertices.map { Vec3(it.x, it.y, it.z) }
         val idx = a.indices
         var best = Vec3.ZERO
@@ -79,7 +86,23 @@ object Planes {
             i += 3
         }
         val local = if (best.length() > 1e-6f) best.normalized() else Vec3(0f, 0f, 1f)
-        var n = q.rotateVector(Vector3(local.x, local.y, local.z)).let { Vec3(it.x, it.y, it.z) }.horizontal().normalized()
+        return a.transform.quaternion.rotateVector(Vector3(local.x, local.y, local.z)).let { Vec3(it.x, it.y, it.z) }
+    }
+
+    /** 调试：每面墙的中心、法线、尺寸、视线距离。 */
+    fun describeWalls(head: HeadPose): String {
+        val f = head.forward.horizontal().normalized()
+        return anchors.values.filter { it.semantics == SemanticLabelType.WALL || it.semantics == SemanticLabelType.WALL_ART || it.semantics == SemanticLabelType.TABLE }.joinToString("; ") { a ->
+            val (c, n) = centerNormal(a, head)
+            val denom = f dot (-n)
+            val t = if (denom > 0.01f) ((head.position - c) dot n) / denom else -1f
+            "${a.semantics.name.take(4)} c=$c n=$n ${"%.1f".format(a.boundingBoxSize.x)}x${"%.1f".format(a.boundingBoxSize.y)} cos=${"%.2f".format(denom)} t=${"%.2f".format(t)}"
+        }
+    }
+
+    private fun centerNormal(a: PlaneAnchor, head: HeadPose): Pair<Vec3, Vec3> {
+        val c = a.transform.position.let { Vec3(it.x, it.y, it.z) }
+        var n = meshNormal(a).horizontal().normalized()
         if ((n dot (head.position - c).horizontal()) < 0f) n = -n
         return c to n
     }
@@ -118,15 +141,8 @@ object Planes {
         val f = head.forward.horizontal().normalized()
         return anchors.values.filter { it.semantics == SemanticLabelType.WALL_ART }.mapNotNull { a ->
             runCatching {
-                val t = a.transform
-                val q = t.quaternion
-                val c = t.position.let { Vec3(it.x, it.y, it.z) }
-                // 平面铺在哪两个局部轴上文档没写：取局部 Y、Z 里更水平的那个当法线
-                val ny = q.rotateVector(Vector3(0f, 1f, 0f)).let { Vec3(it.x, it.y, it.z) }
-                val nz = q.rotateVector(Vector3(0f, 0f, 1f)).let { Vec3(it.x, it.y, it.z) }
-                var n = (if (abs(ny.y) < abs(nz.y)) ny else nz).horizontal().normalized()
+                val (c, n) = centerNormal(a, head)
                 val toHead = (head.position - c).horizontal()
-                if ((n dot toHead) < 0f) n = -n
                 val dir = (c - head.position).horizontal().normalized()
                 val d = toHead.length()
                 if (d > maxDist || n.length() < 0.5f || (dir dot f) < 0.5f) null

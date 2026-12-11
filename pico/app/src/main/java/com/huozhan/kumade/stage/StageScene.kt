@@ -241,26 +241,64 @@ class StageScene(private val slots: ModelSlots) {
     private var guideLead = 0f
     private var guideYawFrom = 0f
     private var crossedOut = false
+    /** 江户站：猫蹭完手要跳上去的真实桌面（站内坐标）；没有为 null。 */
+    private var tableTarget: Vec3? = null
 
     private fun guideDo(action: String, t: Float) {
         val st = stations[currentId] ?: return
         if (action == "sit") { guideAction = null; sitGuide(st); return }
         // 江户站门开着时，「蹭手」= 从画里走出来，站到画框下的木台上再蹭
-        val a = if (action == "rub-hand" && st.portal?.isOpen == true) "cross-out" else action
-        guideAction = a; guideStart = t; guideFrom = guide.pos; guideYawFrom = yawIn(guide, st.group)
-        guideLead = 0f; crossedOut = false
+        // 猫在门外（木台或桌上）时，「跳进画」= 从门外一跃回到画里
+        val outside = st.portal != null && guide.pos.z > EdoPortal.Z + 0.05f
+        val a = when {
+            action == "rub-hand" && st.portal?.isOpen == true -> "cross-out"
+            // 在桌上：先跳回木台，再从画框正中跳进去（直接跳会从画框旁边的墙穿过去，被墙挡没）
+            action == "jump" && outside && (guide.pos - EdoPortal.LEDGE_TOP).length() > 0.25f -> "leap-ledge"
+            action == "jump" && outside -> "leap-in"
+            else -> action
+        }
+        startGuide(a, t, st)
+        if (a == "cross-out") {
+            val ledge = toWorld(st.group, EdoPortal.LEDGE_TOP)
+            val wall = toWorld(st.group, Vec3(0f, 0f, EdoPortal.Z - 0.03f)) // 真实的墙面（画框离墙 3 cm）
+            val n = (toWorld(st.group, Vec3(0f, 0f, 1f)) - toWorld(st.group, Vec3.ZERO)).normalized()
+            tableTarget = Planes.tableNear(ledge, wall, n)?.let { toLocal(st.group, it) }
+            TourStore.log("桌面：${tableTarget?.let { "蹭完手跳到 $it（站内）" } ?: "附近没有，蹭完手留在木台上"}")
+        }
         cat?.let { c ->
             val sitting = c.pose == "sit"
             when (a) {
                 "approach", "walk-to-you", "cross-out" -> { guideLead = if (sitting) 0.9f else 0f; c.play("walk") }
                 "rub-hand" -> c.playScript("cat:rub-hand")
                 "jump" -> c.playScript("cat:jump-frame")
+                "leap-in", "leap-ledge" -> c.play("jump-up")
                 "land" -> c.play("land")
-                "hop-loop" -> {}
                 else -> {}
             }
         }
     }
+
+    private fun startGuide(a: String, t: Float, st: StationProps) {
+        guideAction = a; guideStart = t; guideFrom = guide.pos; guideYawFrom = yawIn(guide, st.group)
+        guideLead = 0f; crossedOut = false
+    }
+
+    /** 跳一下的通用弧线：0–0.45 s 蹲下转向，0.45–1.3 s 在空中，返回落地后的秒数（还没落地为负）。 */
+    private fun hop(dt: Float, to: Vec3, height: Float): Float {
+        val travel = (to - guideFrom).horizontal()
+        val face = Math.toDegrees(atan2(travel.x, travel.z).toDouble()).toFloat()
+        if (dt < 0.45f) {
+            guide.euler(0f, guideYawFrom + shortestTo(guideYawFrom, face) * (dt / 0.45f), 0f)
+            return dt - 1.3f
+        }
+        val m = min(1f, (dt - 0.45f) / 0.85f)
+        val h = height + maxOf(0f, to.y - guideFrom.y)
+        guide.pos = guideFrom + (to - guideFrom) * m + Vec3(0f, 4f * h * m * (1 - m), 0f)
+        guide.euler(0f, face, 0f)
+        return dt - 1.3f
+    }
+
+
 
     private fun guideUpdate(t: Float) {
         val st = stations[currentId] ?: return
@@ -308,7 +346,38 @@ class StageScene(private val slots: ModelSlots) {
                 guide.pos = guideFrom + (to - guideFrom) * e + Vec3(0f, 0.07f * sin(e * PI.toFloat()), 0f)
                 guide.euler(0f, guideYawFrom + shortestTo(guideYawFrom, 0f) * min(1f, dt / 0.6f), 0f)
                 if (m >= 1f && !crossedOut) { crossedOut = true; cat?.playScript("cat:rub-hand"); Fx.inkBurst(st.group, to + Vec3(0f, 0.02f, 0f), t); Fx.soundAt(guide, "ink-splash") }
-                done = dt >= dur + 3.2f
+                done = false
+                if (dt >= dur + 3.2f) {
+                    if (tableTarget != null) { startGuide("to-table", t, st); cat?.play("jump-up"); return }
+                    done = true
+                }
+            }
+            "to-table" -> {
+                val to = tableTarget ?: guideFrom
+                val landed = hop(dt, to, 0.18f)
+                if (landed >= 0f && !crossedOut) { crossedOut = true; Fx.soundAt(guide, "cat-land"); cat?.play("sit"); TourStore.log("白猫落到桌上：$to") }
+                if (landed >= 0f) {
+                    // 落到桌上坐下，再慢慢转回来看观众
+                    val tr = (to - guideFrom).horizontal()
+                    val face = Math.toDegrees(atan2(tr.x, tr.z).toDouble()).toFloat()
+                    guide.euler(0f, face + shortestTo(face, yawTo(to, st)) * min(1f, landed / 0.6f), 0f)
+                }
+                done = landed >= 0.8f
+            }
+            "leap-ledge" -> {
+                val landed = hop(dt, EdoPortal.LEDGE_TOP, 0.18f)
+                if (landed >= 0.15f) { startGuide("leap-in", t, st); cat?.play("jump-up"); return }
+                done = false
+            }
+            "leap-in" -> {
+                // 从门外一跃回画里：落点在窗台后面，过了门再缩小
+                val to = st.guideSpot + Vec3(0f, 0f, -0.35f)
+                val landed = hop(dt, to, 0.2f)
+                if (landed >= 0f) {
+                    val k2 = min(1f, landed / 0.5f)
+                    guide.pos = to + Vec3(0f, 0f, -0.3f * k2); guide.scale(1f - 0.8f * k2)
+                }
+                done = false
             }
             "rub-hand" -> {
                 guide.pos = guideFrom + towardVisitor * (0.18f * min(1f, dt / 0.6f))
@@ -335,6 +404,13 @@ class StageScene(private val slots: ModelSlots) {
             guideAction = null
             if (a == "stretch" || a == "land") guide.scale(1f)
         }
+    }
+
+    /** 站在 [from]（站内）面朝观众要转到的角度：观众在站内 +Z 方向远处。 */
+    private fun yawTo(from: Vec3, st: StationProps): Float {
+        val visitor = Vec3(0f, 0f, st.standOff + 0.6f)
+        val d = (visitor - from).horizontal()
+        return Math.toDegrees(atan2(d.x, d.z).toDouble()).toFloat()
     }
 
     /** 实体在 [ref] 里的朝向角（度，绕 Y；+Z 为 0）。不读欧拉角：180° 读回来可能变成 (180, 0, 180)。 */
