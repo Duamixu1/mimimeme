@@ -1,0 +1,1088 @@
+{
+  "version": 1,
+  "stations": [
+    {
+      "id": "edo",
+      "title": "江户 · 吉原二楼",
+      "time": "dusk",
+      "ambience": "amb-edo-dusk",
+      "stamp": "stamp-edo",
+      "next": "seoul",
+      "exhibit": {
+        "id": "edo-white-cat",
+        "title": "浅草田甫酉の町詣",
+        "titleZh": "浅草田圃 · 酉之市参拜",
+        "artist": "歌川广重",
+        "artistOriginal": "歌川広重（Utagawa Hiroshige，1797–1858）",
+        "date": "1857 年（安政四年）11 月",
+        "museum": "大都会艺术博物馆（The Metropolitan Museum of Art），纽约",
+        "accession": "JP60",
+        "museumUrl": "https://www.metmuseum.org/art/collection/search/36539",
+        "credit": "The Metropolitan Museum of Art, Rogers Fund, 1914（JP60）。图片来自大都会开放获取（Open Access），公有领域（CC0）。",
+        "image": "/exhibits/edo-white-cat/art.jpg"
+      },
+      "beats": [
+        {
+          "id": "edo-01",
+          "trigger": "enter",
+          "speaker": "narrator",
+          "text": "歌川广重，《名所江户百景》里的《浅草田圃酉之町诣》，1857 年，木版套色印刷。这一张在纽约的大都会艺术博物馆。",
+          "anim": "frame:fade-in",
+          "sfx": "frame-open",
+          "next": "edo-02",
+          "hold": 8,
+          "cue": "观众站到窗前。白猫背对观众坐在窗台上，和原画一样。"
+        },
+        {
+          "id": "edo-02",
+          "trigger": "after:edo-01",
+          "speaker": "narrator",
+          "text": "画里是吉原一间屋子的二楼。屋子的主人，不在画里。",
+          "anim": null,
+          "sfx": null,
+          "next": "edo-03"
+        },
+        {
+          "id": "edo-03",
+          "trigger": "after:edo-02",
+          "speaker": "white-cat",
+          "text": "嘘。你看外面那一长串人，都是去鹫大明神赶酉之市的。再远，是富士山。",
+          "anim": "cat:tail-flick",
+          "sfx": "crowd-distant",
+          "next": "edo-03b",
+          "cue": "白猫仍背对观众，尾巴一甩。"
+        },
+        {
+          "id": "edo-03b",
+          "trigger": "after:edo-03",
+          "speaker": "white-cat",
+          "text": "窗台上这只碗，是她漱口用的。手巾也是用过的。",
+          "anim": "cat:look-sill",
+          "sfx": null,
+          "next": "edo-04",
+          "cue": "窗台上的漱口碗和手巾亮一下。实物：真的碗和手巾就在窗台上。"
+        },
+        {
+          "id": "edo-04",
+          "trigger": "after:edo-03b",
+          "speaker": "white-cat",
+          "text": "这几天，连外面的女人也能进吉原来逛。可她出不去。",
+          "anim": "cat:look-back",
+          "sfx": null,
+          "next": "edo-05",
+          "cue": "白猫第一次回头看观众。"
+        },
+        {
+          "id": "edo-05",
+          "trigger": "after:edo-04",
+          "speaker": "white-cat",
+          "text": "角落那几支发簪，是熊手的样子，大概是客人从集市上给她带回来的。有一支被抽出来看过。我猜是她。",
+          "anim": "cat:look-hairpins",
+          "sfx": null,
+          "next": "edo-06",
+          "hold": 3,
+          "cue": "屋里左下角的发簪微微亮一下，抽出来的那一支最亮。"
+        },
+        {
+          "id": "edo-06",
+          "trigger": "after:edo-05",
+          "speaker": "white-cat",
+          "text": "集市上的熊手要挂满吉祥物，把福气耙进门。她这几支，什么也没挂。",
+          "anim": null,
+          "sfx": null,
+          "next": "edo-07"
+        },
+        {
+          "id": "edo-07",
+          "trigger": "after:edo-06",
+          "speaker": "white-cat",
+          "text": "你手里这把，也是空的。",
+          "textProp": "你手里那把纸熊手，也是空的。",
+          "anim": "kumade:appear",
+          "sfx": "kumade-appear",
+          "next": "edo-08",
+          "cue": "虚拟：空熊手出现在观众左手里。实物：观众入场时领到纸熊手。"
+        },
+        {
+          "id": "edo-08",
+          "trigger": "after:edo-07",
+          "speaker": "white-cat",
+          "text": "我替她去挂满。别的画里也住着猫，画框和画框之间，有一条只有猫知道的路。",
+          "anim": "cat:stand",
+          "sfx": null,
+          "next": "edo-09"
+        },
+        {
+          "id": "edo-09",
+          "trigger": "after:edo-08",
+          "speaker": "white-cat",
+          "text": "规矩只有一条：画里的东西，不拿。人家给的，才带回来。",
+          "anim": null,
+          "sfx": null,
+          "next": "edo-10"
+        },
+        {
+          "id": "edo-10",
+          "trigger": "after:edo-09",
+          "speaker": "white-cat",
+          "text": "走之前，把手伸出窗外来。",
+          "textProp": "走之前，把手伸过窗台来。",
+          "anim": "cat:sit-window",
+          "sfx": null,
+          "next": "edo-11"
+        },
+        {
+          "id": "edo-10-h1",
+          "trigger": "timer:10",
+          "speaker": "white-cat",
+          "text": "手往前伸，伸到窗格子外面。我不咬人。",
+          "textProp": "手往前伸，伸过窗台。我不咬人。",
+          "anim": "cat:tail-flick",
+          "sfx": null,
+          "next": null,
+          "waits": "edo-11"
+        },
+        {
+          "id": "edo-10-h2",
+          "trigger": "timer:22",
+          "speaker": "white-cat",
+          "text": "那我过来。",
+          "anim": "cat:walk-to-hand",
+          "sfx": null,
+          "next": "edo-11",
+          "waits": "edo-11",
+          "force": true
+        },
+        {
+          "id": "edo-11",
+          "trigger": "gesture:reach",
+          "speaker": "white-cat",
+          "text": "嗯。记住这个味道，路上别走丢了。",
+          "anim": "cat:rub-hand",
+          "sfx": "purr",
+          "next": "edo-12",
+          "cue": "白猫用头蹭观众的手。有猫爪手环时，手环跟着呼噜声震。"
+        },
+        {
+          "id": "edo-12",
+          "trigger": "after:edo-11",
+          "speaker": "white-cat",
+          "text": "跟上。",
+          "anim": "cat:jump-frame",
+          "sfx": "frame-pass",
+          "next": null,
+          "cue": "白猫跳进旁边一个空画框，画框里亮起首尔的夜。纸熊手盖第一个章：白猫爪印。"
+        }
+      ]
+    },
+    {
+      "id": "seoul",
+      "title": "首尔 · 老树",
+      "time": "night",
+      "ambience": "amb-seoul-night",
+      "stamp": "stamp-seoul",
+      "next": "newyork",
+      "exhibit": {
+        "id": "joseon-cat-sparrows",
+        "title": "猫雀图",
+        "titleOriginal": "묘작도（猫雀圖）；馆藏名《麻雀与猫》（참새와 고양이）",
+        "artist": "卞相璧",
+        "artistOriginal": "변상벽（卞相璧，Byeon Sang-byeok），号和斋（和齋）",
+        "date": "朝鲜王朝后期，18 世纪（画上无纪年）",
+        "museum": "韩国国立中央博物馆（국립중앙박물관 National Museum of Korea），首尔",
+        "accession": "德寿 1003（덕수1003）",
+        "museumUrl": "https://www.museum.go.kr/MUSEUM/contents/M0502000000.do?schM=view&searchId=search&relicId=1013",
+        "credit": "国立中央博物馆藏，图片按公共누리第一类（출처표시，注明出处）开放；经由维基共享资源 File:Art of Joseon, Byeon Sang-byeok - Myojakdo.jpg，原出 e뮤지엄。",
+        "image": "/exhibits/joseon-cat-sparrows/art.jpg"
+      },
+      "beats": [
+        {
+          "id": "seoul-01",
+          "trigger": "enter",
+          "speaker": "narrator",
+          "text": "卞相璧，《猫雀图》，朝鲜王朝后期，绢本。藏在首尔的国立中央博物馆。",
+          "anim": "frame:fade-in",
+          "sfx": "frame-open",
+          "next": "seoul-02",
+          "hold": 6,
+          "cue": "老树从墨色里浮出来，树梢一群麻雀。白猫落在树根旁。"
+        },
+        {
+          "id": "seoul-02",
+          "trigger": "after:seoul-01",
+          "speaker": "white-cat",
+          "text": "这里的树在发芽。我那边已经是十一月了。每张画都留着自己的季节。",
+          "anim": "cat:look-around",
+          "sfx": null,
+          "next": "seoul-03"
+        },
+        {
+          "id": "seoul-03",
+          "trigger": "after:seoul-02",
+          "speaker": "seoul-climber",
+          "text": "谁？等等，先别跟我说话，我在爬树。",
+          "anim": "climber:cling",
+          "sfx": "sparrows-chatter",
+          "next": "seoul-04",
+          "cue": "爬树的猫抓着树干，身子朝上，脸朝下。"
+        },
+        {
+          "id": "seoul-04",
+          "trigger": "after:seoul-03",
+          "speaker": "seoul-sitter",
+          "text": "他爬了两百多年了，一根麻雀毛都没碰到过。",
+          "anim": "sitter:look-up",
+          "sfx": null,
+          "next": "seoul-05",
+          "cue": "树下的猫蹲着，扭头往上看。"
+        },
+        {
+          "id": "seoul-05",
+          "trigger": "after:seoul-04",
+          "speaker": "seoul-climber",
+          "text": "快了，就差一点！……喂，你还在下面吧？",
+          "anim": "climber:look-back",
+          "sfx": null,
+          "next": "seoul-06"
+        },
+        {
+          "id": "seoul-06",
+          "trigger": "after:seoul-05",
+          "speaker": "seoul-sitter",
+          "text": "在。每爬两步就回头看我一眼，能爬上去才怪。",
+          "anim": "sitter:tail-curl",
+          "sfx": null,
+          "next": "seoul-06b"
+        },
+        {
+          "id": "seoul-06b",
+          "trigger": "after:seoul-06",
+          "speaker": "seoul-climber",
+          "text": "怪他！画我们的人画猫画出了名，大家管他叫卞猫。他偏把我画在半截树上。",
+          "anim": "climber:look-back",
+          "sfx": null,
+          "next": "seoul-07"
+        },
+        {
+          "id": "seoul-07",
+          "trigger": "after:seoul-06b",
+          "speaker": "white-cat",
+          "text": "我来讨一件吉祥物，挂熊手的。",
+          "anim": "cat:sit",
+          "sfx": null,
+          "next": "seoul-08"
+        },
+        {
+          "id": "seoul-08",
+          "trigger": "after:seoul-07",
+          "speaker": "seoul-sitter",
+          "text": "那你找对了。人家常把猫和雀画在一起：写成汉字，猫的音连着耄，就是老人家；雀的音连着鹊，就是喜鹊。猫和雀凑一块儿，是长寿之喜。",
+          "anim": null,
+          "sfx": null,
+          "next": "seoul-09"
+        },
+        {
+          "id": "seoul-09",
+          "trigger": "after:seoul-08",
+          "speaker": "seoul-climber",
+          "text": "所以我不能真抓到它们！抓到了，喜就没了。",
+          "anim": "climber:look-back",
+          "sfx": null,
+          "next": "seoul-10"
+        },
+        {
+          "id": "seoul-10",
+          "trigger": "after:seoul-09",
+          "speaker": "seoul-sitter",
+          "text": "你不是猫，麻雀不怕你。手心朝上，摊开。",
+          "anim": "sitter:look-visitor",
+          "sfx": null,
+          "next": "seoul-11"
+        },
+        {
+          "id": "seoul-10-h1",
+          "trigger": "timer:10",
+          "speaker": "seoul-sitter",
+          "text": "手掌摊平，举到胸口那么高，别动。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "seoul-11"
+        },
+        {
+          "id": "seoul-10-h2",
+          "trigger": "timer:22",
+          "speaker": "seoul-climber",
+          "text": "我把它们赶过去。去！",
+          "anim": "climber:swat-branch",
+          "sfx": "wings-flutter",
+          "next": "seoul-11",
+          "waits": "seoul-11",
+          "force": true
+        },
+        {
+          "id": "seoul-11",
+          "trigger": "gesture:palm-up",
+          "speaker": "white-cat",
+          "text": "别动……",
+          "anim": "sparrow:land-palm",
+          "sfx": "sparrow-hop",
+          "next": "seoul-12",
+          "cue": "一只麻雀落在观众手心，跳两下。有手环时轻震两下。"
+        },
+        {
+          "id": "seoul-12",
+          "trigger": "after:seoul-11",
+          "speaker": "seoul-sitter",
+          "text": "掉了一根。自己掉的，不算拿。",
+          "anim": "sparrow:drop-feather",
+          "sfx": "feather-fall",
+          "next": "seoul-13",
+          "hold": 3,
+          "cue": "麻雀飞回树梢，手心里留下一根羽毛。"
+        },
+        {
+          "id": "seoul-13",
+          "trigger": "after:seoul-12",
+          "speaker": "white-cat",
+          "text": "挂到熊手上吧。",
+          "anim": null,
+          "sfx": null,
+          "next": "seoul-14"
+        },
+        {
+          "id": "seoul-13-h1",
+          "trigger": "timer:10",
+          "speaker": "white-cat",
+          "text": "把羽毛放到熊手的竹齿上，它自己会挂住。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "seoul-14"
+        },
+        {
+          "id": "seoul-13-h2",
+          "trigger": "timer:20",
+          "speaker": "white-cat",
+          "text": "我替你挂。",
+          "anim": "cat:hang-item",
+          "sfx": null,
+          "next": "seoul-14",
+          "waits": "seoul-14",
+          "force": true
+        },
+        {
+          "id": "seoul-14",
+          "trigger": "item:sparrow-feather",
+          "speaker": "seoul-climber",
+          "text": "要走了？……走远了，记得回头看看。",
+          "anim": "kumade:hang-feather",
+          "sfx": "charm-hang",
+          "next": "seoul-15"
+        },
+        {
+          "id": "seoul-15",
+          "trigger": "after:seoul-14",
+          "speaker": "white-cat",
+          "text": "会的。她还在那扇窗子后面。",
+          "anim": "cat:look-back",
+          "sfx": null,
+          "next": "seoul-16",
+          "cue": "白猫回头，朝来的方向看了一眼。"
+        },
+        {
+          "id": "seoul-16",
+          "trigger": "after:seoul-15",
+          "speaker": "white-cat",
+          "text": "下一张画，在海的那一边。",
+          "anim": "cat:jump-frame",
+          "sfx": "frame-pass",
+          "next": null,
+          "cue": "纸熊手盖第二个章：雀羽。"
+        }
+      ]
+    },
+    {
+      "id": "newyork",
+      "title": "纽约 · 绗缝架",
+      "time": "midnight",
+      "ambience": "amb-ny-midnight",
+      "stamp": "stamp-newyork",
+      "next": "london",
+      "exhibit": {
+        "id": "america-cat-quilt",
+        "title": "猫纹贴布被",
+        "titleOriginal": "Cat quilt",
+        "artist": "佚名",
+        "artistOriginal": "Unknown, American (New York)",
+        "date": "约 1850 年（大都会记录为 1845–1855 年间）",
+        "museum": "大都会艺术博物馆 美国馆（The Metropolitan Museum of Art, The American Wing），纽约",
+        "accession": "2020.69",
+        "museumUrl": "https://www.metmuseum.org/art/collection/search/834757",
+        "credit": "The Metropolitan Museum of Art, Gift of Allison L. Reddington, in celebration of the Museum's 150th anniversary, 2020（2020.69）。图片来自大都会开放获取（Open Access），公有领域（CC0）。",
+        "image": "/exhibits/america-cat-quilt/art.jpg"
+      },
+      "beats": [
+        {
+          "id": "ny-01",
+          "trigger": "enter",
+          "speaker": "narrator",
+          "text": "《猫纹贴布被》，约 1850 年，美国纽约州，作者不详。全棉。藏在大都会艺术博物馆的美国馆。",
+          "anim": "frame:fade-in",
+          "sfx": "frame-open",
+          "next": "ny-02",
+          "hold": 6,
+          "cue": "一盏灯照着绗缝架，被面红绿两色：中心一个带辐条的圆轮，藤蔓甩向四面八方。"
+        },
+        {
+          "id": "ny-02",
+          "trigger": "after:ny-01",
+          "speaker": "white-cat",
+          "text": "一床被子，全是红和绿。猫呢？",
+          "anim": "cat:look-around",
+          "sfx": null,
+          "next": "ny-03"
+        },
+        {
+          "id": "ny-03",
+          "trigger": "after:ny-02",
+          "speaker": "quilt-cat",
+          "text": "这儿！就在你鼻子底下。我是缝在上面的，起不来。",
+          "anim": "quilt:wiggle",
+          "sfx": null,
+          "next": "ny-04"
+        },
+        {
+          "id": "ny-04",
+          "trigger": "after:ny-03",
+          "speaker": "quilt-cat",
+          "text": "我是照纸样剪出来、一针一针缝在白底上的。你用手指沿着我身边的针脚描一圈，我就能下来。",
+          "textProp": "我是照纸样剪出来、一针一针缝在白底上的。手指贴着被面，沿着我身边的针脚描一圈，我就能下来。",
+          "anim": "quilt:show-stitches",
+          "sfx": null,
+          "next": "ny-05"
+        },
+        {
+          "id": "ny-04-h1",
+          "trigger": "timer:12",
+          "speaker": "quilt-cat",
+          "text": "伸一根手指，从我耳朵尖开始，顺着发亮的针脚走。",
+          "anim": "quilt:glow-path",
+          "sfx": null,
+          "next": null,
+          "waits": "ny-05"
+        },
+        {
+          "id": "ny-04-h2",
+          "trigger": "timer:25",
+          "speaker": "quilt-cat",
+          "text": "好啦，我自己挣下来。",
+          "anim": "quilt:peel-off",
+          "sfx": null,
+          "next": "ny-05",
+          "waits": "ny-05",
+          "force": true
+        },
+        {
+          "id": "ny-05",
+          "trigger": "gesture:trace:outline",
+          "speaker": "quilt-cat",
+          "text": "啊，舒服。一百七十多年没伸过腰了。",
+          "anim": "quilt:peel-off",
+          "sfx": "thread-pull",
+          "next": "ny-06",
+          "hold": 2,
+          "cue": "布猫从被面上剥下来，站起来，还是扁扁的一片红布。"
+        },
+        {
+          "id": "ny-06",
+          "trigger": "after:ny-05",
+          "speaker": "white-cat",
+          "text": "我来讨一件吉祥物，挂熊手的。",
+          "anim": "cat:sit",
+          "sfx": null,
+          "next": "ny-07"
+        },
+        {
+          "id": "ny-07",
+          "trigger": "after:ny-06",
+          "speaker": "quilt-cat",
+          "text": "缝我的那个人，没在被子上留名字，我也不知道她住在纽约州哪儿。可我知道她喜欢什么：猫，花，还有心。你数数，她剪了多少颗心。",
+          "anim": "quilt:point-hearts",
+          "sfx": null,
+          "next": "ny-08",
+          "hold": 3
+        },
+        {
+          "id": "ny-08",
+          "trigger": "after:ny-07",
+          "speaker": "white-cat",
+          "text": "……我也不知道我的主人叫什么。",
+          "anim": "cat:ears-down",
+          "sfx": null,
+          "next": "ny-09"
+        },
+        {
+          "id": "ny-09",
+          "trigger": "after:ny-08",
+          "speaker": "quilt-cat",
+          "text": "那咱俩一样。不知道名字，也认得她。",
+          "anim": null,
+          "sfx": null,
+          "next": "ny-10"
+        },
+        {
+          "id": "ny-10",
+          "trigger": "after:ny-09",
+          "speaker": "quilt-cat",
+          "text": "我身上这块红叫土耳其红，其实是从印度传来的染法，用茜草把棉布一遍一遍泡红。布是工厂织的，染红的法子是从远处传来的，被子是在这儿缝的。家就是这么一块一块缝起来的。",
+          "anim": null,
+          "sfx": null,
+          "next": "ny-11"
+        },
+        {
+          "id": "ny-11",
+          "trigger": "after:ny-10",
+          "speaker": "quilt-cat",
+          "text": "被子上的心我不拆。纸样我记得：你跟着我在空中描，描出来那颗归你。",
+          "anim": "quilt:draw-heart",
+          "sfx": null,
+          "next": "ny-12"
+        },
+        {
+          "id": "ny-11-h1",
+          "trigger": "timer:10",
+          "speaker": "quilt-cat",
+          "text": "先往上，绕一个圆，拐到下面尖上，再绕回来。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "ny-12"
+        },
+        {
+          "id": "ny-11-h2",
+          "trigger": "timer:22",
+          "speaker": "quilt-cat",
+          "text": "来，我带着你的手画。",
+          "anim": "quilt:guide-hand",
+          "sfx": null,
+          "next": "ny-12",
+          "waits": "ny-12",
+          "force": true
+        },
+        {
+          "id": "ny-12",
+          "trigger": "gesture:trace:heart",
+          "speaker": "quilt-cat",
+          "text": "瞧，一颗新的。挂上吧。",
+          "anim": "heart:form",
+          "sfx": "scissors-snip",
+          "next": "ny-13",
+          "cue": "观众描过的线变成红线，合成一颗红布心，落进手里。"
+        },
+        {
+          "id": "ny-12-h1",
+          "trigger": "timer:10",
+          "speaker": "white-cat",
+          "text": "把心按到熊手上。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "ny-13"
+        },
+        {
+          "id": "ny-12-h2",
+          "trigger": "timer:20",
+          "speaker": "white-cat",
+          "text": "我来。",
+          "anim": "cat:hang-item",
+          "sfx": null,
+          "next": "ny-13",
+          "waits": "ny-13",
+          "force": true
+        },
+        {
+          "id": "ny-13",
+          "trigger": "item:red-heart",
+          "speaker": "white-cat",
+          "text": "雀的羽毛，美国的心，挂在江户的熊手上。",
+          "anim": "kumade:hang-heart",
+          "sfx": "charm-hang",
+          "next": "ny-14"
+        },
+        {
+          "id": "ny-14",
+          "trigger": "after:ny-13",
+          "speaker": "quilt-cat",
+          "text": "那它也是一床小被子了。快走吧，天要亮了。",
+          "anim": "quilt:wave",
+          "sfx": null,
+          "next": "ny-15"
+        },
+        {
+          "id": "ny-15",
+          "trigger": "after:ny-14",
+          "speaker": "white-cat",
+          "text": "下一站，最远。",
+          "anim": "cat:jump-frame",
+          "sfx": "frame-pass",
+          "next": null,
+          "cue": "布猫躺回被面上。纸熊手盖第三个章：红心。"
+        }
+      ]
+    },
+    {
+      "id": "london",
+      "title": "伦敦 · 玻璃展柜",
+      "time": "dawn",
+      "ambience": "amb-london-dawn",
+      "stamp": "stamp-london",
+      "next": "home",
+      "exhibit": {
+        "id": "egypt-bastet",
+        "title": "盖尔-安德森猫",
+        "titleOriginal": "The Gayer-Anderson cat",
+        "artist": "古埃及工匠（佚名）",
+        "date": "埃及晚期（约公元前 664–前 332 年），按风格推定约公元前 600 年",
+        "museum": "大英博物馆（British Museum），伦敦",
+        "accession": "EA 64391（登记号 1947,1011.1）",
+        "museumUrl": "https://www.britishmuseum.org/collection/object/Y_EA64391",
+        "credit": "照片：Oxyman，维基共享资源（File:Gayer-Anderson Cat 01.jpg），CC BY 2.5（亦以 GFDL / CC BY-SA 3.0 授权）；黑底版本由 Peter D. Tillman 处理，经 Flickr 以 CC BY-SA 2.0 发布（File:Gayer-Anderson Cat, British Museum.jpg）。文物藏于大英博物馆。",
+        "image": "/exhibits/egypt-bastet/art.jpg"
+      },
+      "beats": [
+        {
+          "id": "lon-01",
+          "trigger": "enter",
+          "speaker": "narrator",
+          "text": "青铜坐猫像，人们叫它盖尔-安德森猫。古埃及晚期，约公元前 600 年。藏在伦敦的大英博物馆。",
+          "anim": "frame:fade-in",
+          "sfx": "frame-open",
+          "next": "lon-02",
+          "hold": 6,
+          "cue": "博物馆还没开门。天窗透进灰蓝的光，一只玻璃展柜里坐着青铜猫，金耳环、金鼻环，胸前一块银牌。"
+        },
+        {
+          "id": "lon-02",
+          "trigger": "after:lon-01",
+          "speaker": "white-cat",
+          "text": "这一位，不是画出来的。",
+          "anim": "cat:ears-forward",
+          "sfx": null,
+          "next": "lon-03"
+        },
+        {
+          "id": "lon-03",
+          "trigger": "after:lon-02",
+          "speaker": "bastet",
+          "text": "缪。我们那儿管猫就叫缪，大概是学你们叫的。",
+          "anim": "bastet:eyes-glint",
+          "sfx": "bronze-hum",
+          "next": "lon-04"
+        },
+        {
+          "id": "lon-04",
+          "trigger": "after:lon-03",
+          "speaker": "white-cat",
+          "text": "我来讨一件吉祥物，挂熊手的。天亮前得回去。",
+          "anim": "cat:bow",
+          "sfx": null,
+          "next": "lon-05"
+        },
+        {
+          "id": "lon-05",
+          "trigger": "after:lon-04",
+          "speaker": "bastet",
+          "text": "天亮。……隔着玻璃说话太远了。把两只手按在玻璃上。",
+          "textProp": "天亮。……隔着玻璃说话太远了。把两只手按在展柜的玻璃上。",
+          "anim": null,
+          "sfx": null,
+          "next": "lon-06"
+        },
+        {
+          "id": "lon-05-h1",
+          "trigger": "timer:10",
+          "speaker": "bastet",
+          "text": "两只手，手掌贴平。玻璃是凉的，不会碎。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "lon-06"
+        },
+        {
+          "id": "lon-05-h2",
+          "trigger": "timer:22",
+          "speaker": "white-cat",
+          "text": "我先按给你看。",
+          "anim": "cat:paw-glass",
+          "sfx": null,
+          "next": "lon-06",
+          "waits": "lon-06",
+          "force": true
+        },
+        {
+          "id": "lon-06",
+          "trigger": "gesture:press-glass",
+          "speaker": "bastet",
+          "text": "好。现在，两只手托住我。",
+          "textProp": "好。现在，两只手托住我。你手里这尊是照着我打出来的，比我轻。",
+          "anim": "glass:dissolve",
+          "sfx": "glass-chime",
+          "next": "lon-07",
+          "cue": "玻璃从观众手掌处化开、消失。实物：工作人员掀开展柜罩，观众捧起 3D 打印复制品。"
+        },
+        {
+          "id": "lon-06-h1",
+          "trigger": "timer:10",
+          "speaker": "bastet",
+          "text": "两只手摊开，托在我下面。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "lon-07"
+        },
+        {
+          "id": "lon-06-h2",
+          "trigger": "timer:22",
+          "speaker": "bastet",
+          "text": "那我就坐到你面前来，你凑近看。",
+          "anim": "bastet:float-closer",
+          "sfx": null,
+          "next": "lon-07",
+          "waits": "lon-07",
+          "force": true
+        },
+        {
+          "id": "lon-07",
+          "trigger": "gesture:palm-up",
+          "speaker": "bastet",
+          "text": "看我身上：一道大裂缝绕了我一圈，后来接上了；头顶也裂过。锈是被人拿锤子和凿子一层层剥掉的，剥完又给我刷了一层绿漆。",
+          "anim": "bastet:in-hands",
+          "sfx": null,
+          "next": "lon-08",
+          "hold": 3,
+          "cue": "猫像在观众手里慢慢转一圈，裂缝和修补的地方依次亮起。"
+        },
+        {
+          "id": "lon-08",
+          "trigger": "after:lon-07",
+          "speaker": "bastet",
+          "text": "他们说我可能从萨卡拉来，也可能从布巴斯提斯来。我自己也说不清。这里离尼罗河很远了。",
+          "anim": null,
+          "sfx": null,
+          "next": "lon-09"
+        },
+        {
+          "id": "lon-09",
+          "trigger": "after:lon-08",
+          "speaker": "white-cat",
+          "text": "……那您难过吗？",
+          "anim": "cat:ears-down",
+          "sfx": null,
+          "next": "lon-10"
+        },
+        {
+          "id": "lon-10",
+          "trigger": "after:lon-09",
+          "speaker": "bastet",
+          "text": "看我胸口。这只展翅的圣甲虫，是早晨的太阳，每天都重新升起来。碎过、补过的东西，也一样。",
+          "anim": "bastet:scarab-glow",
+          "sfx": "sunrise-swell",
+          "next": "lon-11",
+          "hold": 4,
+          "cue": "胸口的圣甲虫亮起，一团暖光从她胸前升起来，天窗外天色开始变暖。"
+        },
+        {
+          "id": "lon-11",
+          "trigger": "after:lon-10",
+          "speaker": "bastet",
+          "text": "拿去吧。这是光，不是我身上的铜。你拿走它，我也不少。",
+          "anim": "scarab:lift-off",
+          "sfx": null,
+          "next": "lon-12",
+          "cue": "一只光做的圣甲虫离开她的胸口，落在观众掌心；刻在铜上的那只还在。"
+        },
+        {
+          "id": "lon-11-h1",
+          "trigger": "timer:10",
+          "speaker": "white-cat",
+          "text": "把它挂到熊手最上面。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "lon-12"
+        },
+        {
+          "id": "lon-11-h2",
+          "trigger": "timer:20",
+          "speaker": "white-cat",
+          "text": "我来。",
+          "anim": "cat:hang-item",
+          "sfx": null,
+          "next": "lon-12",
+          "waits": "lon-12",
+          "force": true
+        },
+        {
+          "id": "lon-12",
+          "trigger": "item:scarab",
+          "speaker": "bastet",
+          "text": "还有一件事，江户来的小猫。你，首尔那两只，纽约那一只，你们的祖先都是非洲的野猫。我们是一家。",
+          "anim": "kumade:hang-scarab",
+          "sfx": "charm-hang",
+          "next": "lon-13"
+        },
+        {
+          "id": "lon-13",
+          "trigger": "after:lon-12",
+          "speaker": "white-cat",
+          "text": "一家人。……谢谢您。",
+          "anim": "cat:bow",
+          "sfx": null,
+          "next": "lon-14"
+        },
+        {
+          "id": "lon-14",
+          "trigger": "after:lon-13",
+          "speaker": "bastet",
+          "text": "快回去吧。太阳要追上你了。",
+          "anim": "glass:restore",
+          "sfx": "dawn-birds",
+          "next": "lon-15",
+          "cue": "猫像回到展柜里，玻璃重新合上。"
+        },
+        {
+          "id": "lon-15",
+          "trigger": "after:lon-14",
+          "speaker": "white-cat",
+          "text": "回家。",
+          "anim": "cat:jump-frame",
+          "sfx": "frame-pass",
+          "next": null,
+          "cue": "纸熊手盖第四个章：圣甲虫。"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "回到窗边",
+      "time": "sunrise",
+      "ambience": "amb-edo-sunrise",
+      "stamp": "stamp-home",
+      "next": null,
+      "exhibit": {
+        "id": "edo-white-cat",
+        "title": "浅草田甫酉の町詣",
+        "titleZh": "浅草田圃 · 酉之市参拜",
+        "artist": "歌川广重",
+        "artistOriginal": "歌川広重（Utagawa Hiroshige，1797–1858）",
+        "date": "1857 年（安政四年）11 月",
+        "museum": "大都会艺术博物馆（The Metropolitan Museum of Art），纽约",
+        "accession": "JP60",
+        "museumUrl": "https://www.metmuseum.org/art/collection/search/36539",
+        "credit": "The Metropolitan Museum of Art, Rogers Fund, 1914（JP60）。图片来自大都会开放获取（Open Access），公有领域（CC0）。",
+        "image": "/exhibits/edo-white-cat/art.jpg"
+      },
+      "beats": [
+        {
+          "id": "home-01",
+          "trigger": "enter",
+          "speaker": "white-cat",
+          "text": "到了。……她还没回来。",
+          "anim": "cat:land-window",
+          "sfx": "cat-land",
+          "next": "home-02",
+          "cue": "回到江户二楼。窗外天在发白，富士山被照亮。屋里没有人。"
+        },
+        {
+          "id": "home-02",
+          "trigger": "after:home-01",
+          "speaker": "white-cat",
+          "text": "熊手要挂在高处。把它举起来，挂到窗子上面。",
+          "textProp": "熊手要挂在高处。举起你的纸熊手，挂到窗子上面那根横木上。",
+          "anim": "cat:look-up",
+          "sfx": null,
+          "next": "home-03"
+        },
+        {
+          "id": "home-02-h1",
+          "trigger": "timer:10",
+          "speaker": "white-cat",
+          "text": "手举高一点，比你的头还高。",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "home-03"
+        },
+        {
+          "id": "home-02-h2",
+          "trigger": "timer:22",
+          "speaker": "white-cat",
+          "text": "我跳上去接。",
+          "anim": "cat:jump-up",
+          "sfx": null,
+          "next": "home-03",
+          "waits": "home-03",
+          "force": true
+        },
+        {
+          "id": "home-03",
+          "trigger": "gesture:reach:high",
+          "speaker": "white-cat",
+          "text": "雀羽，红心，圣甲虫。长寿之喜，家，早晨的太阳。她一抬头就看得见。",
+          "anim": "kumade:hang-high",
+          "sfx": "charms-jingle",
+          "next": "home-04",
+          "hold": 4,
+          "cue": "熊手挂上窗框，三件吉祥物轻轻碰响。"
+        },
+        {
+          "id": "home-04",
+          "trigger": "after:home-03",
+          "speaker": "narrator",
+          "text": "今天，在酉之市上买熊手，谈成了，卖的和买的会一起拍手，叫手締め。常拍的是三本締め：喊一声，拍三下、三下、三下、一下，这样拍三遍。",
+          "anim": null,
+          "sfx": null,
+          "next": "home-05"
+        },
+        {
+          "id": "home-05",
+          "trigger": "after:home-04",
+          "speaker": "white-cat",
+          "text": "这把熊手不是买的，是大家给的。那就跟大家一起拍，拍一遍。",
+          "anim": "frames:awaken",
+          "sfx": "frames-chime",
+          "next": "home-06",
+          "cue": "屋里四周亮起三个画框：首尔两只猫、布猫、青铜猫，都朝着观众。"
+        },
+        {
+          "id": "home-06",
+          "trigger": "after:home-05",
+          "speaker": "white-cat",
+          "text": "我喊，你拍。いよーっ！",
+          "anim": "cat:raise-paws",
+          "sfx": "call-iyo",
+          "next": "home-07"
+        },
+        {
+          "id": "home-06-h1",
+          "trigger": "timer:8",
+          "speaker": "white-cat",
+          "text": "拍手！三下，三下，三下，一下。いよーっ！",
+          "anim": null,
+          "sfx": null,
+          "next": null,
+          "waits": "home-07"
+        },
+        {
+          "id": "home-06-h2",
+          "trigger": "timer:18",
+          "speaker": "white-cat",
+          "text": "我们先拍，你跟上。",
+          "anim": null,
+          "sfx": null,
+          "next": "home-07",
+          "waits": "home-07",
+          "force": true
+        },
+        {
+          "id": "home-07",
+          "trigger": "gesture:clap:first",
+          "speaker": "white-cat",
+          "text": "",
+          "anim": "cats:clap-paws",
+          "sfx": "tejime-ippon",
+          "next": "home-07b",
+          "hold": 2,
+          "cue": "识别到观众的第一下拍手就开始：所有猫和音效从这一下起拍 3·3·3·1，观众跟着拍完。"
+        },
+        {
+          "id": "home-07b",
+          "trigger": "after:home-07",
+          "speaker": "white-cat",
+          "text": "好！",
+          "anim": "cat:tail-flick",
+          "sfx": null,
+          "next": "home-08"
+        },
+        {
+          "id": "home-08",
+          "trigger": "after:home-07b",
+          "speaker": "seoul-climber",
+          "text": "长寿！",
+          "anim": "climber:look-back",
+          "sfx": null,
+          "next": "home-09"
+        },
+        {
+          "id": "home-09",
+          "trigger": "after:home-08",
+          "speaker": "quilt-cat",
+          "text": "有家！",
+          "anim": "quilt:wave",
+          "sfx": null,
+          "next": "home-10"
+        },
+        {
+          "id": "home-10",
+          "trigger": "after:home-09",
+          "speaker": "bastet",
+          "text": "日出。",
+          "anim": "bastet:scarab-glow",
+          "sfx": null,
+          "next": "home-11",
+          "cue": "三个画框慢慢暗下去。"
+        },
+        {
+          "id": "home-11",
+          "trigger": "after:home-10",
+          "speaker": "white-cat",
+          "text": "我还在这儿等她。窗子是她的，我是她的猫。",
+          "anim": "cat:sit-window",
+          "sfx": null,
+          "next": "home-12",
+          "cue": "白猫回到窗台，背对观众，和原画一样。"
+        },
+        {
+          "id": "home-12",
+          "trigger": "after:home-11",
+          "speaker": "white-cat",
+          "text": "可你不一样。你出得去。",
+          "anim": "cat:look-back",
+          "sfx": null,
+          "next": "home-13"
+        },
+        {
+          "id": "home-13",
+          "trigger": "after:home-12",
+          "speaker": "white-cat",
+          "text": "我是印出来的猫。同一张画，纽约有一张，别处也有。印出来的东西，给了你，我也不少。你手里那把，带回家吧。",
+          "textProp": "我是印出来的猫。同一张画，纽约有一张，别处也有。印出来的东西，给了你，我也不少。你那把纸熊手，带回家吧。",
+          "anim": "cat:walk-to-visitor",
+          "sfx": null,
+          "next": "home-14",
+          "hold": 2,
+          "cue": "白猫从窗台跳下，走向观众。虚拟：观众手里出现一把挂满的小熊手。"
+        },
+        {
+          "id": "home-14",
+          "trigger": "after:home-13",
+          "speaker": "white-cat",
+          "text": "猫有九条命。这一条，跟你走。",
+          "anim": "cat:rub-hand",
+          "sfx": "purr",
+          "next": "home-15"
+        },
+        {
+          "id": "home-15",
+          "trigger": "after:home-14",
+          "speaker": "narrator",
+          "text": "展线到这里结束。谢谢你陪白猫走完这一夜。",
+          "anim": "frame:fade-out",
+          "sfx": "outro",
+          "next": null
+        }
+      ]
+    }
+  ]
+}

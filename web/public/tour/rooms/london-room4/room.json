@@ -1,0 +1,136 @@
+{
+  "id": "london-room4",
+  "city": "london",
+  "museum": "大英博物馆",
+  "title": "4 号厅 · 埃及雕塑",
+  "exhibit": "egypt-bastet",
+  "photo": "photo.jpg",
+  "credit": {
+    "title": "Room 4, British Museum - 2",
+    "artist": "APK",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Room_4,_British_Museum_-_2.jpg"
+  },
+  "horizon": 0.5967,
+  "view": {
+    "span": 0.8,
+    "cy": 0.63,
+    "start": 0.8
+  },
+  "art": {
+    "quad": [
+      [0.1772, 0.5937],
+      [0.2495, 0.5937],
+      [0.2495, 0.7324],
+      [0.1772, 0.7324]
+    ],
+    "staged": true,
+    "mount": "case",
+    "floorY": 0.868,
+    "depth": [0.0054, -0.006]
+  },
+  "objects": [
+    {
+      "id": "ram",
+      "label": "公羊像",
+      "semantic": "STATUE",
+      "box": { "x": 0.3074, "y": 0.5636, "w": 0.3458, "h": 0.2954 },
+      "top": [0.434, 0.648],
+      "action": "perch"
+    },
+    {
+      "id": "head",
+      "label": "法老头像",
+      "semantic": "STATUE",
+      "box": { "x": 0.4227, "y": 0.2622, "w": 0.1424, "h": 0.3074 },
+      "top": [0.4792, 0.2682],
+      "action": "perch"
+    },
+    {
+      "id": "man-cap",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.6329, "y": 0.5877, "w": 0.0814, "h": 0.2863 },
+      "top": [0.6555, 0.66],
+      "action": "shoulder"
+    },
+    {
+      "id": "woman-phone",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.8748, "y": 0.6781, "w": 0.104, "h": 0.1658 },
+      "top": [0.9087, 0.7384],
+      "action": "shoulder"
+    },
+    {
+      "id": "women-left",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.009, "y": 0.5787, "w": 0.0791, "h": 0.1989 },
+      "top": [0.0678, 0.6329],
+      "action": "shoulder"
+    },
+    {
+      "id": "man-green",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.3368, "y": 0.5636, "w": 0.0588, "h": 0.1296 },
+      "top": [0.3571, 0.5998],
+      "action": "shoulder"
+    },
+    {
+      "id": "basin",
+      "label": "石盆",
+      "semantic": "TABLE",
+      "box": { "x": 0.8092, "y": 0.8258, "w": 0.1695, "h": 0.0723 },
+      "top": [0.8861, 0.8348],
+      "action": "perch"
+    },
+    {
+      "id": "sarcophagus",
+      "label": "石棺",
+      "semantic": "TABLE",
+      "box": { "x": 0.0, "y": 0.7866, "w": 0.1379, "h": 0.2134 },
+      "top": [0.0678, 0.8047],
+      "action": "perch"
+    },
+    {
+      "id": "rail",
+      "label": "铜栏杆",
+      "semantic": "RAILING",
+      "box": { "x": 0.1356, "y": 0.8981, "w": 0.0927, "h": 0.1019 },
+      "top": [0.1808, 0.9042],
+      "action": "perch"
+    },
+    {
+      "id": "pillar",
+      "label": "立柱",
+      "semantic": "PILLAR",
+      "box": { "x": 0.7595, "y": 0.1808, "w": 0.0723, "h": 0.5546 },
+      "top": [0.7957, 0.7324],
+      "action": "rub"
+    }
+  ],
+  "floor": [
+    [0.1356, 0.7565],
+    [0.3165, 0.7535],
+    [0.3165, 0.8047],
+    [0.2464, 0.8439],
+    [0.2464, 1.0],
+    [0.1356, 1.0]
+  ],
+  "find": {
+    "meowFrom": [0.2134, 0.657],
+    "pawprints": [
+      [0.7459, 0.9222],
+      [0.7278, 0.8921],
+      [0.7052, 0.8752],
+      [0.5651, 0.8716],
+      [0.4069, 0.8728],
+      [0.2712, 0.8704],
+      [0.2351, 0.8692],
+      [0.2125, 0.8716]
+    ],
+    "pawScale": 0.75
+  }
+}

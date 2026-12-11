@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>猫模型查看</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #c8c8c8; font: 13px system-ui, sans-serif; }
+  #info { position: fixed; left: 12px; top: 10px; background: #fffd; padding: 8px 10px; border-radius: 6px; white-space: pre; }
+  #views { position: fixed; right: 12px; top: 10px; display: flex; gap: 6px; }
+  button { font: inherit; padding: 4px 10px; }
+</style>
+<div id="info">加载中…</div>
+<div id="views"><button data-v="front">正</button><button data-v="side">侧</button><button data-v="back">背</button><button data-v="three">3/4</button></div>
+<script type="importmap">{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+// 用法：viewer.html?src=out/cat.ukiyo-white/model.glb  —— 只看 Tripo 出的原始模型：朝向、比例、面数、贴图
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const src = new URLSearchParams(location.search).get("src") || "out/cat.ukiyo-white/model.glb";
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc8c8c8);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+let size = 1;
+const setView = v => {
+  const d = size * 2.6, dir = { front: [0, 0, 1], side: [-1, 0, 0], back: [0, 0, -1], three: [0.7, 0.35, 0.7] }[v];
+  camera.position.set(dir[0] * d, size * 0.5 + dir[1] * d, dir[2] * d); controls.target.set(0, size * 0.45, 0); controls.update();
+};
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
+new GLTFLoader().load(src, g => {
+  const root = g.scene, box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  root.position.set(-c.x, -box.min.y, -c.z); scene.add(root);
+  size = Math.max(s.x, s.y, s.z);
+  let tris = 0, tex = new Set();
+  root.traverse(o => { if (o.isMesh) { const gi = o.geometry; tris += (gi.index ? gi.index.count : gi.attributes.position.count) / 3;
+    for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap"]) if (o.material[k]) tex.add(`${k} ${o.material[k].image.width}×${o.material[k].image.height}`); } });
+  document.getElementById("info").textContent = `${src}\n尺寸 x ${s.x.toFixed(3)}  y ${s.y.toFixed(3)}  z ${s.z.toFixed(3)}\n三角面 ${Math.round(tris).toLocaleString()}\n贴图 ${[...tex].join("，") || "无"}`;
+  setView(new URLSearchParams(location.search).get("v") || "three");
+}, undefined, e => document.getElementById("info").textContent = "加载失败：" + e.message);
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>

@@ -1,0 +1,10 @@
+[
+ {
+  "slot": "london.scarab",
+  "file": "london.scarab-v1.png",
+  "task": "d2cd0c69-d6d6-479a-9b5a-cc890858bb15",
+  "ref": "london/src/heart-scarab-574146-top.jpg",
+  "prompt": "Reference for 3D modeling. This is an ancient Egyptian heart scarab amulet of green serpentinite (The Met, 10.130.1654), seen from above. Show the same scarab whole in a three-quarter view from above and in front, so its shape reads in 3D: the small head with the notched clypeus, the trapezoid prothorax, the two domed wing cases divided by a center line and a fine line across, the folded legs carved in low relief along the sides, a flat oval base. Same dark green speckled stone, smooth worn polish. Flat solid gray (#c8c8c8) background, single object, centered, whole object visible, no text, no border, no shadow.",
+  "at": "2026-11-20 18:16:56"
+ }
+]

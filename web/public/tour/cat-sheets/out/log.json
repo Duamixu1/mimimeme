@@ -1,0 +1,136 @@
+[
+ {
+  "slot": "cat.ukiyo-white",
+  "step": "main",
+  "task": "b2c220f5-5530-4fa1-aebc-02eefb81c3fe",
+  "prompt": "Edit this crop from Utagawa Hiroshige's woodblock print. Extract only the white cat; remove the window sill, lattice and landscape and place the cat on a flat solid neutral gray (#c8c8c8) background. Keep the exact same back view with the head turned right in profile, the round pear-shaped seated body, and the short dark-gray fluffy bobtail; complete any part cut off by the frame. Keep the ukiyo-e woodblock look exactly: thin even black ink outlines, flat creamy paper-white fill, minimal interior lines (narrow eye arc, fine whiskers, haunch curve), visible paper grain, no shading, no 3D render, no cartoon redesign. Single cat, full body, no text, no border.",
+  "at": "2026-11-14 13:25:15"
+ },
+ {
+  "slot": "cat.joseon-tabby",
+  "step": "main",
+  "task": "81198145-1bca-4b01-95c7-9b099eabcf64",
+  "prompt": "Edit this crop from Byeon Sang-byeok's Joseon silk painting 'Cat and Sparrows'. Extract only the climbing tabby cat; remove the tree trunk and place the cat on a flat solid neutral gray (#c8c8c8) background, keeping the same three-quarter view and pose (one front paw raised high, head turned back looking down, S-curved tail) and completing the paws and belly that were against the trunk. Keep the painting exactly: fine individual ink hair strokes, grey-brown fur with dark brown vertical tabby stripes, white chin, muzzle, chest and paws, round yellow eyes, ringed tail, pale washed ink and light color on silk, low saturation, no hard cartoon outlines, no 3D render, no redesign. Single cat, full body, no text, no seal, no border.",
+  "at": "2026-11-14 13:25:39"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "step": "main",
+  "task": "2dc9bc5f-1078-48b9-84cf-e5f1c2e61ae4",
+  "prompt": "Turn this appliqué cat from an 1850 New York cat quilt into a handmade stuffed fabric toy, keeping its exact silhouette and front-facing seated pose: two pointed ears, round head merged into a pear-shaped body, tail curling around the bottom, two thin slits marking the front legs. Material: slightly faded turkey-red cotton with visible weave, plump soft stuffing, a seam all around the edge with small white hand running stitches, embroidered face with round yellow eyes, black pupils, black thread nose and whiskers. Flat solid neutral gray (#c8c8c8) background, single toy, full body, no quilt, no text, no border, no cute cartoon redesign.",
+  "at": "2026-11-14 13:26:45"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "step": "main",
+  "task": "771833ca-5747-472f-a953-d4b234f97916",
+  "prompt": "Bring to life the Gayer-Anderson cat (Egyptian bronze statue of Bastet in the reference photo) as a living, slender Egyptian cat made of bronze. Keep the same three-quarter view, upright seated pose, long neck, large upright ears and long elegant legs. Keep its surface and ornaments exactly: dark green patinated bronze with reddish-brown mottling and polished highlights, a gold hoop earring in its left ear, a gold nose ring, an incised multi-strand broad collar with a square silver Wedjat (Eye of Horus) amulet on the chest, an incised winged scarab on the chest below it, and a small scarab on the forehead. Flat solid neutral gray (#c8c8c8) background, no base, no pedestal, single cat, full body, no text, no border.",
+  "at": "2026-11-14 13:27:10"
+ },
+ {
+  "balance_before": {
+   "balance": 9310,
+   "frozen": 0
+  },
+  "balance_after": {
+   "balance": 9270,
+   "frozen": 0
+  },
+  "at": "2026-11-14 13:27:10"
+ },
+ {
+  "slot": "cat.ukiyo-white",
+  "step": "front",
+  "task": "60787a33-7a57-4bbd-95b6-a68c07e3403a",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Hiroshige ukiyo-e woodblock style: thin even black ink outlines, flat creamy paper-white fur with no shading, minimal interior lines, a short dark-gray pom-pom bobtail, visible paper grain, same face, markings, colors and brushwork; only pose and camera change. Draw a front view (facing the camera directly, symmetrical). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a short dark-gray pom-pom bobtail (Japanese bobtail), held up. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:39:11"
+ },
+ {
+  "slot": "cat.ukiyo-white",
+  "step": "side",
+  "task": "f8c56aed-d153-4e92-864f-a908b06aabc1",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Hiroshige ukiyo-e woodblock style: thin even black ink outlines, flat creamy paper-white fur with no shading, minimal interior lines, a short dark-gray pom-pom bobtail, visible paper grain, same face, markings, colors and brushwork; only pose and camera change. Draw a side view (exact profile facing left, head on the left of the image). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a short dark-gray pom-pom bobtail (Japanese bobtail), held up. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:39:35"
+ },
+ {
+  "slot": "cat.ukiyo-white",
+  "step": "back",
+  "task": "24373f64-eaf9-4009-9829-52ed0b35cb66",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Hiroshige ukiyo-e woodblock style: thin even black ink outlines, flat creamy paper-white fur with no shading, minimal interior lines, a short dark-gray pom-pom bobtail, visible paper grain, same face, markings, colors and brushwork; only pose and camera change. Draw a back view (seen from directly behind, rump and tail toward the camera). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a short dark-gray pom-pom bobtail (Japanese bobtail), held up. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:40:55"
+ },
+ {
+  "slot": "cat.joseon-tabby",
+  "step": "front",
+  "task": "cddc21db-4fcd-4804-a5f1-e0f2f4fbb241",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Byeon Sang-byeok silk-painting brushwork: fine individual ink hair strokes, warm grey-brown fur with dark brown stripes, white chin, chest and paws, wide round startled yellow-orange eyes, small cross-shaped ink marks in the ears, warm aged-silk tone, low saturation, same face, markings, colors and brushwork; only pose and camera change. Draw a front view (facing the camera directly, symmetrical). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long, ringed, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:41:20"
+ },
+ {
+  "slot": "cat.joseon-tabby",
+  "step": "side",
+  "task": "ad0db1fb-c92b-4a4b-9eb8-4d944bb50527",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Byeon Sang-byeok silk-painting brushwork: fine individual ink hair strokes, warm grey-brown fur with dark brown stripes, white chin, chest and paws, wide round startled yellow-orange eyes, small cross-shaped ink marks in the ears, warm aged-silk tone, low saturation, same face, markings, colors and brushwork; only pose and camera change. Draw a side view (exact profile facing left, head on the left of the image). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long, ringed, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:41:43"
+ },
+ {
+  "slot": "cat.joseon-tabby",
+  "step": "back",
+  "task": "3445d36d-40b2-496a-b50a-46c2d7f901aa",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its Byeon Sang-byeok silk-painting brushwork: fine individual ink hair strokes, warm grey-brown fur with dark brown stripes, white chin, chest and paws, wide round startled yellow-orange eyes, small cross-shaped ink marks in the ears, warm aged-silk tone, low saturation, same face, markings, colors and brushwork; only pose and camera change. Draw a back view (seen from directly behind, rump and tail toward the camera). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long, ringed, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:42:09"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "step": "front",
+  "task": "39f765f5-1f0e-411c-aee5-0889af9debd3",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its flat appliqué cloth cut-out: deep crimson turkey-red cotton with fine weave, slightly padded, turned-under edge with tiny hand stitches, embroidered face exactly as the reference: wide-set yellow-ringed eyes with dark centers, a blue-black vertical stitched nose stripe, a dark brown bow-tie shaped mouth and whisker stitch, same face, markings, colors and brushwork; only pose and camera change. Draw a front view (facing the camera directly, symmetrical). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a flat padded cloth tail curving up behind. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:42:34"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "step": "side",
+  "task": "e2d98320-db0c-4b2f-a52f-b4a5b31a515d",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its flat appliqué cloth cut-out: deep crimson turkey-red cotton with fine weave, slightly padded, turned-under edge with tiny hand stitches, embroidered face exactly as the reference: wide-set yellow-ringed eyes with dark centers, a blue-black vertical stitched nose stripe, a dark brown bow-tie shaped mouth and whisker stitch, same face, markings, colors and brushwork; only pose and camera change. Draw a side view (exact profile facing left, head on the left of the image). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a flat padded cloth tail curving up behind. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:43:00"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "step": "back",
+  "task": "be0b31f3-9105-4434-88c4-00b030c898da",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its flat appliqué cloth cut-out: deep crimson turkey-red cotton with fine weave, slightly padded, turned-under edge with tiny hand stitches, embroidered face exactly as the reference: wide-set yellow-ringed eyes with dark centers, a blue-black vertical stitched nose stripe, a dark brown bow-tie shaped mouth and whisker stitch, same face, markings, colors and brushwork; only pose and camera change. Draw a back view (seen from directly behind, rump and tail toward the camera). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail a flat padded cloth tail curving up behind. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:44:20"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "step": "front",
+  "task": "0c4a8394-f1aa-415e-a30d-47755be0b1b1",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its living Egyptian cat in patinated bronze: dark green with reddish-brown mottling and polished highlights, slender long-necked body, large upright ears, gold hoop earring in its left ear, gold nose ring, incised broad collar with a square silver Eye of Horus amulet, incised winged scarab on the chest, small scarab on the forehead, same face, markings, colors and brushwork; only pose and camera change. Draw a front view (facing the camera directly, symmetrical). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long and slender, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:46:59"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "step": "side",
+  "task": "a653db00-eacb-49ce-879d-1e44ed3bf7fc",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its living Egyptian cat in patinated bronze: dark green with reddish-brown mottling and polished highlights, slender long-necked body, large upright ears, gold hoop earring in its left ear, gold nose ring, incised broad collar with a square silver Eye of Horus amulet, incised winged scarab on the chest, small scarab on the forehead, same face, markings, colors and brushwork; only pose and camera change. Draw a side view (exact profile facing left, head on the left of the image). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long and slender, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:47:27"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "step": "back",
+  "task": "70097eaf-72ab-4ed4-b787-16d69c5f21c4",
+  "prompt": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its living Egyptian cat in patinated bronze: dark green with reddish-brown mottling and polished highlights, slender long-necked body, large upright ears, gold hoop earring in its left ear, gold nose ring, incised broad collar with a square silver Eye of Horus amulet, incised winged scarab on the chest, small scarab on the forehead, same face, markings, colors and brushwork; only pose and camera change. Draw a back view (seen from directly behind, rump and tail toward the camera). Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail long and slender, held out behind in a gentle curve. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-14 13:48:05"
+ },
+ {
+  "balance_before": {
+   "balance": 9060,
+   "frozen": 0
+  },
+  "balance_after": {
+   "balance": 8880,
+   "frozen": 0
+  },
+  "at": "2026-11-14 13:48:05"
+ }
+]

@@ -1,0 +1,105 @@
+[
+ {
+  "city": "tokyo",
+  "step": "concept",
+  "task": "3b6d5845-6730-495e-9811-92011103594b",
+  "prompt": "Based on this photo of the Tokyo National Museum Honkan (Imperial Crown style, 1938). Keep its defining features: a long two-storey beige stone building with rows of tall shuttered windows, a huge low hipped roof of dark reddish-brown Japanese tiles with a ridge, and the projecting central entrance porch with its own curved Japanese gabled roof, white gable board and square stone pillars, wide low steps in front. Hand-crafted architectural scale model of the building, like a model displayed in a museum: matte painted resin and plaster, soft warm colors, crisp clean edges, fine hand-painted details (window frames, roof tiles, column fluting), gentle studio light. Three-quarter front view from slightly above (about 30 degrees), the whole building visible, centered, standing on a thin plain cream rectangular base plate. Isolated on a flat plain light gray background. No people, no cars, no flags, no banners, no text, no street, no sky, no trees in front of the facade.",
+  "at": "2026-11-14 13:30:03"
+ },
+ {
+  "city": "seoul",
+  "step": "concept",
+  "task": "7f114ca9-a096-4ca0-b118-c60d074ff1bd",
+  "prompt": "Based on this photo of the National Museum of Korea in Seoul. Keep its defining features: a very long, low, horizontal white stone building like a fortress wall, with a large rectangular open void cut through the middle (the open plaza) under a thin roof slab, a flat round disc on the roof above the void, a blue-green glass section at the left end, and subtle horizontal panel lines on the facade. At the front right corner of the base, add a small traditional Korean hexagonal pavilion with a green tiled roof on red columns. Hand-crafted architectural scale model of the building, like a model displayed in a museum: matte painted resin and plaster, soft warm colors, crisp clean edges, fine hand-painted details (window frames, roof tiles, column fluting), gentle studio light. Three-quarter front view from slightly above (about 30 degrees), the whole building visible, centered, standing on a thin plain cream rectangular base plate. Isolated on a flat plain light gray background. No people, no cars, no flags, no ba",
+  "at": "2026-11-14 13:30:30"
+ },
+ {
+  "city": "london",
+  "step": "concept",
+  "task": "8e9e67c8-0f71-43ed-9668-3732dfa6e4bb",
+  "prompt": "Based on this photo of the British Museum (Greek Revival, Robert Smirke). Keep its defining features: a pale Portland-stone building on a stepped podium, a long continuous colonnade of Ionic columns along the front, the projecting central portico with eight columns and a triangular pediment with a sculpted frieze, and two slightly projecting side wings with columns. Hand-crafted architectural scale model of the building, like a model displayed in a museum: matte painted resin and plaster, soft warm colors, crisp clean edges, fine hand-painted details (window frames, roof tiles, column fluting), gentle studio light. Three-quarter front view from slightly above (about 30 degrees), the whole building visible, centered, standing on a thin plain cream rectangular base plate. Isolated on a flat plain light gray background. No people, no cars, no flags, no banners, no text, no street, no sky, no trees in front of the facade.",
+  "at": "2026-11-14 13:30:55"
+ },
+ {
+  "city": "newyork",
+  "step": "concept",
+  "task": "4859ef40-5d42-4669-990a-7cb48243222f",
+  "prompt": "Based on this photo of the Metropolitan Museum of Art's Fifth Avenue facade (Beaux-Arts). Keep its defining features: the tall central block with three large round-arched entrances, four pairs of Corinthian columns in front topped by uncarved rough stone blocks, a heavy cornice, wide grand stairs across the front, and lower side wings with tall arched windows, warm limestone color. Hand-crafted architectural scale model of the building, like a model displayed in a museum: matte painted resin and plaster, soft warm colors, crisp clean edges, fine hand-painted details (window frames, roof tiles, column fluting), gentle studio light. Three-quarter front view from slightly above (about 30 degrees), the whole building visible, centered, standing on a thin plain cream rectangular base plate. Isolated on a flat plain light gray background. No people, no cars, no flags, no banners, no text, no street, no sky, no trees in front of the facade.",
+  "at": "2026-11-14 13:31:29"
+ },
+ {
+  "city": "seoul",
+  "step": "concept",
+  "task": "db8fcec0-a77d-407a-9118-0552075dec55",
+  "prompt": "Based on this photo of the National Museum of Korea in Seoul. Keep its defining features: a very long, low, horizontal white stone building like a fortress wall, with a large rectangular open void cut through the middle (the open plaza) under a thin roof slab, a flat round disc on the roof above the void, a blue-green glass section at the left end, and subtle horizontal panel lines on the facade. Just in front of the right end of the building, add a small traditional Korean hexagonal pavilion with a green tiled roof on red columns. The base plate is a simple rectangle only slightly larger than the building and pavilion, no ramps, no extra terrain. Hand-crafted architectural scale model of the building, like a model displayed in a museum: matte painted resin and plaster, soft warm colors, crisp clean edges, fine hand-painted details (window frames, roof tiles, column fluting), gentle studio light. Three-quarter front view from slightly above (about 30 degrees), the whole building visible, centered, standing on",
+  "at": "2026-11-14 13:32:21"
+ },
+ {
+  "city": "tokyo",
+  "step": "model",
+  "task": "43bbe0e3-bd5c-479f-ad5d-231860d4d2dd",
+  "faces": 10000,
+  "at": "2026-11-14 13:34:17"
+ },
+ {
+  "city": "seoul",
+  "step": "model",
+  "task": "52da3c29-c193-49c7-976b-b1bca494aa6a",
+  "faces": 10000,
+  "at": "2026-11-14 13:35:13"
+ },
+ {
+  "city": "london",
+  "step": "model",
+  "task": "ccfe819e-88cb-44a4-928f-61021e01d323",
+  "faces": 10000,
+  "at": "2026-11-14 13:36:31"
+ },
+ {
+  "city": "newyork",
+  "step": "model",
+  "task": "2d984212-44ef-4bd1-8e0b-f35416691e8d",
+  "faces": 10000,
+  "at": "2026-11-14 13:37:33"
+ },
+ {
+  "city": "london",
+  "step": "model",
+  "task": "a53a7b24-fc21-400d-acbc-a36d9d2e7712",
+  "faces": 30000,
+  "model_version": "v3.1-20260211",
+  "geometry": "detailed",
+  "file": "map.london.v31.glb",
+  "at": "2026-11-14 13:47:50"
+ },
+ {
+  "city": "tokyo",
+  "step": "model",
+  "task": "05e5870a-ba82-44f0-9b89-a0c480372bab",
+  "faces": 30000,
+  "model_version": "v3.1-20260211",
+  "geometry": "detailed",
+  "file": "map.tokyo.v31.glb",
+  "at": "2026-11-14 13:50:43"
+ },
+ {
+  "city": "seoul",
+  "step": "model",
+  "task": "6042bf9f-3b5c-48d7-9899-1559e08354d9",
+  "faces": 30000,
+  "model_version": "v3.1-20260211",
+  "geometry": "detailed",
+  "file": "map.seoul.v31.glb",
+  "at": "2026-11-14 13:52:33"
+ },
+ {
+  "city": "newyork",
+  "step": "model",
+  "task": "5f7ac12c-612b-4efe-8cbb-bc05a1d54fc9",
+  "faces": 30000,
+  "model_version": "v3.1-20260211",
+  "geometry": "detailed",
+  "file": "map.newyork.v31.glb",
+  "at": "2026-11-14 13:55:00"
+ }
+]

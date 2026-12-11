@@ -1,0 +1,28 @@
+{
+ "src": "assets/cats/cat.quilt-red/model.glb",
+ "out": "assets/models/cat.quilt-red.glb",
+ "kind": "cat",
+ "limit": 20000,
+ "tris_src": 1936502,
+ "tris": 19000,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.0957,
+  0.2801,
+  0.277
+ ],
+ "yaw": -90.0,
+ "scale": 0.28544324081664996,
+ "rebake": false,
+ "metal": 0.024,
+ "rough": 0.937,
+ "bytes": 903432,
+ "hd": "assets/hd/cat.quilt-red.glb",
+ "hd_bytes": 60955336,
+ "in_spec": true
+}

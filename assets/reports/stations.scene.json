@@ -1,0 +1,37 @@
+{
+ "america.quilt-frame": {
+  "tris": 568,
+  "height_m": 0.953,
+  "bytes": 239716
+ },
+ "america.quilt-top": {
+  "tris": 12,
+  "height_m": 0.006,
+  "bytes": 645796
+ },
+ "london.plinth": {
+  "tris": 140,
+  "height_m": 0.95,
+  "bytes": 35456
+ },
+ "london.glass": {
+  "tris": 108,
+  "height_m": 0.556,
+  "bytes": 13484
+ },
+ "seoul.backdrop": {
+  "tris": 2,
+  "height_m": 2.3,
+  "bytes": 181020
+ },
+ "newyork.backdrop": {
+  "tris": 2,
+  "height_m": 1.6,
+  "bytes": 470188
+ },
+ "london.backdrop": {
+  "tris": 2,
+  "height_m": 1.8,
+  "bytes": 532940
+ }
+}

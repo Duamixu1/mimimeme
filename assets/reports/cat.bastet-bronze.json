@@ -1,0 +1,28 @@
+{
+ "src": "assets/cats/cat.bastet-bronze/model.glb",
+ "out": "assets/models/cat.bastet-bronze.glb",
+ "kind": "cat",
+ "limit": 20000,
+ "tris_src": 1886456,
+ "tris": 19000,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.1798,
+  0.3401,
+  0.4069
+ ],
+ "yaw": -90.0,
+ "scale": 0.4153706104125669,
+ "rebake": false,
+ "metal": 0.098,
+ "rough": 0.073,
+ "bytes": 1042024,
+ "hd": "assets/hd/cat.bastet-bronze.glb",
+ "hd_bytes": 57486932,
+ "in_spec": true
+}

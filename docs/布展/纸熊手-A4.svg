@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif">
+<rect width="210" height="297" fill="#fff"/>
+<defs><clipPath id="headclip"><path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z"/></clipPath><clipPath id="headclipB"><path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z" transform="rotate(180 105 126)"/></clipPath></defs>
+<path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z" fill="#fbf6ec"/>
+<g clip-path="url(#headclip)" stroke="#c9a679" stroke-width="0.6" fill="none" opacity="1">
+<line x1="105" y1="175" x2="15.00" y2="56.00"/>
+<line x1="105" y1="175" x2="18.07" y2="44.09"/>
+<line x1="105" y1="175" x2="27.06" y2="33.00"/>
+<line x1="105" y1="175" x2="41.36" y2="23.47"/>
+<line x1="105" y1="175" x2="60.00" y2="16.16"/>
+<line x1="105" y1="175" x2="81.71" y2="11.57"/>
+<line x1="105" y1="175" x2="105.00" y2="10.00"/>
+<line x1="105" y1="175" x2="128.29" y2="11.57"/>
+<line x1="105" y1="175" x2="150.00" y2="16.16"/>
+<line x1="105" y1="175" x2="168.64" y2="23.47"/>
+<line x1="105" y1="175" x2="182.94" y2="33.00"/>
+<line x1="105" y1="175" x2="191.93" y2="44.09"/>
+<line x1="105" y1="175" x2="195.00" y2="56.00"/>
+<path d="M14,96 Q105,76 196,96" stroke-width="1.6"/>
+</g>
+<rect x="70" y="17" width="70" height="16" rx="1.5" fill="#b8322a"/>
+<rect x="71.2" y="18.2" width="67.6" height="13.6" rx="1" fill="none" stroke="#e9c07a" stroke-width="0.35"/>
+<text x="105" y="29" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="1.2">熊手之夜</text>
+<circle cx="48" cy="64" r="13.5" fill="#fff" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="48" y="65.2" font-size="3" fill="#c9c2b8" text-anchor="middle">白猫爪印</text>
+<text x="48" y="82.1" font-size="3.4" fill="#2b2622" text-anchor="middle" font-weight="600" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">0 江户 · 窗边</text>
+<g transform="translate(51,41.3) scale(1.1)"><path d="M3,10 C2,8 2.4,5.6 3.5,4.7 L3,1.4 L4.7,2.9 Q5,2.8 5.3,2.9 L7,1.4 L6.5,4.7 C7.6,5.6 8,8 7,10 Z" fill="#fff" stroke="#2b2622" stroke-width="0.45"/><path d="M7,9.6 C9,9.7 9.7,8 8.7,6.9" fill="none" stroke="#2b2622" stroke-width="0.45" stroke-linecap="round"/></g>
+<circle cx="86" cy="60" r="13.5" fill="#fff" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="86" y="61.2" font-size="3" fill="#c9c2b8" text-anchor="middle">雀羽</text>
+<text x="86" y="78.1" font-size="3.4" fill="#2b2622" text-anchor="middle" font-weight="600" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">1 首尔 · 老树</text>
+<g transform="translate(89,37.3) scale(1.1)"><path d="M2,10 C1.5,8 2,6 3.5,5.5 L3.6,3.2 L3,1.6 L4.3,2.6 L5.4,2.6 L6.3,1.6 L6.2,3.4 C6.6,4.4 6.2,5.2 5.6,5.4 C7.5,6 8.5,8 8,10 Z" fill="#d8b46a" stroke="#6b4a24" stroke-width="0.4"/><path d="M3,7 L4.6,6.6 M2.6,8.4 L4.8,8 M6.2,6.8 L7.4,7.4 M6.4,8.4 L7.8,8.8" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/><path d="M8,9.8 C9.6,9.6 9.9,8 9,7" fill="none" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/></g>
+<circle cx="124" cy="60" r="13.5" fill="#fff" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="124" y="61.2" font-size="3" fill="#c9c2b8" text-anchor="middle">红心</text>
+<text x="124" y="78.1" font-size="3.4" fill="#2b2622" text-anchor="middle" font-weight="600" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">2 纽约 · 绗缝架</text>
+<g transform="translate(127,37.3) scale(1.1)"><path d="M1.2,6.2 C1,4.6 2,4.1 3,4.1 L6.9,4.1 L7.4,2.5 L8,3.5 L8.7,2.5 L8.9,4.2 C9.7,4.6 9.6,5.6 8.8,5.9 L8.1,6.1 L8.1,9 L7.2,9 L7,6.5 L3.5,6.5 L3.1,9 L2.2,9 L2,6.5 Z" fill="#b8322a"/><path d="M1.6,6 C1.5,4.9 2.2,4.6 3,4.6 L7.2,4.6 L7.5,3.6 L8,4.3 L8.4,3.6 L8.5,4.6" fill="none" stroke="#fff" stroke-width="0.25" stroke-dasharray="0.5 0.4"/><path d="M1.3,5.2 C0.2,4.2 0.4,2.7 1.5,2.3" fill="none" stroke="#b8322a" stroke-width="0.55" stroke-linecap="round"/></g>
+<circle cx="162" cy="64" r="13.5" fill="#fff" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="162" y="65.2" font-size="3" fill="#c9c2b8" text-anchor="middle">圣甲虫</text>
+<text x="162" y="82.1" font-size="3.4" fill="#2b2622" text-anchor="middle" font-weight="600" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">3 伦敦 · 展柜</text>
+<g transform="translate(165,41.3) scale(1.1)"><path d="M3.9,10 L4.1,6.2 C3.9,5 4.2,3.9 4.5,3.4 L4.3,0.9 L5.3,2.3 L6,2.3 L6.9,0.9 L6.7,3.4 C7.1,3.9 7.2,4.9 7,5.5 C7.6,6.6 7.8,8.5 7.6,10 Z" fill="#6b5a35" stroke="#3d321c" stroke-width="0.35"/><circle cx="4.6" cy="3.9" r="0.45" fill="none" stroke="#d4a937" stroke-width="0.35"/><path d="M5.1,5.6 L6.3,5.6" stroke="#d4a937" stroke-width="0.35"/></g>
+<circle cx="105" cy="100" r="13.5" fill="#fff" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="105" y="101.2" font-size="3" fill="#c9c2b8" text-anchor="middle">挂满</text>
+<text x="105" y="118.1" font-size="3.4" fill="#2b2622" text-anchor="middle" font-weight="600" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">4 回到窗边</text>
+<g transform="translate(77,92) scale(1.0)"><path d="M3,10 C2,8 2.4,5.6 3.5,4.7 L3,1.4 L4.7,2.9 Q5,2.8 5.3,2.9 L7,1.4 L6.5,4.7 C7.6,5.6 8,8 7,10 Z" fill="#fff" stroke="#2b2622" stroke-width="0.45"/><path d="M7,9.6 C9,9.7 9.7,8 8.7,6.9" fill="none" stroke="#2b2622" stroke-width="0.45" stroke-linecap="round"/></g>
+<g transform="translate(66,92) scale(1.0)"><path d="M2,10 C1.5,8 2,6 3.5,5.5 L3.6,3.2 L3,1.6 L4.3,2.6 L5.4,2.6 L6.3,1.6 L6.2,3.4 C6.6,4.4 6.2,5.2 5.6,5.4 C7.5,6 8.5,8 8,10 Z" fill="#d8b46a" stroke="#6b4a24" stroke-width="0.4"/><path d="M3,7 L4.6,6.6 M2.6,8.4 L4.8,8 M6.2,6.8 L7.4,7.4 M6.4,8.4 L7.8,8.8" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/><path d="M8,9.8 C9.6,9.6 9.9,8 9,7" fill="none" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/></g>
+<g transform="translate(122,92) scale(1.0)"><path d="M1.2,6.2 C1,4.6 2,4.1 3,4.1 L6.9,4.1 L7.4,2.5 L8,3.5 L8.7,2.5 L8.9,4.2 C9.7,4.6 9.6,5.6 8.8,5.9 L8.1,6.1 L8.1,9 L7.2,9 L7,6.5 L3.5,6.5 L3.1,9 L2.2,9 L2,6.5 Z" fill="#b8322a"/><path d="M1.6,6 C1.5,4.9 2.2,4.6 3,4.6 L7.2,4.6 L7.5,3.6 L8,4.3 L8.4,3.6 L8.5,4.6" fill="none" stroke="#fff" stroke-width="0.25" stroke-dasharray="0.5 0.4"/><path d="M1.3,5.2 C0.2,4.2 0.4,2.7 1.5,2.3" fill="none" stroke="#b8322a" stroke-width="0.55" stroke-linecap="round"/></g>
+<g transform="translate(133,92) scale(1.0)"><path d="M3.9,10 L4.1,6.2 C3.9,5 4.2,3.9 4.5,3.4 L4.3,0.9 L5.3,2.3 L6,2.3 L6.9,0.9 L6.7,3.4 C7.1,3.9 7.2,4.9 7,5.5 C7.6,6.6 7.8,8.5 7.6,10 Z" fill="#6b5a35" stroke="#3d321c" stroke-width="0.35"/><circle cx="4.6" cy="3.9" r="0.45" fill="none" stroke="#d4a937" stroke-width="0.35"/><path d="M5.1,5.6 L6.3,5.6" stroke="#d4a937" stroke-width="0.35"/></g>
+<text x="181" y="122" font-size="2.6" fill="#8a7f72" text-anchor="end">活展 · 九命猫</text>
+<path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z" fill="none" stroke="#2b2622" stroke-width="0.4"/>
+<g transform="rotate(180 105 126)">
+<path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z" fill="#fbf6ec"/>
+<g clip-path="url(#headclip)" stroke="#c9a679" stroke-width="0.6" fill="none" opacity="0.3">
+<line x1="105" y1="175" x2="15.00" y2="56.00"/>
+<line x1="105" y1="175" x2="18.07" y2="44.09"/>
+<line x1="105" y1="175" x2="27.06" y2="33.00"/>
+<line x1="105" y1="175" x2="41.36" y2="23.47"/>
+<line x1="105" y1="175" x2="60.00" y2="16.16"/>
+<line x1="105" y1="175" x2="81.71" y2="11.57"/>
+<line x1="105" y1="175" x2="105.00" y2="10.00"/>
+<line x1="105" y1="175" x2="128.29" y2="11.57"/>
+<line x1="105" y1="175" x2="150.00" y2="16.16"/>
+<line x1="105" y1="175" x2="168.64" y2="23.47"/>
+<line x1="105" y1="175" x2="182.94" y2="33.00"/>
+<line x1="105" y1="175" x2="191.93" y2="44.09"/>
+<line x1="105" y1="175" x2="195.00" y2="56.00"/>
+<path d="M14,96 Q105,76 196,96" stroke-width="1.6"/>
+</g>
+<text x="105" y="34" font-size="6" font-weight="700" fill="#b8322a" text-anchor="middle">熊手之夜 · 展线</text>
+<text x="105" y="44.0" font-size="3.5" fill="#2b2622" text-anchor="middle">酉之市那一夜，窗边的白猫，</text>
+<text x="105" y="49.2" font-size="3.5" fill="#2b2622" text-anchor="middle">替出不去的主人去逛集市：</text>
+<text x="105" y="54.4" font-size="3.5" fill="#2b2622" text-anchor="middle">从一个画框钻进另一个画框，</text>
+<text x="105" y="59.6" font-size="3.5" fill="#2b2622" text-anchor="middle">向三只住在画里的猫各讨一件吉祥物，</text>
+<text x="105" y="64.8" font-size="3.5" fill="#2b2622" text-anchor="middle">天亮前挂满熊手，回到窗边。</text>
+<path d="M37,82 L173,82" stroke="#b8322a" stroke-width="0.5" stroke-dasharray="1.6 1"/>
+<path d="M173,82 C179,96 31,96 37,82" stroke="#b8322a" stroke-width="0.4" stroke-dasharray="1.6 1" fill="none"/>
+<circle cx="37" cy="82" r="5.5" fill="#fff" stroke="#2b2622" stroke-width="0.35"/>
+<g transform="translate(32.6,77.4) scale(0.85)"><path d="M3,10 C2,8 2.4,5.6 3.5,4.7 L3,1.4 L4.7,2.9 Q5,2.8 5.3,2.9 L7,1.4 L6.5,4.7 C7.6,5.6 8,8 7,10 Z" fill="#fff" stroke="#2b2622" stroke-width="0.45"/><path d="M7,9.6 C9,9.7 9.7,8 8.7,6.9" fill="none" stroke="#2b2622" stroke-width="0.45" stroke-linecap="round"/></g>
+<text x="37" y="74.5" font-size="3" fill="#2b2622" text-anchor="middle">江户</text>
+<circle cx="70" cy="82" r="5.5" fill="#fff" stroke="#2b2622" stroke-width="0.35"/>
+<g transform="translate(65.6,77.4) scale(0.85)"><path d="M2,10 C1.5,8 2,6 3.5,5.5 L3.6,3.2 L3,1.6 L4.3,2.6 L5.4,2.6 L6.3,1.6 L6.2,3.4 C6.6,4.4 6.2,5.2 5.6,5.4 C7.5,6 8.5,8 8,10 Z" fill="#d8b46a" stroke="#6b4a24" stroke-width="0.4"/><path d="M3,7 L4.6,6.6 M2.6,8.4 L4.8,8 M6.2,6.8 L7.4,7.4 M6.4,8.4 L7.8,8.8" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/><path d="M8,9.8 C9.6,9.6 9.9,8 9,7" fill="none" stroke="#6b4a24" stroke-width="0.45" stroke-linecap="round"/></g>
+<text x="70" y="74.5" font-size="3" fill="#2b2622" text-anchor="middle">首尔</text>
+<circle cx="105" cy="82" r="5.5" fill="#fff" stroke="#2b2622" stroke-width="0.35"/>
+<g transform="translate(100.6,77.4) scale(0.85)"><path d="M1.2,6.2 C1,4.6 2,4.1 3,4.1 L6.9,4.1 L7.4,2.5 L8,3.5 L8.7,2.5 L8.9,4.2 C9.7,4.6 9.6,5.6 8.8,5.9 L8.1,6.1 L8.1,9 L7.2,9 L7,6.5 L3.5,6.5 L3.1,9 L2.2,9 L2,6.5 Z" fill="#b8322a"/><path d="M1.6,6 C1.5,4.9 2.2,4.6 3,4.6 L7.2,4.6 L7.5,3.6 L8,4.3 L8.4,3.6 L8.5,4.6" fill="none" stroke="#fff" stroke-width="0.25" stroke-dasharray="0.5 0.4"/><path d="M1.3,5.2 C0.2,4.2 0.4,2.7 1.5,2.3" fill="none" stroke="#b8322a" stroke-width="0.55" stroke-linecap="round"/></g>
+<text x="105" y="74.5" font-size="3" fill="#2b2622" text-anchor="middle">纽约</text>
+<circle cx="140" cy="82" r="5.5" fill="#fff" stroke="#2b2622" stroke-width="0.35"/>
+<g transform="translate(135.6,77.4) scale(0.85)"><path d="M3.9,10 L4.1,6.2 C3.9,5 4.2,3.9 4.5,3.4 L4.3,0.9 L5.3,2.3 L6,2.3 L6.9,0.9 L6.7,3.4 C7.1,3.9 7.2,4.9 7,5.5 C7.6,6.6 7.8,8.5 7.6,10 Z" fill="#6b5a35" stroke="#3d321c" stroke-width="0.35"/><circle cx="4.6" cy="3.9" r="0.45" fill="none" stroke="#d4a937" stroke-width="0.35"/><path d="M5.1,5.6 L6.3,5.6" stroke="#d4a937" stroke-width="0.35"/></g>
+<text x="140" y="74.5" font-size="3" fill="#2b2622" text-anchor="middle">伦敦</text>
+<circle cx="173" cy="82" r="5.5" fill="#fff" stroke="#2b2622" stroke-width="0.35"/>
+<g fill="#b8322a" transform="translate(173,82) scale(1.0)"><ellipse cx="0" cy="1" rx="2.4" ry="1.9"/><circle cx="-2.4" cy="-1.6" r="0.9"/><circle cx="-0.8" cy="-2.7" r="0.9"/><circle cx="0.8" cy="-2.7" r="0.9"/><circle cx="2.4" cy="-1.6" r="0.9"/></g>
+<text x="173" y="74.5" font-size="3" fill="#2b2622" text-anchor="middle">窗边</text>
+<text x="105" y="100.0" font-size="2.5" fill="#6b625a" text-anchor="middle">歌川广重《浅草田圃酉之町诣》1857 · 大都会艺术博物馆</text>
+<text x="105" y="103.6" font-size="2.5" fill="#6b625a" text-anchor="middle">卞相璧《猫雀图》18 世纪 · 韩国国立中央博物馆</text>
+<text x="105" y="107.2" font-size="2.5" fill="#6b625a" text-anchor="middle">《猫纹贴布被》约 1850 · 大都会艺术博物馆</text>
+<text x="105" y="110.8" font-size="2.5" fill="#6b625a" text-anchor="middle">盖尔-安德森猫 · 大英博物馆 EA 64391</text>
+<path d="M72,126 C40,124 16,106 16,84 L15.00,56.00 Q10.55,49.64 18.07,44.09 Q16.69,37.30 27.06,33.00 Q28.62,26.05 41.36,23.47 Q45.69,16.49 60.00,16.16 Q67.08,9.20 81.71,11.57 Q91.86,4.97 105.00,10.00 Q118.14,4.97 128.29,11.57 Q142.92,9.20 150.00,16.16 Q164.31,16.49 168.64,23.47 Q181.38,26.05 182.94,33.00 Q193.31,37.30 191.93,44.09 Q199.45,49.64 195.00,56.00 L194,84 C194,106 170,124 138,126 Z" fill="none" stroke="#9a9086" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+</g>
+<line x1="72" y1="126" x2="99.5" y2="126" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="2 1.2"/>
+<line x1="110.5" y1="126" x2="138" y2="126" stroke="#2b2622" stroke-width="0.35" stroke-dasharray="2 1.2"/>
+<line x1="99.5" y1="126" x2="110.5" y2="126" stroke="#b8322a" stroke-width="0.8"/>
+<text x="141" y="127" font-size="2.8" fill="#2b2622">← 虚线向后对折</text>
+<text x="141" y="130.6" font-size="2.8" fill="#b8322a">红线剪开 1.1 cm，插柄</text>
+<rect x="10" y="249" width="190" height="24" fill="#e6cf9e" stroke="#2b2622" stroke-width="0.4"/>
+<rect x="10" y="273" width="190" height="6" fill="#fff" stroke="#2b2622" stroke-width="0.4"/>
+<line x1="10" y1="257" x2="200" y2="257" stroke="#8a7f72" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<line x1="10" y1="265" x2="200" y2="265" stroke="#8a7f72" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<line x1="10" y1="273" x2="200" y2="273" stroke="#8a7f72" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<line x1="55" y1="249" x2="55" y2="273" stroke="#a88a52" stroke-width="0.7"/>
+<line x1="100" y1="249" x2="100" y2="273" stroke="#a88a52" stroke-width="0.7"/>
+<line x1="145" y1="249" x2="145" y2="273" stroke="#a88a52" stroke-width="0.7"/>
+<line x1="190" y1="249" x2="190" y2="273" stroke="#a88a52" stroke-width="0.7"/>
+<text x="13" y="262.2" font-size="3.4" fill="#5c4a2a" font-weight="700">柄 · 沿虚线折成三棱柱</text>
+<text x="13" y="277.2" font-size="2.6" fill="#6b625a">涂胶</text>
+<text x="197" y="262.2" font-size="2.8" fill="#5c4a2a" text-anchor="end">这一头插进熊手 4 cm</text>
+<text x="72" y="262.2" font-size="2.8" fill="#5c4a2a">（也可以不用纸柄，换一根一次性竹筷）</text>
+<text x="10" y="284.5" font-size="2.6" fill="#5c544c">做法　① 200–250 g 卡纸，按 100% 打印（不要选「适合页面」）　② 沿灰色外框粗剪熊手，剪下柄条　③ 剪开折线中间的红线</text>
+<text x="10" y="288.4" font-size="2.6" fill="#5c544c">④ 柄条折成三棱柱粘好，或用一根竹筷　⑤ 熊手向后对折，内面涂满胶，柄从小口插进 4 cm，压平　⑥ 干后沿正面黑实线两层一起精剪</text>
+<text x="10" y="292.3" font-size="2.6" fill="#5c544c">每站结束时盖一个章，回到窗边盖最后一个。带回家。</text>
+</svg>

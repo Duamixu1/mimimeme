@@ -1,0 +1,257 @@
+{
+ "slot": "cat.joseon-tabby",
+ "fps": 30,
+ "speed": 0.16,
+ "layers": {
+  "body": [
+   "root",
+   "pelvis",
+   "spine1",
+   "spine2",
+   "chest",
+   "neck",
+   "scapula.L",
+   "upperarm.L",
+   "forearm.L",
+   "fpaw.L",
+   "scapula.R",
+   "upperarm.R",
+   "forearm.R",
+   "fpaw.R",
+   "tail1",
+   "thigh.L",
+   "shin.L",
+   "hpaw.L",
+   "thigh.R",
+   "shin.R",
+   "hpaw.R"
+  ],
+  "head": [
+   "head",
+   "jaw",
+   "ear.L",
+   "ear.R"
+  ],
+  "tail": [
+   "tail2",
+   "tail3",
+   "tail4"
+  ]
+ },
+ "how": "Play one action per layer at the same time (three.js: one AnimationAction per layer, weight 1). Each action only animates its own layer's bones. For body actions with move, when the clip ends move the cat by move (glTF axes) and switch to the next one.",
+ "attach": {
+  "mouth": "jaw (bone tail)",
+  "head": "head"
+ },
+ "actions": {
+  "idle": {
+   "layer": "body",
+   "seconds": 4.0,
+   "loop": true,
+   "script": [
+    "cat:idle"
+   ],
+   "from": "stand",
+   "to": "stand"
+  },
+  "walk": {
+   "layer": "body",
+   "seconds": 1.0,
+   "loop": true,
+   "script": [
+    "cat:walk-to-hand",
+    "cat:walk-to-visitor"
+   ],
+   "from": "stand",
+   "to": "stand",
+   "note": "Walks in place; the app moves the cat forward at 0.16 m/s"
+  },
+  "sit": {
+   "layer": "body",
+   "seconds": 1.1,
+   "loop": false,
+   "script": [
+    "cat:sit"
+   ],
+   "from": "stand",
+   "to": "sit"
+  },
+  "sit-idle": {
+   "layer": "body",
+   "seconds": 4.0,
+   "loop": true,
+   "script": [
+    "cat:sit-window"
+   ],
+   "from": "sit",
+   "to": "sit",
+   "note": "sit-window is this pose placed facing the window"
+  },
+  "stand": {
+   "layer": "body",
+   "seconds": 0.9,
+   "loop": false,
+   "script": [
+    "cat:stand"
+   ],
+   "from": "sit",
+   "to": "stand",
+   "note": "cat:stand = stand + stretch"
+  },
+  "stretch": {
+   "layer": "body",
+   "seconds": 2.4,
+   "loop": false,
+   "script": [
+    "cat:stand"
+   ],
+   "from": "stand",
+   "to": "stand"
+  },
+  "raise-paws": {
+   "layer": "body",
+   "seconds": 1.0,
+   "loop": false,
+   "script": [
+    "cat:raise-paws"
+   ],
+   "from": "sit",
+   "to": "beg"
+  },
+  "raise-paws-idle": {
+   "layer": "body",
+   "seconds": 2.0,
+   "loop": true,
+   "script": [
+    "cat:raise-paws"
+   ],
+   "from": "beg",
+   "to": "beg"
+  },
+  "clap-paws": {
+   "layer": "body",
+   "seconds": 5.4,
+   "loop": false,
+   "script": [
+    "cats:clap-paws"
+   ],
+   "from": "beg",
+   "to": "beg",
+   "note": "3·3·3·1, paws meet at 0, 0.4, 0.8, 1.6, 2, 2.4, 3.2, 3.6, 4, 4.8 s; the first clap is at frame 0, start together with tejime-ippon"
+  },
+  "cling": {
+   "layer": "body",
+   "seconds": 4.0,
+   "loop": true,
+   "script": [
+    "climber:cling"
+   ],
+   "from": "cling",
+   "to": "cling",
+   "note": "Clinging to the trunk: in glTF the trunk front surface is the plane z = 0, the trunk axis at z = +radius; hips about 6 cm (×body scale) off the ground"
+  },
+  "climb-step": {
+   "layer": "body",
+   "seconds": 1.4,
+   "loop": false,
+   "script": [
+    "climber:cling"
+   ],
+   "from": "cling",
+   "to": "cling",
+   "move": [
+    0,
+    0.04,
+    0
+   ],
+   "note": "Shifts up a little"
+  },
+  "swat-branch": {
+   "layer": "body",
+   "seconds": 1.8,
+   "loop": false,
+   "script": [
+    "climber:swat-branch"
+   ],
+   "from": "cling",
+   "to": "cling"
+  },
+  "cling-look": {
+   "layer": "head",
+   "seconds": 2.6,
+   "loop": false,
+   "script": [
+    "climber:look-back"
+   ],
+   "note": "While clinging, looks further down (at the cat below the tree / the visitor)"
+  },
+  "head-idle": {
+   "layer": "head",
+   "seconds": 6.0,
+   "loop": true,
+   "script": []
+  },
+  "look-back": {
+   "layer": "head",
+   "seconds": 2.6,
+   "loop": false,
+   "script": [
+    "cat:look-back"
+   ]
+  },
+  "look-around": {
+   "layer": "head",
+   "seconds": 3.0,
+   "loop": false,
+   "script": [
+    "cat:look-around"
+   ]
+  },
+  "look-up": {
+   "layer": "head",
+   "seconds": 2.4,
+   "loop": false,
+   "script": [
+    "cat:look-up"
+   ]
+  },
+  "look-down": {
+   "layer": "head",
+   "seconds": 2.4,
+   "loop": false,
+   "script": [
+    "cat:look-sill"
+   ]
+  },
+  "ears-down": {
+   "layer": "head",
+   "seconds": 2.4,
+   "loop": false,
+   "script": [
+    "cat:ears-down"
+   ]
+  },
+  "ears-forward": {
+   "layer": "head",
+   "seconds": 2.0,
+   "loop": false,
+   "script": [
+    "cat:ears-forward"
+   ]
+  },
+  "tail-idle": {
+   "layer": "tail",
+   "seconds": 2.993,
+   "loop": true,
+   "script": []
+  },
+  "tail-flick": {
+   "layer": "tail",
+   "seconds": 1.193,
+   "loop": false,
+   "script": [
+    "cat:tail-flick"
+   ]
+  }
+ }
+}

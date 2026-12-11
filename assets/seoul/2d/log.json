@@ -1,0 +1,26 @@
+[
+ {
+  "slot": "joseon.old-tree",
+  "file": "joseon.old-tree-v1.png",
+  "task": "c9ef81a0-ed22-40e1-a8f3-2be0476a7286",
+  "ref": "seoul/src/crops/tree.png",
+  "prompt": "Reference for 3D modeling. From this crop of Byeon Sang-byeok's 18th-century Joseon silk painting, take ONLY the old tree: the thick gnarled leaning trunk with its dark hollow knots and scarred bark, and its few crooked branches with sparse small twigs and a few fresh pale-green buds. Remove both cats and all the sparrows and fill in the trunk and branches they covered, in the same brushwork. Keep the painting's look exactly: broad wet ink strokes for the bark, dark ink in the hollows, warm grey-brown wash, soft aged-silk tone, no photographic texture. Show the whole tree from the ground (with a small mound of roots) to the top branch, front view. Flat solid gray (#c8c8c8) background, single object, centered, whole object visible, no text, no border, no shadow.",
+  "at": "2026-11-20 18:14:09"
+ },
+ {
+  "slot": "joseon.sparrow",
+  "file": "joseon.sparrow-v1.png",
+  "task": "37e8367d-13af-4a33-b61c-a2c96ab3ce15",
+  "ref": "seoul/src/crops/sparrow.png",
+  "prompt": "Reference for 3D modeling. Take ONLY one sparrow from this crop of Byeon Sang-byeok's Joseon painting and show it whole: a perched Eurasian tree sparrow in side view facing left, chestnut-brown cap, white cheek with a black cheek spot, black bib, streaked brown-and-black back and wings, pale belly, short dark beak, tail slightly raised, small feet together as if gripping a twig (no branch). Keep the painting's fine ink brushwork and soft colors on aged silk tone, not a photo, not a cartoon. Flat solid gray (#c8c8c8) background, single object, centered, whole object visible, no text, no border, no shadow.",
+  "at": "2026-11-20 18:15:30"
+ },
+ {
+  "slot": "joseon.old-tree",
+  "file": "joseon.old-tree-v2.png",
+  "task": "13baef97-995d-46ae-9e10-085b2e75bf0c",
+  "ref": "seoul/src/crops/tree.png",
+  "prompt": "Reference for 3D modeling. From this crop of Byeon Sang-byeok's 18th-century Joseon silk painting, redraw ONLY the old tree, keeping its exact character: a very THICK, massive, ancient trunk (about a third as wide as it is tall), rising almost straight up with only a slight lean, its bark deeply scarred with big dark hollow knots and burls exactly like the painting; the trunk only divides near the top into two or three short crooked limbs with a few thin twigs and sparse fresh pale-green buds; a few exposed roots at the base on a low mound. Remove both cats and all sparrows and fill in the bark they covered with the same strokes. Keep the painting's look: broad wet ink strokes, dark ink in the hollows, warm grey-brown wash, soft aged-silk tone, not a photo, not a bonsai. Whole tree from roots to the top limbs, front view. Flat solid gray (#c8c8c8) background, single object, centered, whole object visible, no text, no border, no shadow.",
+  "at": "2026-11-20 18:23:02"
+ }
+]

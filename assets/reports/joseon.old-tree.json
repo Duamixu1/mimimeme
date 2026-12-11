@@ -1,0 +1,29 @@
+{
+ "src": "assets/props/joseon.old-tree/model.glb",
+ "out": "assets/models/joseon.old-tree.glb",
+ "kind": "scene",
+ "limit": 30000,
+ "tris_src": 1922766,
+ "tris": 28500,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  1.5083,
+  2.501,
+  0.937
+ ],
+ "yaw": -90.0,
+ "scale": 2.5409669417141765,
+ "rebake": false,
+ "unlit": false,
+ "metal": 0.0,
+ "rough": 0.8,
+ "bytes": 1284944,
+ "hd": "assets/hd/joseon.old-tree.glb",
+ "hd_bytes": 60039932,
+ "in_spec": true
+}

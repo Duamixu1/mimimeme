@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三站布景预览</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1b19; font: 13px system-ui, sans-serif; }
+  #ui { position: fixed; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; padding: 4px 10px; }
+  #info { position: fixed; left: 10px; bottom: 10px; color: #eee; background: #0008; padding: 6px 8px; border-radius: 4px; white-space: pre; }
+</style>
+<div id="ui">
+  <a href="?st=seoul"><button>首尔</button></a><a href="?st=newyork"><button>纽约</button></a><a href="?st=london"><button>伦敦</button></a>
+</div>
+<div id="info">加载中…</div>
+<script type="importmap">{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+// 按 pico/.../stage/Props.kt 的摆法拼：画框（中心、宽高）、道具位置都抄那里。观众站在 +Z 一侧 standOff 处。
+// ?st=seoul|newyork|london  &eye=x,y,z|tx,ty,tz
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const q = new URLSearchParams(location.search);
+const st = q.get("st") || "newyork";
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1d1b19);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshLambertMaterial({ color: 0x3a342e }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const loader = new GLTFLoader();
+const info = [];
+async function add(name, pos = [0, 0, 0], rot = [0, 0, 0]) {
+  try {
+    const g = await loader.loadAsync("./" + name);
+    let tris = 0; g.scene.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+    g.scene.position.set(...pos); g.scene.rotation.set(...rot.map(d => d * Math.PI / 180));
+    scene.add(g.scene); info.push(`${name}  ${tris} 面`); return g.scene;
+  } catch (e) { info.push(`${name} 没有：${e.message}`); }
+  finally { document.getElementById("info").textContent = info.join("\n"); }
+}
+// 金色画框（同 Props.kt frame()），背板换成 <站>.backdrop.glb
+function frame(w, h, c) {
+  const gold = new THREE.MeshStandardMaterial({ color: 0x9c7a3c, metalness: 0.6, roughness: 0.4 }), b = 0.07;
+  for (const [sx, sy, px, py] of [[w + 2 * b, b, 0, h / 2 + b / 2], [w + 2 * b, b, 0, -h / 2 - b / 2], [b, h, -w / 2 - b / 2, 0], [b, h, w / 2 + b / 2, 0]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.05), gold); m.position.set(c[0] + px, c[1] + py, c[2]); scene.add(m);
+  }
+  return add(`${st}.backdrop.glb`, [c[0], c[1] - h / 2, c[2] - 0.02]);
+}
+
+let eye = "0,1.55,1.4|0,1.1,-0.4";
+if (st === "seoul") {
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x302820, 1.2));
+  const moon = new THREE.DirectionalLight(0xcfd8ff, 1.0); moon.position.set(1, 3, 1); scene.add(moon);
+  await frame(2.0, 2.3, [0, 1.3, -1.1]);
+  await add("joseon.old-tree.glb", [0, 0, -0.1]);
+  await add("cat.joseon-tabby.glb", [0.38, 0, 0.12], [0, -30, 0]);
+  // 麻雀：栖点是从 joseon.old-tree 的树枝上量出来的（Props.kt 里的旧栖点是给占位树的）（头朝 +Z，转 160° 背对观众往树里看，同 Props.kt）
+  for (const p of [[0.68, 1.71, -0.09], [0.54, 2.32, -0.11], [0.40, 1.87, 0.09], [-0.35, 2.02, 0.01]]) await add("joseon.sparrow.glb", p, [0, 160, 0]);
+  eye = "0,1.55,1.6|0,1.25,-0.5";
+} else if (st === "newyork") {
+  scene.add(new THREE.HemisphereLight(0x6a5a48, 0x1a1410, 0.6));
+  const lamp = new THREE.PointLight(0xffc27a, 2.4, 4, 1.5); lamp.position.set(1.3, 1.02, 0.25); scene.add(lamp); // 一盏灯照着绗缝架
+  await frame(2.2, 1.6, [0, 1.55, -1.1]);
+  await add("america.quilt-frame.glb");
+  await add("america.quilt-top.glb", [0, 0.9, 0], [15, 0, 0]);
+  await add("america.candlestand.glb", [1.3, 0, 0.25]);          // 绗缝架右边的三脚小几
+  await add("america.oil-lamp.glb", [1.3, 0.723, 0.25]);         // 油灯放在小几桌面上
+  eye = "0,1.55,1.35|0,0.95,-0.1";
+} else {
+  scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2e36, 1.1));
+  const sky = new THREE.DirectionalLight(0xbfd0ff, 1.2); sky.position.set(-0.5, 3, 1); scene.add(sky);    // 天窗的灰蓝光
+  await frame(2.2, 1.8, [0, 1.45, -1.2]);
+  await add("london.plinth.glb");
+  await add("cat.bastet-bronze.glb", [0, 0.95, 0]);
+  await add("london.glass.glb", [0, 0.95, 0]);
+  eye = "0,1.55,1.3|0,1.1,-0.2";
+}
+const go = e => { const [p, t] = e.split("|"); camera.position.set(...p.split(",").map(Number)); controls.target.set(...t.split(",").map(Number)); controls.update(); };
+go(q.get("eye") || eye);
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>

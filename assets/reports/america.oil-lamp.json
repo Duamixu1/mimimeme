@@ -1,0 +1,29 @@
+{
+ "src": "assets/props/america.oil-lamp/model.glb",
+ "out": "assets/models/america.oil-lamp.glb",
+ "kind": "prop",
+ "limit": 10000,
+ "tris_src": 1927728,
+ "tris": 9499,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.1094,
+  0.2541,
+  0.1095
+ ],
+ "yaw": 90.0,
+ "scale": 0.2598184047134699,
+ "rebake": false,
+ "unlit": false,
+ "metal": 0.981,
+ "rough": 0.415,
+ "bytes": 641660,
+ "hd": "assets/hd/america.oil-lamp.glb",
+ "hd_bytes": 62996564,
+ "in_spec": true
+}

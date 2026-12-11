@@ -1,0 +1,23 @@
+{
+ "edo.lattice-window": {
+  "tris": 180,
+  "height_m": 1.9,
+  "sill_m": 0.92,
+  "opening": [
+   1.1,
+   0.88
+  ]
+ },
+ "edo.view": {
+  "tris": 4,
+  "layers": {
+   "sky": {
+    "behind_window_m": 1.6
+   },
+   "land": {
+    "behind_window_m": 0.6
+   }
+  },
+  "horizon_m": 1.45
+ }
+}

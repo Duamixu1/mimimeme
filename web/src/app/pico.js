@@ -4,7 +4,19 @@ export const STEPS = {
     title: '选一件展品', space: 'Shared Space', chip: 'Shared Space',
     wins: '无（启动页）',
     sdk: '头显版 MVP 默认观众面前就是这件展品；P1 用 SpatialML 认出展品',
-    web: '点卡片选展品，或用摄像头对准原作认出它（MediaPipe 图像向量）',
+    web: '点沙盘上的楼或左侧列表选一座馆，或用摄像头对准原作认出它（MediaPipe 图像向量）',
+  },
+  map: {
+    title: '选一座馆：桌上沙盘', space: 'Full Space · 云参观', chip: 'Full Space · 云参观',
+    wins: 'Stage（沙盘摆在真桌面上）',
+    sdk: '平面检测找到桌面（TABLE），沙盘是 Stage 里的实体；四座馆是 Tripo 按外观照片生成的模型。在真馆里不需要这一步',
+    web: 'three.js 沙盘；悬停一栋楼白猫走过去，点楼镜头推到大门',
+  },
+  find: {
+    title: '在房间里找猫', space: 'Full Space · 云参观', chip: 'Full Space · 云参观',
+    wins: 'Stage（展厅照片或高斯泼溅当背景）',
+    sdk: '空间音频：猫叫从展品方向传来；视线或头部朝向停在展品上算找到。在真馆里就是人走到展品前',
+    web: '展厅照片当现实层，可以左右拖；猫叫按方向做左右声像，地上一串爪印指向展品',
   },
   scan: {
     title: '认出展品', space: 'Shared Space', chip: 'Shared Space · 识别中',

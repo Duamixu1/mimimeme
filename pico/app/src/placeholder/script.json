@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "_note": "占位剧本（头显会话 2026-11-20 按总纲写）。只在仓库里没有 docs/剧本/script.json 时才会被打进 APK。用旧的 timeout/fallback/give/hint 写法，状态机仍然兼容。",
+  "stations": [
+    {
+      "id": "edo",
+      "title": "江户 · 吉原二楼",
+      "time": "dusk",
+      "exhibit": {
+        "title": "名所江户百景 · 浅草田甫酉の町詣",
+        "artist": "歌川广重",
+        "year": "1857",
+        "museum": "大都会艺术博物馆 JP60",
+        "credit": "The Metropolitan Museum of Art · CC0"
+      },
+      "beats": [
+        {
+          "id": "edo-01",
+          "trigger": "enter",
+          "speaker": "white-cat",
+          "text": "今天是酉之市。外面的人都去买熊手了。",
+          "anim": "cat:sit-window",
+          "next": "edo-02"
+        },
+        {
+          "id": "edo-02",
+          "trigger": "after:edo-01",
+          "speaker": "white-cat",
+          "text": "屋子的主人出不去。那我替她去逛。",
+          "anim": "cat:tail-flick",
+          "next": "edo-03"
+        },
+        {
+          "id": "edo-03",
+          "trigger": "after:edo-02",
+          "speaker": "white-cat",
+          "text": "你也把手伸出窗外试试？风是凉的。",
+          "anim": "cat:look-back",
+          "next": "edo-04"
+        },
+        {
+          "id": "edo-04",
+          "trigger": "gesture:reach",
+          "speaker": "white-cat",
+          "text": "……呼噜。你的手是暖的。",
+          "anim": "cat:rub-hand",
+          "sfx": "purr",
+          "hint": "把手伸出窗外",
+          "timeout": 30,
+          "fallback": "edo-04t",
+          "next": "edo-05"
+        },
+        {
+          "id": "edo-04t",
+          "trigger": "timer:30",
+          "speaker": "white-cat",
+          "text": "不伸也没关系，我自己跳出去。",
+          "anim": "cat:jump-frame",
+          "next": "edo-05"
+        },
+        {
+          "id": "edo-05",
+          "trigger": "after:edo-04",
+          "speaker": "white-cat",
+          "text": "画框后面有路。跟我来，天亮前要回来。",
+          "anim": "cat:jump-frame"
+        }
+      ]
+    },
+    {
+      "id": "seoul",
+      "title": "首尔 · 老树",
+      "time": "night",
+      "exhibit": {
+        "title": "猫雀图（참새와 고양이）",
+        "artist": "卞相璧（和斋）",
+        "year": "18 世纪",
+        "museum": "国立中央博物馆 德寿 1003",
+        "credit": "国立中央博物馆 · 公共누리 第一类"
+      },
+      "item": {
+        "id": "sparrow-feather",
+        "name": "雀羽"
+      },
+      "beats": [
+        {
+          "id": "seoul-01",
+          "trigger": "enter",
+          "speaker": "seoul-climber",
+          "text": "嘘——树梢上有麻雀。我爬上去，又忍不住回头看。",
+          "anim": "climber:look-back",
+          "next": "seoul-02"
+        },
+        {
+          "id": "seoul-02",
+          "trigger": "after:seoul-01",
+          "speaker": "white-cat",
+          "text": "把手掌摊开，别动。",
+          "anim": "cat:sit",
+          "next": "seoul-03"
+        },
+        {
+          "id": "seoul-03",
+          "trigger": "gesture:palm-up",
+          "speaker": "seoul-climber",
+          "text": "它落在你手上了。猫和雀，听起来像「耄」和「鹊」——长寿之喜。",
+          "anim": "sparrow:land-palm",
+          "hint": "摊开手掌，掌心朝上",
+          "timeout": 30,
+          "give": "sparrow-feather",
+          "next": "seoul-04"
+        },
+        {
+          "id": "seoul-04",
+          "trigger": "item:sparrow-feather",
+          "speaker": "white-cat",
+          "text": "雀羽挂上熊手了。走得再远，也要回头。",
+          "anim": "cat:bow",
+          "hint": "在熊手窗里点「挂上」",
+          "timeout": 20
+        }
+      ]
+    },
+    {
+      "id": "newyork",
+      "title": "纽约 · 绗缝架",
+      "time": "midnight",
+      "exhibit": {
+        "title": "猫纹贴布被（Cat quilt）",
+        "artist": "作者不详，纽约州",
+        "year": "约 1850",
+        "museum": "大都会艺术博物馆 2020.69",
+        "credit": "The Metropolitan Museum of Art · CC0"
+      },
+      "item": {
+        "id": "red-heart",
+        "name": "红心"
+      },
+      "beats": [
+        {
+          "id": "ny-01",
+          "trigger": "enter",
+          "speaker": "quilt-cat",
+          "text": "我是被剪出来、缝上去的。针脚还没拆。",
+          "anim": "quilt:wiggle",
+          "next": "ny-02"
+        },
+        {
+          "id": "ny-02",
+          "trigger": "after:ny-01",
+          "speaker": "white-cat",
+          "text": "用手指沿着白色针脚描一圈，它就能下来。",
+          "anim": "quilt:show-stitches",
+          "next": "ny-03"
+        },
+        {
+          "id": "ny-03",
+          "trigger": "gesture:trace",
+          "speaker": "quilt-cat",
+          "text": "啊，腿能动了！这块红布叫「土耳其红」，是从印度传来的染法。",
+          "anim": "quilt:peel-off",
+          "sfx": "thread-pull",
+          "hint": "食指沿针脚描",
+          "timeout": 45,
+          "give": "red-heart",
+          "next": "ny-04"
+        },
+        {
+          "id": "ny-04",
+          "trigger": "item:red-heart",
+          "speaker": "quilt-cat",
+          "text": "带上被面上的红心。家可以用各处来的布拼出来。",
+          "anim": "quilt:wave",
+          "hint": "在熊手窗里点「挂上」",
+          "timeout": 20
+        }
+      ]
+    },
+    {
+      "id": "london",
+      "title": "伦敦 · 玻璃展柜",
+      "time": "dawn",
+      "exhibit": {
+        "title": "盖尔-安德森猫",
+        "artist": "古埃及晚期",
+        "year": "约公元前 600 年",
+        "museum": "大英博物馆 EA 64391",
+        "credit": "照片 Oxyman · CC BY 2.5"
+      },
+      "item": {
+        "id": "scarab",
+        "name": "圣甲虫"
+      },
+      "beats": [
+        {
+          "id": "ldn-01",
+          "trigger": "enter",
+          "speaker": "bastet",
+          "text": "我离尼罗河很远了，连自己从哪里出土都说不清。",
+          "anim": "bastet:eyes-glint",
+          "next": "ldn-02"
+        },
+        {
+          "id": "ldn-02",
+          "trigger": "after:ldn-01",
+          "speaker": "white-cat",
+          "text": "两只手按在玻璃上，一起数到三。",
+          "anim": "cat:sit",
+          "next": "ldn-03"
+        },
+        {
+          "id": "ldn-03",
+          "trigger": "gesture:press-glass",
+          "speaker": "bastet",
+          "text": "玻璃没了。捧起我，看胸口那只圣甲虫——它是早晨的太阳。",
+          "anim": "glass:dissolve",
+          "sfx": "glass-chime",
+          "hint": "双手按住玻璃",
+          "timeout": 40,
+          "give": "scarab",
+          "next": "ldn-04"
+        },
+        {
+          "id": "ldn-04",
+          "trigger": "after:ldn-03",
+          "speaker": "bastet",
+          "text": "非洲野猫是所有家猫的祖先。你们都是我的孩子。",
+          "anim": "bastet:scarab-glow",
+          "next": "ldn-05"
+        },
+        {
+          "id": "ldn-05",
+          "trigger": "item:scarab",
+          "speaker": "white-cat",
+          "text": "天快亮了，回家。",
+          "anim": "cat:jump-frame",
+          "hint": "在熊手窗里点「挂上」",
+          "timeout": 20
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "回到窗边",
+      "time": "sunrise",
+      "exhibit": {
+        "title": "名所江户百景 · 浅草田甫酉の町詣",
+        "artist": "歌川广重",
+        "year": "1857",
+        "museum": "大都会艺术博物馆 JP60",
+        "credit": "The Metropolitan Museum of Art · CC0"
+      },
+      "beats": [
+        {
+          "id": "fin-01",
+          "trigger": "enter",
+          "speaker": "white-cat",
+          "text": "熊手挂满了。主人还没回来。",
+          "anim": "cat:sit-window",
+          "next": "fin-02"
+        },
+        {
+          "id": "fin-02",
+          "trigger": "after:fin-01",
+          "speaker": "white-cat",
+          "text": "也许她是自己选择留下的。",
+          "anim": "cat:ears-down",
+          "next": "fin-03"
+        },
+        {
+          "id": "fin-03",
+          "trigger": "after:fin-02",
+          "speaker": "white-cat",
+          "text": "买到熊手要拍手締め。跟我一起：啪啪啪、啪啪啪、啪啪啪、啪！",
+          "anim": "cat:raise-paws",
+          "next": "fin-04"
+        },
+        {
+          "id": "fin-04",
+          "trigger": "gesture:clap:3-3-3-1",
+          "speaker": "white-cat",
+          "text": "好福气，耙进门了。",
+          "anim": "cats:clap-paws",
+          "hint": "拍手：3-3-3-1",
+          "timeout": 45,
+          "next": "fin-05"
+        },
+        {
+          "id": "fin-05",
+          "trigger": "after:fin-04",
+          "speaker": "white-cat",
+          "text": "这是我的第九条命。现在，它跟你回家。",
+          "anim": "cat:walk-to-visitor",
+          "sfx": "purr"
+        }
+      ]
+    }
+  ]
+}

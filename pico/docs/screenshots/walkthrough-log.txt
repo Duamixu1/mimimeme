@@ -1,0 +1,210 @@
+音效：assets/sfx/ 里没有文件，全部静音
+剧本已载入：APK assets/script.json · 5 站 · 98 拍
+adb：start 
+打开 Stage（Mixed 透视）：com.pico.spatial.ui.platform.containers.OpenStageResult$Allowed@1b1ad1
+进站 1：江户 · 吉原二楼
+（静音）环境声 amb-edo-dusk
+edo-01 narrator：歌川广重，《名所江户百景》里的《浅草田圃酉之町诣》，1857 年，木版套色印刷。这一张在纽约的大都会艺术博物馆。 [frame:fade-in]
+（静音）frame-open
+Stage 打开
+追踪启动：手 SUCCESS / SUPPORTED，头 SUCCESS / SUPPORTED
+资产槽位：cat.bastet-bronze, cat.joseon-tabby, cat.quilt-red, cat.ukiyo-white
+模型预加载完成：cat.bastet-bronze, cat.joseon-tabby, cat.quilt-red, cat.ukiyo-white
+摆放 edo：(0.00, 0.00, -0.80) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+adb：debug on
+adb：debug off
+adb：view 1.4
+摆放 edo：(0.01, 0.00, -2.20) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+adb：hide 
+edo-02 narrator：画里是吉原一间屋子的二楼。屋子的主人，不在画里。
+edo-03 white-cat：嘘。你看外面那一长串人，都是去鹫大明神赶酉之市的。再远，是富士山。 [cat:tail-flick]
+（静音）crowd-distant
+edo-03b white-cat：窗台上这只碗，是她漱口用的。手巾也是用过的。 [cat:look-sill]
+edo-04 white-cat：这几天，连外面的女人也能进吉原来逛。可她出不去。 [cat:look-back]
+edo-05 white-cat：角落那几支发簪，是熊手的样子，大概是客人从集市上给她带回来的。有一支被抽出来看过。我猜是她。 [cat:look-hairpins]
+edo-06 white-cat：集市上的熊手要挂满吉祥物，把福气耙进门。她这几支，什么也没挂。
+edo-07 white-cat：你手里这把，也是空的。 [kumade:appear]
+（静音）kumade-appear
+edo-08 white-cat：我替她去挂满。别的画里也住着猫，画框和画框之间，有一条只有猫知道的路。 [cat:stand]
+edo-09 white-cat：规矩只有一条：画里的东西，不拿。人家给的，才带回来。
+edo-10 white-cat：走之前，把手伸出窗外来。 [cat:sit-window]
+等待：伸手（edo-11）
+adb：gesture reach
+调试：模拟 伸手
+手势：伸手（模拟）
+edo-11 white-cat：嗯。记住这个味道，路上别走丢了。 [cat:rub-hand]
+（静音）purr
+→ 手势推动剧情
+edo-12 white-cat：跟上。 [cat:jump-frame]
+（静音）frame-pass
+本站结束：江户 · 吉原二楼 · 盖章 stamp-edo
+（静音）stamp-edo
+进站 2：首尔 · 老树
+（静音）环境声 amb-seoul-night
+seoul-01 narrator：卞相璧，《猫雀图》，朝鲜王朝后期，绢本。藏在首尔的国立中央博物馆。 [frame:fade-in]
+摆放 seoul：(0.01, 0.00, -2.30) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+seoul-02 white-cat：这里的树在发芽。我那边已经是十一月了。每张画都留着自己的季节。 [cat:look-around]
+seoul-03 seoul-climber：谁？等等，先别跟我说话，我在爬树。 [climber:cling]
+（静音）sparrows-chatter
+seoul-04 seoul-sitter：他爬了两百多年了，一根麻雀毛都没碰到过。 [sitter:look-up]
+seoul-05 seoul-climber：快了，就差一点！……喂，你还在下面吧？ [climber:look-back]
+seoul-06 seoul-sitter：在。每爬两步就回头看我一眼，能爬上去才怪。 [sitter:tail-curl]
+seoul-06b seoul-climber：怪他！画我们的人画猫画出了名，大家管他叫卞猫。他偏把我画在半截树上。 [climber:look-back]
+seoul-07 white-cat：我来讨一件吉祥物，挂熊手的。 [cat:sit]
+seoul-08 seoul-sitter：那你找对了。人家常把猫和雀画在一起：写成汉字，猫的音连着耄，就是老人家；雀的音连着鹊，就是喜鹊。猫和雀凑一块儿，是长寿之喜。
+seoul-09 seoul-climber：所以我不能真抓到它们！抓到了，喜就没了。 [climber:look-back]
+seoul-10 seoul-sitter：你不是猫，麻雀不怕你。手心朝上，摊开。 [sitter:look-visitor]
+等待：摊开手掌（seoul-11）
+adb：gesture palm-up
+调试：模拟 摊开手掌
+手势：摊开手掌（模拟）
+seoul-11 white-cat：别动…… [sparrow:land-palm]
+（静音）sparrow-hop
+→ 手势推动剧情
+seoul-12 seoul-sitter：掉了一根。自己掉的，不算拿。 [sparrow:drop-feather]
+（静音）feather-fall
+seoul-13 white-cat：挂到熊手上吧。
+吉祥物递到面前：sparrow-feather
+等待：sparrow-feather（seoul-14）
+adb：show 
+adb：hide 
+adb：hang sparrow-feather
+熊手窗：挂上 sparrow-feather
+吉祥物挂上熊手：sparrow-feather
+seoul-14 seoul-climber：要走了？……走远了，记得回头看看。 [kumade:hang-feather]
+（静音）charm-hang
+seoul-15 white-cat：会的。她还在那扇窗子后面。 [cat:look-back]
+seoul-16 white-cat：下一张画，在海的那一边。 [cat:jump-frame]
+本站结束：首尔 · 老树 · 盖章 stamp-seoul
+（静音）stamp-seoul
+进站 3：纽约 · 绗缝架
+（静音）环境声 amb-ny-midnight
+ny-01 narrator：《猫纹贴布被》，约 1850 年，美国纽约州，作者不详。全棉。藏在大都会艺术博物馆的美国馆。 [frame:fade-in]
+摆放 newyork：(0.01, 0.00, -2.15) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+ny-02 white-cat：一床被子，全是红和绿。猫呢？ [cat:look-around]
+ny-03 quilt-cat：这儿！就在你鼻子底下。我是缝在上面的，起不来。 [quilt:wiggle]
+ny-04 quilt-cat：我是照纸样剪出来、一针一针缝在白底上的。你用手指沿着我身边的针脚描一圈，我就能下来。 [quilt:show-stitches]
+等待：沿路径描（ny-05）
+adb：gesture trace
+调试：模拟 沿路径描
+手势：沿路径描（模拟）
+ny-05 quilt-cat：啊，舒服。一百七十多年没伸过腰了。 [quilt:peel-off]
+（静音）thread-pull
+→ 手势推动剧情
+ny-06 white-cat：我来讨一件吉祥物，挂熊手的。 [cat:sit]
+ny-07 quilt-cat：缝我的那个人，没在被子上留名字，我也不知道她住在纽约州哪儿。可我知道她喜欢什么：猫，花，还有心。你数数，她剪了多少颗心。 [quilt:point-hearts]
+ny-08 white-cat：……我也不知道我的主人叫什么。 [cat:ears-down]
+ny-09 quilt-cat：那咱俩一样。不知道名字，也认得她。
+ny-10 quilt-cat：我身上这块红叫土耳其红，其实是从印度传来的染法，用茜草把棉布一遍一遍泡红。布是工厂织的，染红的法子是从远处传来的，被子是在这儿缝的。家就是这么一块一块缝起来的。
+ny-11 quilt-cat：被子上的心我不拆。纸样我记得：你跟着我在空中描，描出来那颗归你。 [quilt:draw-heart]
+等待：沿路径描（ny-12）
+adb：gesture trace
+调试：模拟 沿路径描
+手势：沿路径描（模拟）
+ny-12 quilt-cat：瞧，一颗新的。挂上吧。 [heart:form]
+（静音）scissors-snip
+→ 手势推动剧情
+吉祥物递到面前：red-heart
+等待：red-heart（ny-13）
+adb：show 
+adb：hide 
+adb：hang red-heart
+熊手窗：挂上 red-heart
+吉祥物挂上熊手：red-heart
+ny-13 white-cat：雀的羽毛，美国的心，挂在江户的熊手上。 [kumade:hang-heart]
+ny-14 quilt-cat：那它也是一床小被子了。快走吧，天要亮了。 [quilt:wave]
+ny-15 white-cat：下一站，最远。 [cat:jump-frame]
+本站结束：纽约 · 绗缝架 · 盖章 stamp-newyork
+（静音）stamp-newyork
+进站 4：伦敦 · 玻璃展柜
+（静音）环境声 amb-london-dawn
+lon-01 narrator：青铜坐猫像，人们叫它盖尔-安德森猫。古埃及晚期，约公元前 600 年。藏在伦敦的大英博物馆。 [frame:fade-in]
+摆放 london：(0.01, 0.00, -2.10) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+lon-02 white-cat：这一位，不是画出来的。 [cat:ears-forward]
+lon-03 bastet：缪。我们那儿管猫就叫缪，大概是学你们叫的。 [bastet:eyes-glint]
+（静音）bronze-hum
+lon-04 white-cat：我来讨一件吉祥物，挂熊手的。天亮前得回去。 [cat:bow]
+lon-05 bastet：天亮。……隔着玻璃说话太远了。把两只手按在玻璃上。
+等待：双手按玻璃（lon-06）
+adb：gesture press-glass
+调试：模拟 双手按玻璃
+手势：双手按玻璃（模拟）
+lon-06 bastet：好。现在，两只手托住我。 [glass:dissolve]
+（静音）glass-chime
+→ 手势推动剧情
+等待：摊开手掌（lon-07）
+adb：gesture palm-up
+调试：模拟 摊开手掌
+手势：摊开手掌（模拟）
+lon-07 bastet：看我身上：一道大裂缝绕了我一圈，后来接上了；头顶也裂过。锈是被人拿锤子和凿子一层层剥掉的，剥完又给我刷了一层绿漆。 [bastet:in-hands]
+→ 手势推动剧情
+lon-08 bastet：他们说我可能从萨卡拉来，也可能从布巴斯提斯来。我自己也说不清。这里离尼罗河很远了。
+lon-09 white-cat：……那您难过吗？ [cat:ears-down]
+lon-10 bastet：看我胸口。这只展翅的圣甲虫，是早晨的太阳，每天都重新升起来。碎过、补过的东西，也一样。 [bastet:scarab-glow]
+（静音）sunrise-swell
+lon-11 bastet：拿去吧。这是光，不是我身上的铜。你拿走它，我也不少。 [scarab:lift-off]
+吉祥物递到面前：scarab
+等待：scarab（lon-12）
+adb：show 
+adb：hide 
+adb：hang scarab
+熊手窗：挂上 scarab
+吉祥物挂上熊手：scarab
+lon-12 bastet：还有一件事，江户来的小猫。你，首尔那两只，纽约那一只，你们的祖先都是非洲的野猫。我们是一家。 [kumade:hang-scarab]
+lon-13 white-cat：一家人。……谢谢您。 [cat:bow]
+lon-14 bastet：快回去吧。太阳要追上你了。 [glass:restore]
+（静音）dawn-birds
+lon-15 white-cat：回家。 [cat:jump-frame]
+本站结束：伦敦 · 玻璃展柜 · 盖章 stamp-london
+（静音）stamp-london
+进站 5：回到窗边
+（静音）环境声 amb-edo-sunrise
+home-01 white-cat：到了。……她还没回来。 [cat:land-window]
+（静音）cat-land
+摆放 home：(0.01, 0.00, -2.20) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)
+home-02 white-cat：熊手要挂在高处。把它举起来，挂到窗子上面。 [cat:look-up]
+等待：伸手（home-03）
+adb：gesture reach
+调试：模拟 伸手
+手势：伸手（模拟）
+home-03 white-cat：雀羽，红心，圣甲虫。长寿之喜，家，早晨的太阳。她一抬头就看得见。 [kumade:hang-high]
+（静音）charms-jingle
+→ 手势推动剧情
+home-04 narrator：今天，在酉之市上买熊手，谈成了，卖的和买的会一起拍手，叫手締め。常拍的是三本締め：喊一声，拍三下、三下、三下、一下，这样拍三遍。
+home-05 white-cat：这把熊手不是买的，是大家给的。那就跟大家一起拍，拍一遍。 [frames:awaken]
+（静音）frames-chime
+home-06 white-cat：我喊，你拍。いよーっ！ [cat:raise-paws]
+（静音）call-iyo
+等待：拍手（home-07）
+adb：tejime 
+调试：模拟手締め 3-3-3-1
+手势：拍手 #1 [1]（模拟）
+home-07 white-cat： [cats:clap-paws]
+（静音）tejime-ippon
+→ 手势推动剧情
+手势：拍手 #2 [2]（模拟）
+手势：拍手 #3 [3]（模拟）
+手势：拍手 #4 [3, 1]（模拟）
+手势：拍手 #5 [3, 2]（模拟）
+手势：拍手 #6 [3, 3]（模拟）
+手势：拍手 #7 [3, 3, 1]（模拟）
+手势：拍手 #8 [3, 3, 2]（模拟）
+手势：拍手 #9 [3, 3, 3]（模拟）
+手势：拍手 #10 [3, 3, 3, 1]（模拟）
+手势：拍手 #10 [3, 3, 3, 1] 结束（模拟）
+home-07b white-cat：好！ [cat:tail-flick]
+home-08 seoul-climber：长寿！ [climber:look-back]
+home-09 quilt-cat：有家！ [quilt:wave]
+home-10 bastet：日出。 [bastet:scarab-glow]
+home-11 white-cat：我还在这儿等她。窗子是她的，我是她的猫。 [cat:sit-window]
+home-12 white-cat：可你不一样。你出得去。 [cat:look-back]
+home-13 white-cat：我是印出来的猫。同一张画，纽约有一张，别处也有。印出来的东西，给了你，我也不少。你手里那把，带回家吧。 [cat:walk-to-visitor]
+home-14 white-cat：猫有九条命。这一条，跟你走。 [cat:rub-hand]
+home-15 narrator：展线到这里结束。谢谢你陪白猫走完这一夜。 [frame:fade-out]
+（静音）outro
+本站结束：回到窗边 · 盖章 stamp-home
+（静音）stamp-home
+展线结束
+adb：show 
+adb：view 0
+摆放 home：(0.00, 0.00, -0.80) yaw=-0，头 (0.00, 1.48, 0.00) 朝 (0.00, -0.21, -0.98)

@@ -1,0 +1,162 @@
+<title>九命猫设定图审阅</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one row per cat — original crop on the left, turnaround tiles on the right, notes + prompts + open questions underneath. */
+:root {
+  --paper: #eef0f1;
+  --sheet: #ffffff;
+  --ink: #1c2126;
+  --muted: #5d6670;
+  --line: #d5d9dd;
+  --accent: #2c4c86;      /* 广重的普鲁士蓝 */
+  --warn-bg: #fbf1dc;
+  --warn-ink: #7a5310;
+  --tile: #c8c8c8;        /* 生图约定的纯色底 */
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  --font-head: "Songti SC", "Noto Serif SC", "STSong", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #15181b; --sheet: #1d2125; --ink: #e6e9ec; --muted: #9aa3ac; --line: #30363c;
+  --accent: #8fb0ea; --warn-bg: #3a2e17; --warn-ink: #f0cd8a; --tile: #8d8d8d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #15181b; --sheet: #1d2125; --ink: #e6e9ec; --muted: #9aa3ac; --line: #30363c;
+  --accent: #8fb0ea; --warn-bg: #3a2e17; --warn-ink: #f0cd8a; --tile: #8d8d8d; color-scheme: dark }
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2 { font-family: var(--font-head); font-weight: 700; text-wrap: balance; margin: 0; }
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+.lede { color: var(--muted); max-width: 68ch; margin: 6px 0 0; }
+.status { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; }
+.status strong { font-weight: 700; }
+.cat { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 18px; }
+.cat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.slot { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.src { color: var(--muted); font-size: 13px; flex-basis: 100%; }
+.chip { font-size: 12px; letter-spacing: .04em; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.done { border-color: var(--accent); color: var(--accent); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 18px; align-items: start; }
+.orig { display: grid; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figcaption { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.frame { background: var(--tile); border-radius: 6px; aspect-ratio: 3 / 4; display: grid; place-items: center; overflow: hidden; }
+.frame img { width: 100%; height: 100%; object-fit: contain; }
+.frame.src-frame { background: transparent; aspect-ratio: auto; border: 1px solid var(--line); }
+.frame.src-frame img { height: auto; max-height: 360px; image-rendering: auto; }
+.frame .empty { font-size: 13px; color: #3c434a; text-align: center; padding: 8px; }
+.extra { display: flex; gap: 8px; flex-wrap: wrap; }
+.extra img { height: 90px; width: auto; border: 1px solid var(--line); border-radius: 4px; }
+.below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.qs { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 14px; }
+.qs-box { border-left: 3px solid var(--accent); padding-left: 14px; display: grid; gap: 8px; }
+.qs-box h3, details summary { font-size: 13px; letter-spacing: .06em; color: var(--accent); margin: 0; font-weight: 600; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+details summary { cursor: pointer; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+pre { font-family: var(--font-mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; background: var(--paper); border-radius: 6px; padding: 12px; margin: 8px 0 0; }
+.foot { color: var(--muted); font-size: 13px; }
+.verdict { margin: 0; font-size: 14px; max-width: 90ch; }
+.verdict strong { color: var(--accent); font-weight: 600; }
+@media (max-width: 820px) {
+  .grid, .below { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>九命猫 · 四只猫的 2D 设定图</h1>
+    <p class="lede">每只猫一行：左边是主图，就是原作裁图本身（原分辨率，不经 AI 重画）；右边是参照它补出的正、侧、背三张四足站姿。下面是读原作写下的特征、用的提示词和需要你拍板的问题。确认后才跑 3D。</p>
+  </header>
+
+  <section class="status" id="status">
+    <strong>主图用原作裁图，12 张三视图已出（11-14）。</strong>
+    <span>本会话一共 16 次生图，Tripo 记账 160 积分：AI 主图 40（已弃用，存档在 out/&lt;槽位&gt;/main-ai-v1.png），三视图 120。同一时间段这个 key 的余额从 9310 掉到 8880，多出的 270 不是这里花的，同一个 key 还有别处在用。用的是 Jupitermusic 的旧 v2 key，不是赛事账号。请看每只猫下面的「三视图对照」和「待确认」。</span>
+    <span><strong>3D：白猫已建模（11-14，multiview_to_model 高清，60 积分）。</strong>四足站立、短尾毛球、墨线脸都在，侧视图放「左」的顺序是对的。原始模型 199 万面、4096 贴图、64 MB，头朝 +X；还要减面到 2 万以内、转到面朝 +Z 才能进场景。文件在 out/cat.ukiyo-white/model.glb（太大，没放进这个页面），本地用 viewer.html 看。另外三只还没建。</span>
+  </section>
+
+  <main id="cats" class="wrap" style="padding:0;gap:28px"></main>
+
+  <p class="foot">提示词和裁图位置都在 <code>web/public/tour/cat-sheets/prompts.json</code>，生成脚本是同目录的 <code>generate.py</code>（不带 <code>--yes</code> 只打印计划）。</p>
+</div>
+
+<script>
+const STEPS = [["front", "正面"], ["side", "侧面"], ["back", "背面"]];
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? n.className = v : n.setAttribute(k, v);
+  for (const k of kids) n.append(k);
+  return n;
+}
+
+function tile(slot, step, label, onLoad) {
+  const frame = el("div", { class: "frame" }, el("span", { class: "empty" }, "待生成"));
+  const img = new Image();
+  img.alt = `${slot} ${label}`;
+  img.onload = () => { frame.replaceChildren(img); onLoad(); };
+  img.src = `out/${slot}/${step}.png`;
+  return el("figure", {}, frame, el("figcaption", {}, label));
+}
+
+function render(spec) {
+  const root = document.getElementById("cats");
+  let total = 0;
+  for (const c of spec.cats) {
+    const chip = el("span", { class: "chip" }, "三视图 0 / 3");
+    let n = 0;
+    const bump = () => { n++; total++; chip.textContent = `三视图 ${n} / 3`; chip.classList.toggle("done", n === 3); updateStatus(total, spec.cats.length * 3); };
+
+    const orig = el("div", { class: "orig" },
+      el("figure", {},
+        el("div", { class: "frame src-frame" }, el("img", { src: c.crop, alt: `${c.title} 原作裁图` })),
+        el("figcaption", {}, "主图 · 原作裁图 · " + c.crop_box)));
+    if (c.extra_crops) {
+      const ex = el("div", { class: "extra" });
+      for (const p of c.extra_crops) ex.append(el("img", { src: p, alt: "对照裁图" }));
+      orig.append(ex);
+    }
+
+    const tiles = el("div", { class: "tiles" });
+    for (const [step, label] of STEPS) tiles.append(tile(c.slot, step, label, bump));
+
+    const dl = el("dl");
+    for (const [k, v] of Object.entries(c.notes)) dl.append(el("dt", {}, k), el("dd", {}, v));
+
+    const qs = el("ol", { class: "qs" });
+    for (const q of c.questions) qs.append(el("li", {}, q));
+
+    const views = Object.entries(spec.views).map(([k, v]) =>
+      `[${k}]\n` + spec.view_template.replace("{style}", c.style).replace("{view}", v).replace("{tail}", c.tail)).join("\n\n");
+
+    root.append(el("article", { class: "cat", id: c.slot.replace(/\W/g, "-") },
+      el("div", { class: "cat-head" }, el("h2", {}, c.title), el("span", { class: "slot" }, c.slot), chip, el("span", { class: "src" }, c.source)),
+      el("div", { class: "grid" }, orig, tiles),
+      ...(c.review_views ? [el("p", { class: "verdict" }, el("strong", {}, "三视图对照："), c.review_views)] : []),
+      el("div", { class: "below" },
+        el("div", {}, dl),
+        el("div", { class: "qs-box" }, el("h3", {}, "待确认"), qs)),
+      el("details", {}, el("summary", {}, "三视图提示词（参考图 = 左边的原作裁图）"),
+        el("pre", {}, views))));
+  }
+}
+
+function updateStatus(done, all) {
+  return;  // 状态栏直接写在上面，不再自动替换
+  document.getElementById("status").replaceChildren(
+    el("strong", {}, "四只猫的三视图都已生成。"),
+    el("span", {}, "请逐只看下面的「待确认」，点名确认后再跑 3D。"));
+}
+
+fetch("prompts.json").then(r => r.json()).then(render).catch(err => {
+  document.getElementById("cats").append(el("p", {}, "读不到 prompts.json：" + err.message));
+});
+</script>

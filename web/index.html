@@ -25,6 +25,15 @@
   <circle cx="22" cy="22" r="2.6" class="dot"/>
 </svg>
 <div id="say" class="say" hidden></div>
+<!-- 四馆寻猫：桌上沙盘地图（首页背景） -->
+<canvas id="map-stage" aria-label="桌上沙盘：四座博物馆" hidden></canvas>
+<!-- 在展厅里找猫 -->
+<div id="find" class="find" role="status" hidden>
+  <p class="eyebrow" id="find-where"></p>
+  <b id="find-title">听，有猫在叫</b>
+  <span id="find-hint"></span>
+  <button type="button" class="linkbtn" id="find-skip">直接看展品</button>
+</div>
 
 <!-- 顶栏 -->
 <header id="top">
@@ -42,13 +51,13 @@
   <div class="home-inner">
     <p class="eyebrow">活展 · 网页体验版</p>
     <h1>九命猫</h1>
-    <p class="lede" id="home-sub">四只来自不同博物馆的猫。站到展品前，读它、问它、看它怎么被做出来，走进它的时代，再把它放出来。</p>
+    <p class="lede" id="home-sub">四只来自不同博物馆的猫。从桌上的沙盘出发，点一座馆，走进它最好看的那间房，循着猫叫找到展品，再读它、问它、走进它的时代，把它放出来。</p>
     <div class="cards" id="cards"></div>
     <div class="home-actions">
       <button class="primary" id="scan-btn" type="button">用摄像头认出展品</button>
       <span class="hint" id="scan-hint">对准四件展品中任意一件的原作、打印件或另一块屏幕上的图</span>
     </div>
-    <p class="fine">这是 PICO 头显作品「活展」的网页版，界面按头显里的窗口来画。没有摄像头也能体验，会换成一间画出来的演示展厅。</p>
+    <p class="fine">这是 PICO 头显作品「活展」的网页版，界面按头显里的窗口来画。没有摄像头也能体验：展厅用的是四座馆真实房间的照片（作品是示意陈列）。</p>
   </div>
 </section>
 

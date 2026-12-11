@@ -1,0 +1,64 @@
+package com.huozhan.kumade.stage
+
+import android.content.Context
+import com.huozhan.kumade.tour.TourStore
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.ModelFormat
+import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.math.Vector3
+
+/**
+ * 资产槽位：资产会话把 GLB 放到仓库根目录 `assets/models/<槽位>.glb`，构建时被拷进 APK 的
+ * `assets/models/`。有文件就用模型，没有就用占位几何体。
+ *
+ * 约定（同 docs/Tripo资产清单.md）：面朝 +Z，原点在底面中心，单位米。
+ * 这里再按 [targetHeight] 等比缩放，防止 Tripo 单位不准。
+ */
+class ModelSlots(private val context: Context) {
+    private val available: Set<String> =
+        runCatching { context.assets.list("models")?.filter { it.endsWith(".glb") }?.map { it.removeSuffix(".glb") }?.toSet() }
+            .getOrNull() ?: emptySet()
+
+    init {
+        TourStore.log("资产槽位：${if (available.isEmpty()) "没有 GLB，全部用占位" else available.joinToString()}")
+    }
+
+    fun has(slot: String) = slot in available
+
+    /** 每个槽位只真正加载一次（异步、不卡主线程），之后用 clone 复用：首尔两只虎斑、结尾画框里的猫都共用。 */
+    private val prototypes = mutableMapOf<String, Entity>()
+
+    /** 在 Stage 搭场景前调用：逐个异步加载 GLB。 */
+    suspend fun preload() {
+        for (slot in available.sorted()) {
+            try {
+                val e = context.assets.openFd("models/$slot.glb").use { Entity.loadSuspend(it, ModelFormat.GLTF) }
+                prototypes[slot] = e
+            } catch (ex: Exception) {
+                TourStore.log("槽位 $slot 加载失败，用占位：${ex.message}")
+            }
+        }
+        TourStore.log("模型预加载完成：${prototypes.keys.joinToString()}")
+    }
+
+    /** 取槽位模型的一份拷贝，缩放到 targetHeight 米高、原点挪到底面中心；没有返回 null（调用方保留占位）。 */
+    fun load(slot: String, targetHeight: Float): Entity? {
+        val proto = prototypes[slot] ?: return null
+        return try {
+            val e = proto.clone(Entity.CloneOptions(true, true)) ?: return null
+            val b = e.getVisualBounds(e, true, false)
+            val h = b.size.y
+            if (!b.isEmpty() && h > 1e-4f) {
+                val s = targetHeight / h
+                val t = e.components[TransformComponent::class.java] ?: TransformComponent().also { e.components.set(it) }
+                t.setScaleVector(Vector3(s, s, s))
+                t.setPosition(Vector3(-b.center.x * s, -b.min.y * s, -b.center.z * s))
+            }
+            e.setName("slot:$slot")
+            e
+        } catch (ex: Exception) {
+            TourStore.log("槽位 $slot 拷贝失败，用占位：${ex.message}")
+            null
+        }
+    }
+}

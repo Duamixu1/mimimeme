@@ -1,0 +1,24 @@
+[
+ {
+  "name": "bowl",
+  "file": "bowl-v1.png",
+  "task": "a71c00aa-0377-41d7-bb9d-263efd08a2ef",
+  "ref": "bowl-towel.png",
+  "prompt": "Reference for 3D modeling. From this crop of Hiroshige's 1857 woodblock print, take only the small blue-and-white porcelain rinse bowl on the right (it is cut off by the window frame in the print) and show the whole bowl, complete and undamaged, seen from a slight three-quarter view above: deep rounded bowl on a short foot ring, white glaze, cobalt-blue scrolling vine (karakusa) pattern around the outside exactly like the print, plain white inside, a thin blue line at the rim. Keep the print's look: flat colors, thin dark ink outline, paper grain, no photographic shading. No towel, no window, no text. Flat solid gray (#c8c8c8) background, single object, centered.",
+  "at": "2026-11-20 14:48:30"
+ },
+ {
+  "name": "kumade",
+  "file": "kumade-v1.png",
+  "task": "3ac2d9c0-f2d5-4914-899c-6900b4a7e7b6",
+  "ref": "hairpins.png",
+  "prompt": "Reference for 3D modeling. An EMPTY Tori-no-ichi kumade (lucky bamboo rake) as sold at the Edo-period Torinomachi festival, drawn in the same Hiroshige woodblock style as this print (thin even ink outlines, flat colors, paper grain). Front view, standing upright: a straight bamboo handle about three times the height of the rake head; the rake head is a fan of nine thin bamboo tines curving forward at the tips, held by one bamboo crossbar bound with straw cord; natural pale bamboo color; NO decorations yet (no mask, no coins, no flowers), just the bare rake, because charms will be hung on it later. Single object, centered, whole object visible, flat solid gray (#c8c8c8) background, no text.",
+  "at": "2026-11-20 14:48:57"
+ },
+ {
+  "balance_before": 8265,
+  "balance_after": 8245,
+  "spent": 20,
+  "at": "2026-11-20 14:48:58"
+ }
+]

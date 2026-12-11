@@ -1,0 +1,102 @@
+[
+ {
+  "slot": "cat.joseon-tabby",
+  "view": "front",
+  "ref": "side-v1",
+  "task": "e0edea2b-53be-4b28-b649-ad95675aa17c",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict FRONT ELEVATION: the camera is directly in front of the cat's face at shoulder height, the cat looks straight into the camera, the head, chest and both front legs are perfectly centered and left-right symmetrical, both eyes and both ears equally visible, the body extends straight away from the viewer so its side is NOT visible (strong foreshortening, only the chest, front legs and a hint of the hind paws between them). Not a three-quarter view, not turned. Keep the fine individual ink hair strokes on warm aged-silk tone, the wide round yellow-orange eyes, the small ink crosses in the ears, the white chin, chest and paws, the dark brown stripes. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 12:14:58"
+ },
+ {
+  "slot": "cat.joseon-tabby",
+  "view": "back",
+  "ref": "side-v1",
+  "task": "ef94f213-2b3c-4e8b-ae09-1d7c5613b1c7",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict REAR ELEVATION: the camera is directly behind the cat at shoulder height, we see the rump, both hind legs and the tail centered and left-right symmetrical, the back of the head with both ears visible above the shoulders, the face is NOT visible, the body extends straight away from the viewer so its side is NOT visible. Not a three-quarter view, not turned. Keep the fine individual ink hair strokes on warm aged-silk tone, the dark brown stripes running down from the spine, the long ringed tail held out behind and slightly to one side so it does not hide the legs. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 12:17:32"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "view": "front",
+  "ref": "side-v1",
+  "task": "594d79af-7f0f-415a-a6ee-d5fded72bb1e",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict FRONT ELEVATION: the camera is directly in front of the cat's face at shoulder height, the cat looks straight into the camera, the head, chest and both front legs are perfectly centered and left-right symmetrical, both eyes and both ears equally visible, the body extends straight away from the viewer so its side is NOT visible (strong foreshortening, only the chest, front legs and a hint of the hind paws between them). Not a three-quarter view, not turned. It is a slightly padded flat cloth appliqué cat in crimson turkey-red cotton; from the front it is a narrow padded shape. Keep the embroidered face exactly: wide-set yellow-ringed eyes with dark centers, the blue-black vertical stitched nose stripe, the dark brown bow-tie mouth and whisker stitch; same small hand stitches along the edges. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 12:19:54"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "view": "back",
+  "ref": "side-v1",
+  "task": "22aafe5a-2a84-428b-82c8-6b570551c83a",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict REAR ELEVATION: the camera is directly behind the cat at shoulder height, we see the rump, both hind legs and the tail centered and left-right symmetrical, the back of the head with both ears visible above the shoulders, the face is NOT visible, the body extends straight away from the viewer so its side is NOT visible. Not a three-quarter view, not turned. It is a slightly padded flat cloth appliqué cat in crimson turkey-red cotton with small hand stitches along the edges. The head with two pointed cloth ears must be visible above the body; the padded cloth tail curves up from the rump. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 12:20:20"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "view": "back",
+  "ref": "front-v1",
+  "task": "03f782fd-1fc5-4605-9ef0-13321c48d1fc",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict REAR ELEVATION: the camera is directly behind the cat at shoulder height, we see the rump, both hind legs and the tail centered and left-right symmetrical, the back of the head with both ears visible above the shoulders, the face is NOT visible, the body extends straight away from the viewer so its side is NOT visible. Not a three-quarter view, not turned. Same realistic patinated bronze as the reference: dark green with reddish-brown mottling and polished highlights, the incised broad collar seen from behind, the gold hoop earring visible on its left ear, the long slender tail curving out behind. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 12:20:45"
+ },
+ {
+  "balance_before": 8630,
+  "balance_after": 8580,
+  "spent": 50,
+  "at": "2026-11-20 12:20:45"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "view": "side",
+  "ref": "side-v1",
+  "file": "side-v2.png",
+  "task": "0d79e1c9-ab48-4dde-b44e-8f9192ce0e12",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but as a strict LEFT PROFILE: the camera is exactly at the cat's left side at shoulder height, the body AND THE HEAD are both in pure profile facing left, so the face is seen edge-on, not facing the viewer. It is a slightly padded cloth appliqué cat in crimson turkey-red cotton with small hand stitches along the edges, same body silhouette and tail as the reference. The embroidered face is on the FRONT of the head only: from this side we see just ONE yellow-ringed eye near the front edge of the head, the blue-black nose stripe and the brown bow-tie mouth only as a thin edge at the very front of the muzzle. The side of the head is plain red cloth. Do NOT draw a front-facing face, do NOT draw two eyes. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 14:23:49"
+ },
+ {
+  "balance_before": 8400,
+  "balance_after": 8390,
+  "spent": 10,
+  "at": "2026-11-20 14:23:50"
+ },
+ {
+  "slot": "cat.joseon-sitter",
+  "view": "side",
+  "ref": "crops/joseon-tabby-companion.png",
+  "file": "side-v2.png",
+  "task": "b152ce12-4df8-4a6c-a591-938e15090253",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but as a strict LEFT PROFILE: the camera is exactly at the cat's left side at shoulder height, the body AND THE HEAD are both in pure profile facing left, so the face is seen edge-on, not facing the viewer. This is the cat sitting UNDER the tree in Byeon Sang-byeok's 18th-century Joseon silk painting: draw only this cat, ignore the tree, grass and silk ground. Keep its exact markings and brushwork: fine individual ink hair strokes, a bicolor cat with a dark grey-brown back, flanks and tail covered in darker brown-black tabby stripes, a dark cap over the top of the head, ears and back of the neck, pure white muzzle, chin, throat, chest, front legs and front paws, a white patch on the hind leg, a long dark ringed tail, amber-yellow eyes, warm aged-silk colour, low saturation. Not a cartoon, not a modern illustration. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 16:45:56"
+ },
+ {
+  "balance_before": 8125,
+  "balance_after": 8115,
+  "spent": 10,
+  "at": "2026-11-20 16:45:56"
+ },
+ {
+  "slot": "cat.joseon-sitter",
+  "view": "front",
+  "ref": "out:side",
+  "file": "front-v2.png",
+  "task": "188c311b-2644-43a7-af33-bcf5277b61b4",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict FRONT ELEVATION: the camera is directly in front of the cat's face at shoulder height, the cat looks straight into the camera, the head, chest and both front legs are perfectly centered and left-right symmetrical, both eyes and both ears equally visible, the body extends straight away from the viewer so its side is NOT visible (strong foreshortening, only the chest, front legs and a hint of the hind paws between them). Not a three-quarter view, not turned. Keep the fine individual ink hair strokes on warm aged-silk tone: dark cap over the head and ears, white muzzle, chin, throat, chest and front legs, dark striped flanks, amber-yellow eyes. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 16:46:37"
+ },
+ {
+  "slot": "cat.joseon-sitter",
+  "view": "back",
+  "ref": "out:side",
+  "file": "back-v2.png",
+  "task": "5799586c-ea0d-4a0e-b9de-a4865334a551",
+  "prompt": "Draw the exact same cat from the reference image, unchanged in design, colors, markings and brushwork, but seen in a strict REAR ELEVATION: the camera is directly behind the cat at shoulder height, we see the rump, both hind legs and the tail centered and left-right symmetrical, the back of the head with both ears visible above the shoulders, the face is NOT visible, the body extends straight away from the viewer so its side is NOT visible. Not a three-quarter view, not turned. Keep the fine individual ink hair strokes on warm aged-silk tone: dark cap over the head, ears and back of the neck, dark grey-brown back with brown-black tabby stripes, long dark ringed tail held out behind and slightly to one side so it does not hide the legs. Standing on all four legs, legs straight, head level, ears up. Orthographic. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "at": "2026-11-20 16:49:13"
+ },
+ {
+  "balance_before": 8115,
+  "balance_after": 7945,
+  "spent": 170,
+  "at": "2026-11-20 16:49:13"
+ }
+]

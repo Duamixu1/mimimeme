@@ -1,0 +1,28 @@
+{
+ "src": "web/public/tour/cat-sheets/out/cat.ukiyo-white/model.glb",
+ "out": "assets/models/cat.ukiyo-white.glb",
+ "kind": "cat",
+ "limit": 20000,
+ "tris_src": 1992574,
+ "tris": 18997,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.1324,
+  0.3199,
+  0.3729
+ ],
+ "yaw": -90.0,
+ "scale": 0.3806324186222076,
+ "rebake": false,
+ "metal": 0.037,
+ "rough": 0.835,
+ "bytes": 873860,
+ "hd": "assets/hd/cat.ukiyo-white.glb",
+ "hd_bytes": 60939528,
+ "in_spec": true
+}

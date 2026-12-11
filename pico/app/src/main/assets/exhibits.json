@@ -1,0 +1,38 @@
+{
+  "_note": "展签窗的作品信息（剧本里没有这些元数据，按站 id 配）。事实见 web/public/exhibits/*/knowledge.md。",
+  "edo": {
+    "title": "名所江户百景 · 浅草田甫酉の町詣",
+    "artist": "歌川广重",
+    "year": "1857",
+    "museum": "大都会艺术博物馆 JP60",
+    "credit": "The Metropolitan Museum of Art · CC0"
+  },
+  "seoul": {
+    "title": "猫雀图（참새와 고양이）",
+    "artist": "卞相璧（和斋）",
+    "year": "18 世纪",
+    "museum": "国立中央博物馆 德寿 1003",
+    "credit": "国立中央博物馆 · 公共누리 第一类"
+  },
+  "newyork": {
+    "title": "猫纹贴布被（Cat quilt）",
+    "artist": "作者不详，纽约州",
+    "year": "约 1850",
+    "museum": "大都会艺术博物馆 2020.69",
+    "credit": "The Metropolitan Museum of Art · CC0"
+  },
+  "london": {
+    "title": "盖尔-安德森猫",
+    "artist": "古埃及晚期",
+    "year": "约公元前 600 年",
+    "museum": "大英博物馆 EA 64391",
+    "credit": "照片 Oxyman · CC BY 2.5"
+  },
+  "home": {
+    "title": "名所江户百景 · 浅草田甫酉の町詣",
+    "artist": "歌川广重",
+    "year": "1857",
+    "museum": "大都会艺术博物馆 JP60",
+    "credit": "The Metropolitan Museum of Art · CC0"
+  }
+}

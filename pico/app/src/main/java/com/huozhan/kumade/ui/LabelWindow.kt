@@ -1,0 +1,159 @@
+package com.huozhan.kumade.ui
+
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.huozhan.kumade.platform.NightLauncher
+import com.huozhan.kumade.WINDOW_KUMADE
+import com.huozhan.kumade.tour.TourStore
+import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
+
+const val HAND_TRACKING_PERMISSION = "com.picovr.permission.HAND_TRACKING"
+
+/** 展签窗：当前站、作品信息、这一句台词；「调试」页是手势识别结果和模拟按钮。 */
+@Composable
+fun LabelWindow(modifier: Modifier = Modifier) {
+    val ui by TourStore.ui.collectAsState()
+    val debug by TourStore.debug.collectAsState()
+    val tracking by TourStore.tracking.collectAsState()
+    val nav = LocalSpatialNavigator.current
+    val context = LocalContext.current
+    var mixed by remember { mutableStateOf(true) }
+
+    val permLauncher = runCatching {
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+            TourStore.log("手部追踪权限：${if (ok) "已授权" else "被拒绝（手势改用调试按钮）"}")
+        }
+    }.getOrNull()
+
+    fun openNight() {
+        val granted = ContextCompat.checkSelfPermission(context, HAND_TRACKING_PERMISSION) == PackageManager.PERMISSION_GRANTED
+        if (!granted) runCatching { permLauncher?.launch(HAND_TRACKING_PERMISSION) }
+            .onFailure { TourStore.log("申请手部追踪权限失败：${it.message}") }
+        NightLauncher.open(context.applicationContext, mixed)
+    }
+
+    Column(
+        modifier.fillMaxSize().background(Color(0xFF1B1F2E)).padding(28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("活展 · 熊手之夜", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("白猫替出不去的主人逛酉之市：四只画里的猫，三件吉祥物，天亮前回家。", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+            }
+            Pill(if (debug) "关调试" else "调试", { TourStore.setDebug(!debug) })
+        }
+        StationDots(ui.stationTitles, ui.stationIndex, ui.finished)
+
+        if (debug) {
+            DebugPage(mixed, { mixed = it }, tracking.stageOpen)
+        } else {
+            ExhibitCard(Modifier.weight(1f))
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                ui.error != null -> Text(ui.error ?: "", color = Vermilion)
+                !ui.started -> Pill("开始展线", { openNight() }, primary = true)
+                ui.finished -> Pill("再走一遍", { TourStore.startTour() }, primary = true)
+                else -> {
+                    if (!tracking.stageOpen) Pill("回到展线", { openNight() }, primary = true)
+                    Pill("跳过这一拍", { TourStore.skip() })
+                }
+            }
+            Pill("熊手窗", { runCatching { nav.openWindowContainer(WINDOW_KUMADE) } })
+            Spacer(Modifier.weight(1f))
+            Text(ui.scriptSource, color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun StationDots(titles: List<String>, current: Int, finished: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        titles.forEachIndexed { i, t ->
+            val done = finished || i < current
+            val now = i == current && !finished
+            Box(Modifier.size(12.dp).clip(CircleShape).background(when { now -> Vermilion; done -> Gold; else -> Color.White.copy(alpha = 0.25f) }))
+            Text(t, color = if (now) Color.White else Color.White.copy(alpha = 0.5f), fontSize = 13.sp, fontWeight = if (now) FontWeight.Bold else FontWeight.Normal)
+        }
+    }
+}
+
+@Composable
+private fun ExhibitCard(modifier: Modifier = Modifier) {
+    val ui by TourStore.ui.collectAsState()
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Paper).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!ui.started) {
+            Text("展签", color = Muted, fontSize = 13.sp)
+            Text("戴好头显，站在一块 2 × 2 m 的空地上。", color = Ink, fontSize = 22.sp)
+            Text("每到一站，猫会请你做一个动作：伸手、摊掌、描针脚、按玻璃、拍手。没有实物布景时，眼前出现的是虚拟替身。", color = Ink.copy(alpha = 0.75f), fontSize = 15.sp, lineHeight = 22.sp)
+            return@Column
+        }
+        Text("第 ${ui.stationIndex + 1} 站 · ${ui.stationTitle} · ${TIME_NAMES[ui.time] ?: ui.time}", color = Vermilion, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        ui.exhibit?.let { e ->
+            Text(e.title, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            if (e.subtitle.isNotEmpty()) Text(e.subtitle, color = Ink.copy(alpha = 0.7f), fontSize = 14.sp)
+            Text(listOf(e.artist, e.year).filter { it.isNotEmpty() }.joinToString(" · "), color = Ink.copy(alpha = 0.8f), fontSize = 15.sp)
+            Text(listOf(e.museum, e.accession.takeIf { it.isNotEmpty() && it !in e.museum }).filterNotNull().joinToString(" · "), color = Ink.copy(alpha = 0.6f), fontSize = 13.sp)
+            Text(e.credit, color = Muted, fontSize = 11.sp, maxLines = 3)
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.copy(alpha = 0.15f)))
+        if (ui.finished) Text("展线结束。纸熊手上的 ${ui.stamps.count { it.done }} 个章都盖齐了。", color = Ink, fontSize = 18.sp)
+        else Bubble()
+    }
+}
+
+@Composable
+private fun DebugPage(mixed: Boolean, setMixed: (Boolean) -> Unit, stageOpen: Boolean) {
+    val ui by TourStore.ui.collectAsState()
+    val log by TourStore.log.collectAsState()
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.35f)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RecognizerReadout(withButtons = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("跳站", color = Color.White, fontSize = 13.sp)
+            ui.stationTitles.forEachIndexed { i, t -> Pill("${i + 1}", { TourStore.jumpTo(i) }, primary = i == ui.stationIndex) }
+            Pill(if (mixed) "Mixed 透视" else "Full 全虚拟", { setMixed(!mixed) })
+            Pill("重新摆放", { TourStore.requestRecenter() })
+            Pill(if (ui.propMode) "有实物布景" else "无实物布景", { TourStore.setPropMode(!ui.propMode) })
+            Pill("重载剧本", { TourStore.reload() })
+            Text(if (stageOpen) "Stage 已打开" else "Stage 未打开", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        }
+        Column(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.4f)).padding(8.dp)) {
+            log.takeLast(7).forEach { Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 1) }
+        }
+    }
+}
+
+val TIME_NAMES = mapOf("dusk" to "黄昏", "night" to "入夜", "midnight" to "深夜", "dawn" to "黎明", "sunrise" to "日出")

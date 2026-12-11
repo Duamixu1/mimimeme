@@ -1,0 +1,41 @@
+{
+ "cat.ukiyo-white": {
+  "retopo": {
+   "task": "32ad10ed-a0e9-41f2-abf3-406e4add1b0f",
+   "credit": 30,
+   "at": "2026-11-20 14:33:27",
+   "note": "下载时脚本崩了，任务 id 从 usage history 找回"
+  },
+  "rig": {
+   "task": "0f8cfc28-9add-4669-bbc1-1515cd0c47f7",
+   "credit": 25,
+   "at": "2026-11-20 14:41:28"
+  },
+  "walk": {
+   "task": "c56ad138-fcb9-44d8-961a-60f8314244cd",
+   "credit": 10,
+   "at": "2026-11-20 14:41:40"
+  }
+ },
+ "cat.joseon-tabby": {
+  "retopo": {
+   "task": "4b480ae8-e9ea-41bd-88d3-df785ff39cd0",
+   "credit": 30,
+   "at": "2026-11-20 16:00:35"
+  }
+ },
+ "cat.quilt-red": {
+  "retopo": {
+   "task": "18ca3d7a-9a75-4324-ab7f-92190a172e2e",
+   "credit": 30,
+   "at": "2026-11-20 16:07:10"
+  }
+ },
+ "cat.joseon-sitter": {
+  "retopo": {
+   "task": "65efcadc-e9f6-4a02-a5da-8f285426a27d",
+   "credit": 30,
+   "at": "2026-11-20 18:19:58"
+  }
+ }
+}

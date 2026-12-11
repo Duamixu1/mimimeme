@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>江户站预览</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2a2622; font: 13px system-ui, sans-serif; }
+  #ui { position: fixed; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; padding: 4px 10px; }
+  #info { position: fixed; left: 10px; bottom: 10px; color: #eee; background: #0008; padding: 6px 8px; border-radius: 4px; white-space: pre; }
+</style>
+<div id="ui">
+  <button data-eye="0,1.55,0.8">站在窗前</button>
+  <button data-eye="-0.45,1.55,0.8">往左站</button>
+  <button data-eye="0.45,1.55,0.8">往右站</button>
+  <button data-eye="0,1.25,0.55">弯腰凑近</button>
+  <button data-eye="1.8,1.6,2.2">侧后方看整体</button>
+  <button data-eye="0.12,1.15,0.42|0.42,0.95,0">看碗</button>
+  <button data-eye="0.75,1.2,0.75|0.38,0.85,0.2">看手巾</button>
+  <button data-eye="-0.35,1.25,1.0|-0.62,0,0.5">看发簪</button>
+</div>
+<div id="info">加载中…</div>
+<script type="importmap">{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+// 按头显里的摆法拼江户站：窗户和远景原点在窗台正下方地面；白猫在窗台 (0.28, 0.95, 0.1)，背对观众（转 180°）。
+// 观众站在 +Z 一侧。?base= 改模型目录（默认同目录）。
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const base = new URLSearchParams(location.search).get("base") || "./";
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2622);
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x403530, 1.6));
+const key = new THREE.DirectionalLight(0xffe6c8, 1.4); key.position.set(-0.5, 2.2, -1.5); scene.add(key); // 窗外黄昏的光
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(0.5, 2, 2); scene.add(fill);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 50); // 头显视场大约 100°，这里取 70° 方便看
+const controls = new OrbitControls(camera, renderer.domElement);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshLambertMaterial({ color: 0x5a6a3c }));
+floor.rotation.x = -Math.PI / 2; floor.position.z = 1; scene.add(floor);
+
+const loader = new GLTFLoader();
+const info = [];
+async function add(name, f) {
+  try {
+    const g = await loader.loadAsync(base + name);
+    let tris = 0; g.scene.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+    info.push(`${name}  ${tris} 面`);
+    f?.(g.scene); scene.add(g.scene);
+  } catch (e) { info.push(`${name} 没加载：${e.message}`); }
+  document.getElementById("info").textContent = info.join("\n");
+}
+await add("edo.view.glb");
+await add("edo.lattice-window.glb");
+await add("edo.kumade.glb", s => { s.position.set(-0.86, 0.95, 0.06); });  // 头显占位：挂在窗左边墙上
+await add("edo.bowl.glb", s => { s.position.set(0.44, 0.92, -0.02); });  // 原作：窗台右端，半个藏在右窗框后面
+await add("edo.towel.glb", s => { s.position.set(0.36, 0.92, 0.25); });   // 窗台前沿（窗台 z 0.25 处），白猫和碗之间
+await add("edo.hairpins.glb", s => { s.position.set(-0.62, 0.0, 0.55); s.rotation.y = 0.35; });  // 屋里左下角的榻榻米上
+await add("cat.ukiyo-white.glb", s => { s.position.set(0.28, 0.92, 0.1); s.rotation.y = Math.PI; });
+
+const look = new THREE.Vector3(0, 1.35, -0.5);
+// "x,y,z" 或 "x,y,z|看向的 x,y,z"
+const go = e => { const [p, t] = e.split("|"); const [x, y, z] = p.split(",").map(Number); camera.position.set(x, y, z);
+  if (t) controls.target.set(...t.split(",").map(Number)); else controls.target.copy(look); controls.update(); };
+document.querySelectorAll("[data-eye]").forEach(b => b.onclick = () => go(b.dataset.eye));
+go(new URLSearchParams(location.search).get("eye") || "0,1.55,0.8");
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>

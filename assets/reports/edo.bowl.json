@@ -1,0 +1,29 @@
+{
+ "src": "assets/props/edo.bowl/model.glb",
+ "out": "assets/models/edo.bowl.glb",
+ "kind": "prop",
+ "limit": 10000,
+ "tris_src": 1884390,
+ "tris": 9500,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.1224,
+  0.075,
+  0.1225
+ ],
+ "yaw": 0,
+ "scale": 0.1250471750052571,
+ "rebake": false,
+ "unlit": true,
+ "metal": 0.0,
+ "rough": 0.8,
+ "bytes": 805684,
+ "hd": "assets/hd/edo.bowl.glb",
+ "hd_bytes": 57905756,
+ "in_spec": true
+}

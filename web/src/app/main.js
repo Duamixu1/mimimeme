@@ -6,6 +6,7 @@ import { createVideo } from './video.js';
 import { STEPS } from './pico.js';
 import * as sfx from './audio.js';
 import { askCat, chatStatus, speak, stopSpeaking, createListener } from '../chat/chat.js';
+import { createTour, loadRooms } from './tour.js';
 
 const BASE = import.meta.env.BASE_URL;
 const $ = s => document.querySelector(s);
@@ -22,6 +23,7 @@ const SOUVENIRS = {
 // ---------- 模块（角色、场景、视觉由各自的角色负责，按需加载，缺了也不让整页崩） ----------
 const catMod = import('../cat/index.js').catch(e => { console.warn('猫模块未就绪', e); return null; });
 const arMod = import('../ar/index.js').catch(e => { console.warn('视觉模块未就绪', e); return null; });
+const roomMod = import('../tour/room.js').catch(e => { console.warn('照片展厅未就绪', e); return null; });
 const worldMods = {};
 function loadWorld(name) {
   worldMods[name] ??= import(`../worlds/${name}.js`).catch(e => { console.warn('场景未就绪', name, e); return null; });
@@ -43,7 +45,9 @@ const S = {
   reality: 'demo', demo: null, cam: null, det: null, rec: null, gaze: null,
   chatHistory: {}, souvenirs: {}, pointer: { x: innerWidth / 2, y: innerHeight / 2 }, touch: false,
   scanning: false, busy: false, dets: [], relRun: 0, releasing: false,
+  rooms: [], roomOf: {}, roomCfg: {}, finding: false, unbindRoom: null,
 };
+let tour = null;
 
 // ---------- 小工具 ----------
 function toast(text, ms = 2600) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, ms); }
@@ -80,17 +84,36 @@ const video = $('#cam');
 async function useDemoRoom(ex) {
   S.reality = 'demo';
   stage?.setDemoScale?.(true);
-  const ar = await arMod;
-  const holder = $('#reality');
-  holder.querySelectorAll('canvas.ar-demo').forEach(c => c.remove());
   video.hidden = true;
+  // 这件展品有对应的真实展厅照片：用照片展厅（同一间房同一件展品就复用，保留找猫进度和视角）
+  const roomId = ex && S.roomOf[ex.id];
+  if (roomId && S.demo?.roomId === roomId && S.demo.exhibitId === ex.id) {
+    S.demo.canvas.hidden = false; $('#demo-room').hidden = true; return;
+  }
+  const tm = roomId ? await roomMod : null;
+  if (tm?.createPhotoRoom) {
+    try {
+      const aspect = Math.max(0.75, Math.min(2.2, innerWidth / innerHeight));
+      const room = await tm.createPhotoRoom(S.roomCfg[roomId], ex, { width: 1280, height: Math.round(1280 / aspect), baseUrl: `${BASE}tour/rooms/${roomId}/` });
+      swapDemo(room);
+      return;
+    } catch (e) { console.warn('照片展厅创建失败，退回演示展厅', e); }
+  }
+  const ar = await arMod;
   if (ar?.createDemoRoom && ex) {
     try {
-      S.demo = await ar.createDemoRoom(ex);
-      if (S.demo?.canvas) { S.demo.canvas.classList.add('ar-demo'); holder.appendChild(S.demo.canvas); $('#demo-room').hidden = true; return; }
+      const room = await ar.createDemoRoom(ex);
+      if (room?.canvas) { swapDemo(room); return; }
     } catch (e) { console.warn('演示展厅创建失败', e); }
   }
-  S.demo = null; $('#demo-room').hidden = false; drawPlainRoom(ex);
+  swapDemo(null); $('#demo-room').hidden = false; drawPlainRoom(ex);
+}
+function swapDemo(room) {
+  const holder = $('#reality');
+  holder.querySelectorAll('canvas.ar-demo').forEach(c => { if (c !== room?.canvas) c.remove(); });
+  if (S.demo && S.demo !== room) S.demo.dispose?.();
+  S.demo = room;
+  if (room?.canvas) { room.canvas.classList.add('ar-demo'); room.canvas.hidden = false; holder.appendChild(room.canvas); $('#demo-room').hidden = true; }
 }
 // 视觉模块缺席时的最简展厅：一面墙挂着展品
 function drawPlainRoom(ex) {
@@ -165,8 +188,11 @@ async function renderHome() {
     b.innerHTML = `<div class="art" style="background-image:url('${thumb}')"></div><div class="meta"><span class="culture"></span><span class="t"></span><span class="m"></span></div>`;
     b.querySelector('.culture').textContent = [c.culture, c.year].filter(Boolean).join(' · ');
     b.querySelector('.t').textContent = c.title || id;
-    b.querySelector('.m').textContent = c.museum || '';
-    b.addEventListener('click', () => openExhibit(id));
+    const rc = S.roomCfg[S.roomOf[id]];
+    b.querySelector('.m').textContent = [c.museum, rc?.title].filter(Boolean).join(' · ');
+    b.addEventListener('click', () => (tour && S.roomOf[id] ? pickRoom(S.roomOf[id]) : openExhibit(id)));
+    b.addEventListener('pointerenter', () => tour?.hover(S.roomOf[id] || null));
+    b.addEventListener('pointerleave', () => tour?.hover(null));
     cards.appendChild(b);
     const tb = document.createElement('button'); tb.type = 'button'; tb.dataset.id = id;
     tb.textContent = c.short || (c.culture || '').split(' · ')[0] || c.title || id;
@@ -175,11 +201,12 @@ async function renderHome() {
   }
 }
 function goHome() {
-  stopScan(); exitStage(true);
+  stopScan(); exitStage(true); endFind();
+  tour?.show(); $('#home').classList.remove('leaving');
   $('#home').hidden = false; $('#hud').hidden = true; $('#reality').classList.add('dim');
   $$('#exhibit-tabs button').forEach(b => b.removeAttribute('aria-current'));
   sfx.stopAmbience(); stopSpeaking();
-  setStep('home');
+  setStep(tour ? 'map' : 'home');
 }
 
 // ---------- 用摄像头认出展品 ----------
@@ -225,18 +252,20 @@ function stopScan() {
 
 // ---------- 打开一件展品 ----------
 let stage, volume, vid;
-async function openExhibit(id, { fromScan = false } = {}) {
+async function openExhibit(id, { fromScan = false, find = false } = {}) {
   sfx.unlockAudio();
   if (S.busy) return;
   S.busy = true;
   try {
-    stopScan(); await exitStage(true);
+    stopScan(); await exitStage(true); endFind();
     const ex = await loadExhibit(id);
     S.ex = ex;
-    $('#home').hidden = true; $('#hud').hidden = false; $('#reality').classList.remove('dim');
+    if (S.reality !== 'camera') await useDemoRoom(ex);
+    tour?.hide(); $('#home').classList.remove('leaving');
+    const finding = find && S.reality !== 'camera' && !!S.demo?.startFind && !S.demo.found;
+    $('#home').hidden = true; $('#hud').hidden = finding; $('#reality').classList.remove('dim');
     $$('#exhibit-tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === id));
     $$('#exhibit-tabs button').forEach(b => { if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); });
-    if (S.reality !== 'camera') await useDemoRoom(ex);
     renderLabel(ex);
     const [cm, wm] = await Promise.all([catMod, loadWorld(ex.world)]);
     stage.setExhibit(ex, { createCat: cm?.createCat || fallbackCat(THREE), worldModule: wm });
@@ -246,9 +275,61 @@ async function openExhibit(id, { fromScan = false } = {}) {
     closeWin('chat'); closeWin('video');
     setStep('read');
     if (fromScan) toast(`认出来了：《${ex.title}》`);
+    if (finding) startFind(ex); else centerArt();
   } catch (e) {
     console.error(e); toast(e.message || '打开失败');
   } finally { S.busy = false; }
+}
+
+// ---------- 四馆寻猫：沙盘 → 展厅 → 找猫 ----------
+async function pickRoom(roomId) {
+  if (S.busy || tour?.busy) return;
+  sfx.unlockAudio();
+  const cfg = S.roomCfg[roomId]; if (!cfg) return;
+  $('#home').classList.add('leaving');
+  log(`沙盘：点了${cfg.museum}，镜头推到大门`);
+  sfx.whoosh();
+  await tour.focus(roomId);
+  await openExhibit(cfg.exhibit, { find: true });
+}
+function startFind(ex) {
+  const room = S.demo, cfg = room.config || {};
+  S.finding = true;
+  document.body.classList.add('finding');
+  $('#find').hidden = false; $('#find').classList.remove('done');
+  $('#find-where').textContent = [cfg.museum, cfg.title].filter(Boolean).join(' · ');
+  $('#find-title').textContent = '听，有猫在叫';
+  $('#find-hint').textContent = S.touch ? '左右拖动画面，跟着叫声和爪印找到它住的那件展品，点一下。' : '左右拖动画面（或按 ← →），跟着叫声和爪印找到它住的那件展品，看久一点或点一下。';
+  setStep('find');
+  S.unbindRoom = room.bindPointer($('#stage'), { fit: 'cover' });
+  room.startFind({
+    onFound: ({ by }) => {
+      log(`在${cfg.title || '展厅'}里${by === 'tap' ? '点到' : '看到'}了《${ex.title}》→ 打开展签窗和展品体`);
+      $('#find').classList.add('done');
+      $('#find-title').textContent = `找到了：《${ex.title}》`;
+      $('#find-hint').textContent = '';
+      sfx.meow({ pitch: 1.1 });
+      setTimeout(() => { if (S.finding && S.ex === ex) finishFind(); }, 1300);
+    },
+  });
+}
+// 把作品转到画面中间，别被左边的展签窗和右边的展品体挡住
+function centerArt() {
+  const q = S.demo?.config?.art?.quad;
+  if (S.reality !== 'camera' && q && S.demo.panToward) S.demo.panToward(q.reduce((u, p) => u + p[0], 0) / q.length);
+}
+function finishFind() {
+  endFind(); centerArt();
+  $('#hud').hidden = false; flash($('#win-label'));
+  setStep('read');
+}
+function endFind() {
+  if (!S.finding) return;
+  S.finding = false;
+  S.unbindRoom?.(); S.unbindRoom = null;
+  S.demo?.stopFind?.();
+  document.body.classList.remove('finding');
+  $('#find').hidden = true;
 }
 
 // ---------- 展签窗 ----------
@@ -259,7 +340,8 @@ function renderLabel(ex) {
   $('#l-sum').textContent = ex.summary || '';
   $('#l-sum').classList.add('clamp'); $('#l-more').textContent = '展开简介'; $('#l-more').setAttribute('aria-expanded', 'false');
   $('#l-detail').hidden = true;
-  $('#l-credit').textContent = ex.credit ? `图片：${ex.credit}` : '';
+  const rc = S.reality !== 'camera' && S.demo?.roomId ? S.demo.credit : null;
+  $('#l-credit').textContent = [ex.credit ? `图片：${ex.credit}` : '', rc ? `展厅${rc.text}${rc.staged ? '；作品为示意陈列' : ''}` : ''].filter(Boolean).join('　');
   renderSouvenirs();
   // 九命：四只猫串成一条线，看完一件可以去找下一只
   const order = S.index?.order || [];
@@ -580,6 +662,13 @@ async function boot() {
     $('#scan-hint').textContent = '这里用的是一间画出来的演示展厅。要用摄像头认展品，请在本地运行网页版（见仓库 README）。';
   }
 
+  // 找猫：跳过、方向键左右看
+  $('#find-skip').onclick = () => { log('跳过找猫'); finishFind(); };
+  addEventListener('keydown', e => {
+    if (!S.finding || e.target.closest?.('input,textarea')) return;
+    if (e.key === 'ArrowLeft') S.demo?.pan(-0.25); else if (e.key === 'ArrowRight') S.demo?.pan(0.25);
+  });
+
   // 视线（桌面用鼠标）
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { S.pointer.x = e.clientX; S.pointer.y = e.clientY; S.touch = false; } });
   addEventListener('touchstart', () => { S.touch = true; }, { passive: true });
@@ -594,7 +683,25 @@ async function boot() {
   };
   requestAnimationFrame(realityTick);
 
-  setStep('home');
+  // 四馆寻猫：读四间房，首页背景换成桌上沙盘
+  try {
+    S.rooms = await loadRooms();
+    for (const r of S.rooms) { S.roomCfg[r.id] = r; if (r.exhibit) S.roomOf[r.exhibit] = r.id; }
+  } catch (e) { console.warn('展厅配置读取失败', e); }
+  if (S.rooms.length) {
+    try {
+      tour = await createTour({
+        canvas: $('#map-stage'), rooms: S.rooms,
+        onPick: id => pickRoom(id),
+        onHover: id => $$('.card').forEach(c => c.classList.toggle('hot', !!id && S.roomOf[c.dataset.id] === id)),
+      });
+      tour.show();
+      document.body.classList.add('has-tour');
+      $('#home-sub').insertAdjacentHTML('afterend', '<p class="map-hint">点沙盘上的一座馆，或点下面的展品</p>');
+    } catch (e) { console.warn('沙盘地图加载失败，用卡片首页', e); tour = null; $('#map-stage').hidden = true; }
+  }
+
+  setStep(tour ? 'map' : 'home');
   $('#reality').classList.add('dim');
   try { await renderHome(); }
   catch (e) { $('#home-sub').textContent = '展品资料还在准备中：' + e.message; }

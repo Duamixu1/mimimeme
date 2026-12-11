@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙盘地图调试</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #e9e1d0; --fg: #2a2520; --btn: #fffaf0; --bd: #cbbfa8; --on: #c8442f; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  #ui { position: fixed; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: calc(100vw - 240px); z-index: 2; }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  #ui .lab { opacity: .6; margin-right: 2px; }
+  #ui button, #ui select { background: var(--btn); color: var(--fg); border: 1px solid var(--bd); border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  #ui button[aria-pressed="true"] { background: var(--on); color: #fff; border-color: var(--on); }
+  #stats { position: fixed; right: 10px; top: 10px; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.6); color: #eee; padding: 6px 8px; border-radius: 6px; white-space: pre; z-index: 2; }
+  #msg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(40,30,20,.8); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 13px; pointer-events: none; z-index: 2; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div class="row"><span class="lab">推镜头</span><span id="rooms"></span><button id="back">回到俯视</button></div>
+  <div class="row"><span class="lab">画质</span><select id="quality"><option value="high">high</option><option value="low">low</option></select>
+    <button id="slow" aria-pressed="false">慢放 ¼</button><button id="top">正俯视</button></div>
+</div>
+<div id="stats"></div>
+<div id="msg">拖动旋转 · 滚轮缩放 · 悬停一栋楼，猫会走过去 · 点击楼推镜头</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createTableMap } from '../src/tour/map.js';
+import { paperMapCanvas } from '../src/tour/map-paper.js';
+
+const params = new URLSearchParams(location.search);
+// ?paperRef=1：只画纸面地图的海陆底图（给 Tripo 重绘当参考图，用无头浏览器截图）
+if (params.get('paperRef')) {
+  document.body.innerHTML = '';
+  const c = paperMapCanvas({ size: Number(params.get('paperRef')) > 1 ? Number(params.get('paperRef')) : 1024, refOnly: true });
+  c.style.cssText = 'width:100vmin;height:100vmin;display:block';
+  document.body.appendChild(c);
+  throw new Error('paperRef'); // 不往下建 3D 场景
+}
+const quality = params.get('quality') === 'low' ? 'low' : 'high';
+const qSel = document.getElementById('quality');
+qSel.value = quality;
+qSel.onchange = () => { params.set('quality', qSel.value); location.search = params.toString(); };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9e1d0');
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 0.15; controls.maxDistance = 4;
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// 桌子（调试页自己的，不属于沙盘）
+const desk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.04, 1.8), new THREE.MeshLambertMaterial({ color: '#b89a74' }));
+desk.position.y = -0.02;
+scene.add(desk);
+
+// 房间配置：有 room.json 就读，没有就用地图内置的默认值
+const ROOM_IDS = ['tokyo-stair', 'seoul-path', 'london-room4', 'ny-engelhard'];
+const rooms = (await Promise.all(ROOM_IDS.map(id => fetch(`/tour/rooms/${id}/room.json`).then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean);
+
+const clock = new THREE.Clock();
+let t = 0;
+const map = createTableMap({ rooms: rooms.length === 4 ? rooms : undefined, quality });
+scene.add(map.group);
+// 调试用：控制台里 map / camera 可直接用；sim(秒) 按 60 fps 推进动画（Browser 面板隐藏时 rAF 会被节流）
+Object.assign(window, { map, camera, scene, renderer, controls });
+window.sim = async (sec) => { const t0 = t; for (let i = 0; i < sec * 60; i++) { t = t0 + i / 60; map.update(1 / 60, t, camera); await null; } renderer.render(scene, camera); };
+
+function setView(v = map.view) {
+  camera.position.copy(v.position); controls.target.copy(v.target); controls.update();
+}
+setView();
+
+const roomBox = document.getElementById('rooms');
+for (const b of map.buildings) {
+  const btn = document.createElement('button');
+  btn.textContent = `${b.city} → ${b.roomId}`;
+  btn.onclick = () => doFocus(b.roomId);
+  roomBox.appendChild(btn);
+}
+const msg = document.getElementById('msg');
+let busy = false;
+async function doFocus(id) {
+  if (busy) return;
+  busy = true; controls.enabled = false;
+  msg.textContent = `推镜头 → ${id}`;
+  const ok = await map.focus(id, camera);
+  msg.textContent = ok ? `到达 ${id} 的大门（主流程在这里切到展厅）· 点「回到俯视」` : `focus 被打断`;
+  busy = false;
+}
+document.getElementById('back').onclick = () => {
+  map.resume();
+  setView();
+  controls.enabled = true;
+  msg.textContent = '拖动旋转 · 滚轮缩放 · 悬停一栋楼，猫会走过去 · 点击楼推镜头';
+};
+document.getElementById('top').onclick = () => setView({ position: new THREE.Vector3(0, 1.75, 0.001), target: new THREE.Vector3(0, 0, 0) });
+let slow = false;
+document.getElementById('slow').onclick = (e) => { slow = !slow; e.target.setAttribute('aria-pressed', slow); };
+
+// 悬停和点击
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let down = null;
+function setPtr(e) { ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); }
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!controls.enabled) return;
+  setPtr(e);
+  const id = map.pick(ray);
+  renderer.domElement.style.cursor = id ? 'pointer' : '';
+});
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !controls.enabled) return;
+  setPtr(e);
+  const id = map.pick(ray);
+  if (id) doFocus(id);
+});
+renderer.domElement.addEventListener('pointerleave', () => { if (controls.enabled) map.hover(null); });
+
+// 统计
+const statsEl = document.getElementById('stats');
+let tris = 0, models = '加载中…';
+function countTris() {
+  tris = 0;
+  map.group.traverse(o => { if (o.isMesh && !o.userData.isInk) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
+}
+countTris();
+map.ready.then(() => { countTris(); models = map.buildings.map(b => `${b.city}:${b.source === 'tripo' ? 'Tripo' : '程序化'}`).join(' '); });
+let frames = 0;
+renderer.setAnimationLoop(() => {
+  let dt = Math.min(clock.getDelta(), 0.1);
+  if (slow) dt *= 0.25;
+  t += dt;
+  if (controls.enabled) controls.update();
+  map.update(dt, t, camera);
+  renderer.render(scene, camera);
+  frames++;
+  const info = renderer.info.render;
+  if (frames % 15 === 0) {
+    statsEl.textContent =
+      `draw call  ${info.calls}  / 250\n` +
+      `三角面     ${info.triangles.toLocaleString()}  / 300,000\n` +
+      `几何面     ${Math.round(tris).toLocaleString()}（不含描边）\n` +
+      `猫         ${map.cat.state}\n` +
+      `悬停       ${map.hovered || '—'}\n` +
+      `画质       ${quality}\n` +
+      `模型       ${models}`;
+  }
+});
+</script>
+</body>
+</html>

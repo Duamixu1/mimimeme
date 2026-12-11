@@ -1,0 +1,28 @@
+{
+ "src": "assets/cats/cat.joseon-tabby/model.glb",
+ "out": "assets/models/cat.joseon-tabby.glb",
+ "kind": "cat",
+ "limit": 20000,
+ "tris_src": 1937400,
+ "tris": 19000,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.1364,
+  0.3,
+  0.5071
+ ],
+ "yaw": -90.0,
+ "scale": 0.5174668171003355,
+ "rebake": false,
+ "metal": 0.03,
+ "rough": 0.862,
+ "bytes": 916920,
+ "hd": "assets/hd/cat.joseon-tabby.glb",
+ "hd_bytes": 60178088,
+ "in_spec": true
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "slot": "cat.joseon-tabby",
+  "task": "9f81ef09-5db6-4541-b196-78463588ebd5",
+  "credit": 60,
+  "at": "2026-11-20 14:15:38"
+ },
+ {
+  "slot": "cat.bastet-bronze",
+  "task": "d483bc8c-ecdc-4620-8c6e-949bbdd995eb",
+  "credit": 60,
+  "at": "2026-11-20 14:16:14"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "task": "63fcec3a-d55e-4dfe-8ae4-6ac1cfc238ce",
+  "credit": 60,
+  "at": "2026-11-20 14:16:37"
+ },
+ {
+  "balance_before": 8580,
+  "balance_after": 8400,
+  "spent": 180,
+  "at": "2026-11-20 14:16:40"
+ },
+ {
+  "slot": "cat.quilt-red",
+  "task": "f1424ab0-03de-4159-befb-1a87fbfdc21f",
+  "credit": 60,
+  "at": "2026-11-20 14:28:50"
+ },
+ {
+  "balance_before": 8390,
+  "balance_after": 8330,
+  "spent": 60,
+  "at": "2026-11-20 14:28:50"
+ },
+ {
+  "slot": "cat.joseon-sitter",
+  "task": "7d5603ff-6575-4e9b-a8fd-75b10a4676bf",
+  "credit": 60,
+  "at": "2026-11-20 18:13:24"
+ },
+ {
+  "balance_before": 6875,
+  "balance_after": 6815,
+  "spent": 60,
+  "at": "2026-11-20 18:13:24"
+ }
+]

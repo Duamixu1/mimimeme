@@ -1,0 +1,29 @@
+{
+ "src": "assets/props/london.scarab/model.glb",
+ "out": "assets/models/london.scarab.glb",
+ "kind": "prop",
+ "limit": 10000,
+ "tris_src": 1964506,
+ "tris": 9500,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.0449,
+  0.0274,
+  0.064
+ ],
+ "yaw": -90.0,
+ "scale": 0.06533513354420441,
+ "rebake": false,
+ "unlit": false,
+ "metal": 0.0,
+ "rough": 0.8,
+ "bytes": 704660,
+ "hd": "assets/hd/london.scarab.glb",
+ "hd_bytes": 62885812,
+ "in_spec": true
+}

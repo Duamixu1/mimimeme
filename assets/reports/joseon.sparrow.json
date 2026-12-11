@@ -1,0 +1,29 @@
+{
+ "src": "assets/props/joseon.sparrow/model.glb",
+ "out": "assets/models/joseon.sparrow.glb",
+ "kind": "prop",
+ "limit": 10000,
+ "tris_src": 1882160,
+ "tris": 9500,
+ "textures": [
+  [
+   2048,
+   2048
+  ]
+ ],
+ "size_m": [
+  0.0503,
+  0.0909,
+  0.14
+ ],
+ "yaw": 0,
+ "scale": 0.1427869523155179,
+ "rebake": false,
+ "unlit": false,
+ "metal": 0.0,
+ "rough": 0.8,
+ "bytes": 595848,
+ "hd": "assets/hd/joseon.sparrow.glb",
+ "hd_bytes": 55835036,
+ "in_spec": true
+}

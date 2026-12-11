@@ -3,3 +3,12 @@ node_modules/
 dist/
 .env
 .env.local
+
+# 大文件不进仓库：Tripo 原始高模和高精版（每个 50–65 MB，超出 GitHub 建议上限）
+# 应用只用 assets/models/ 里的减面成品；这些文件留在本机，需要时按 assets/README.md 重新生成
+assets/hd/
+assets/cats/*/model*.glb
+assets/props/*/model.glb
+web/public/tour/cat-sheets/out/*/model.glb
+# 临时审阅用的拷贝（看完就删）
+web/public/models/_review/

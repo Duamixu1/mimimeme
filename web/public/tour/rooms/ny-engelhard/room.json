@@ -1,0 +1,135 @@
+{
+  "id": "ny-engelhard",
+  "city": "newyork",
+  "museum": "大都会艺术博物馆",
+  "title": "美国翼 · 恩格尔哈德中庭",
+  "exhibit": "america-cat-quilt",
+  "photo": "photo.jpg",
+  "credit": {
+    "title": "Charles Engelhard Court, Metropolitan Museum of Art 20240523",
+    "artist": "颐园居",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Charles_Engelhard_Court,_Metropolitan_Museum_of_Art_20240523.jpg"
+  },
+  "horizon": 0.5425,
+  "view": {
+    "span": 0.78,
+    "cy": 0.575,
+    "start": -1
+  },
+  "art": {
+    "quad": [
+      [0.6533, 0.3044],
+      [0.7378, 0.3044],
+      [0.7378, 0.437],
+      [0.6533, 0.437]
+    ],
+    "staged": true,
+    "kind": "textile"
+  },
+  "objects": [
+    {
+      "id": "diana",
+      "label": "金色狄安娜像",
+      "semantic": "STATUE",
+      "box": { "x": 0.4747, "y": 0.7505, "w": 0.0633, "h": 0.1899 },
+      "top": [0.5072, 0.8005],
+      "action": "perch"
+    },
+    {
+      "id": "ugolino",
+      "label": "白石群像",
+      "semantic": "STATUE",
+      "box": { "x": 0.1017, "y": 0.8047, "w": 0.1017, "h": 0.1718 },
+      "top": [0.1514, 0.8137],
+      "action": "perch"
+    },
+    {
+      "id": "statue-c",
+      "label": "白石雕像",
+      "semantic": "STATUE",
+      "box": { "x": 0.2984, "y": 0.868, "w": 0.0452, "h": 0.1115 },
+      "top": [0.3187, 0.8752],
+      "action": "perch"
+    },
+    {
+      "id": "statue-r",
+      "label": "白石雕像",
+      "semantic": "STATUE",
+      "box": { "x": 0.6487, "y": 0.868, "w": 0.0294, "h": 0.0964 },
+      "top": [0.6623, 0.8728],
+      "action": "perch"
+    },
+    {
+      "id": "lamp-l",
+      "label": "煤气灯柱",
+      "semantic": "LAMP",
+      "box": { "x": 0.2848, "y": 0.7173, "w": 0.0633, "h": 0.208 },
+      "top": [0.3165, 0.7233],
+      "action": "perch"
+    },
+    {
+      "id": "lamp-r",
+      "label": "煤气灯柱",
+      "semantic": "LAMP",
+      "box": { "x": 0.6578, "y": 0.7173, "w": 0.0565, "h": 0.211 },
+      "top": [0.6849, 0.7221],
+      "action": "perch"
+    },
+    {
+      "id": "bench-r",
+      "label": "石长椅",
+      "semantic": "CHAIR",
+      "box": { "x": 0.6171, "y": 0.865, "w": 0.2419, "h": 0.0392 },
+      "top": [0.8273, 0.88],
+      "action": "perch"
+    },
+    {
+      "id": "people-r",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.7211, "y": 0.8348, "w": 0.0882, "h": 0.0723 },
+      "top": [0.7414, 0.8469],
+      "action": "shoulder"
+    },
+    {
+      "id": "woman",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.4046, "y": 0.9253, "w": 0.0226, "h": 0.0747 },
+      "top": [0.415, 0.9403],
+      "action": "shoulder"
+    },
+    {
+      "id": "pulpit-stair",
+      "label": "讲坛楼梯",
+      "semantic": "STAIRS",
+      "box": { "x": 0.8522, "y": 0.7715, "w": 0.1334, "h": 0.1989 },
+      "top": [0.9087, 0.8198],
+      "action": "circle"
+    }
+  ],
+  "floor": [
+    [0.1085, 0.9011],
+    [0.1221, 0.877],
+    [0.217, 0.874],
+    [0.2351, 0.8107],
+    [0.7685, 0.8107],
+    [0.859, 0.868],
+    [0.8816, 0.9011],
+    [0.9675, 1.0],
+    [0.0452, 1.0]
+  ],
+  "find": {
+    "meowFrom": [0.6953, 0.3707],
+    "pawprints": [
+      [0.3888, 0.865],
+      [0.4521, 0.859],
+      [0.5425, 0.8547],
+      [0.6239, 0.8469],
+      [0.6781, 0.8348],
+      [0.7052, 0.8137],
+      [0.7075, 0.7896]
+    ]
+  }
+}

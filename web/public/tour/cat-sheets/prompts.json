@@ -1,0 +1,106 @@
+{
+  "_说明": "四只猫的 2D 设定图。11-14 duami 定：主图就是原作裁图本身，不让 AI 重画；AI 只参照裁图补正、侧、背三张四足站姿。生成脚本 generate.py 读这份文件。",
+  "background": "#c8c8c8",
+  "view_template": "Turnaround reference for 3D modeling. The reference is a crop of the original artwork: draw only its cat, ignoring the tree, window, quilt or anything around it. Same cat, not a redesign: copy its {style}, same face, markings, colors and brushwork; only pose and camera change. Draw a {view}. Standing on all four legs, neutral pose, legs straight, paws flat, head level, ears up, mouth closed, tail {tail}. Orthographic, shoulder height. Flat solid gray (#c8c8c8) background, one cat, whole body, no shadow, no text, no border.",
+  "views": {
+    "front": "front view (facing the camera directly, symmetrical)",
+    "side": "side view (exact profile facing left, head on the left of the image)",
+    "back": "back view (seen from directly behind, rump and tail toward the camera)"
+  },
+  "cats": [
+    {
+      "slot": "cat.ukiyo-white",
+      "title": "窗边的白猫",
+      "source": "歌川广重《名所江户百景 · 浅草田甫酉の町詣》（1857）",
+      "crop": "crops/ukiyo-white.png",
+      "crop_box": "edo-white-cat/art.jpg  x310 y1010 280×290（原分辨率）",
+      "notes": {
+        "姿势": "坐在窗台上，背对观众；头向右转成侧后方，只露出右脸的眯眼弧线、鼻尖和胡须；两耳竖起、尖。身体团成馒头 / 梨形，右前爪从身体右下露出一点。",
+        "毛色": "通体米白（纸色白，不是纯白），没有花斑；只有尾巴是一小团灰黑色短毛，像毛球。",
+        "尾巴": "只看得到灰黑色的短尾尖，形状像日本短尾猫（截尾）。",
+        "线条": "木版墨线：粗细均匀的细黑线勾外轮廓，内部只有几笔（眯眼弧线、细胡须、后腿一道弧线）；平涂无阴影，有纸纹颗粒。"
+      },
+      "style": "Hiroshige ukiyo-e woodblock style: thin even black ink outlines, flat creamy paper-white fur with no shading, minimal interior lines, a short dark-gray pom-pom bobtail, visible paper grain",
+      "tail": "a short dark-gray pom-pom bobtail (Japanese bobtail), held up",
+      "main_prompt": "Edit this crop from Utagawa Hiroshige's woodblock print. Extract only the white cat; remove the window sill, lattice and landscape and place the cat on a flat solid neutral gray (#c8c8c8) background. Keep the exact same back view with the head turned right in profile, the round pear-shaped seated body, and the short dark-gray fluffy bobtail; complete any part cut off by the frame. Keep the ukiyo-e woodblock look exactly: thin even black ink outlines, flat creamy paper-white fill, minimal interior lines (narrow eye arc, fine whiskers, haunch curve), visible paper grain, no shading, no 3D render, no cartoon redesign. Single cat, full body, no text, no border.",
+      "questions": [
+        "尾巴：原作只露一团灰黑色尾尖。我按江户常见的日本短尾猫（毛球尾）处理；要不要改成长尾？",
+        "原作是背影，正面图里的脸只能照侧脸的画法补（眯眼、细胡须），这样可以吗？"
+      ],
+      "review_views": "细墨线、平涂、纸纹、灰黑短尾毛球都保住了，三张画法一致。丢了的：原作那种团成馒头的圆胖身形，三视图里身子拉长成普通瘦猫；正面脸睁开了眼，原作是一道眯眼弧线。底色仍偏米黄。"
+    },
+    {
+      "slot": "cat.joseon-tabby",
+      "title": "爬树的猫",
+      "source": "卞相璧《猫雀图》（朝鲜王朝，18 世纪，绢本淡彩）",
+      "crop": "crops/joseon-tabby.png",
+      "extra_crops": [
+        "crops/joseon-tabby-companion.png"
+      ],
+      "crop_box": "joseon-cat-sparrows/art.jpg  x160 y690 620×520（原分辨率）；树下那只另裁 x260 y1300 480×700 作对照",
+      "notes": {
+        "选哪只": "选树上往上爬的那只（展品资料里「你」是爬树的猫，树下那只是同伴）。",
+        "姿势": "抱着树干往上爬：画面左边的前爪高举扒树，另一只前爪收在胸下，后腿蹬住树干；头回转向下看，3/4 脸；尾巴向右下甩出，弯成 S 形。",
+        "毛色": "灰褐底带一点土黄暖调，深褐黑色竖条纹从脊背往下排；额头有十字 / M 形纹；下巴、嘴周、胸前、四只爪和后腿内侧是白色；圆眼黄色、黑瞳；尾巴有环纹。",
+        "线条": "工笔细毛：极细的毛丝一根根顺着毛向画出来，条纹由细毛堆成，没有硬的墨轮廓线；绢本淡彩，整体低饱和、偏暖褐，有绢纹。",
+        "神韵": "受惊般睁圆的黄橙色大眼、回头向下的一瞥、抱树时整个身子贴紧的弓形、甩出去的 S 形尾巴。这些要原样保留。",
+        "耳朵": "两只耳朵里各有一个墨笔点出的小十字。"
+      },
+      "style": "Byeon Sang-byeok silk-painting brushwork: fine individual ink hair strokes, warm grey-brown fur with dark brown stripes, white chin, chest and paws, wide round startled yellow-orange eyes, small cross-shaped ink marks in the ears, warm aged-silk tone, low saturation",
+      "tail": "long, ringed, held out behind in a gentle curve",
+      "main_prompt": "Isolate the climbing cat from this crop of Byeon Sang-byeok's 18th-century Joseon silk painting. This is a faithful restoration, not a new drawing: copy the cat stroke for stroke. Same climbing pose: one front paw raised and gripping, body hugging an invisible vertical trunk, hind legs pushing, striped tail swinging out in an S-curve. Same head turned back over the shoulder looking down, wide round startled yellow-orange eyes, small cross-shaped ink marks in the ears, fine individual ink hair strokes, warm grey-brown fur with dark brown stripes, white chin, chest and paws, warm aged-silk color cast. Only remove the tree and background, put a flat solid neutral gray (#c8c8c8) background, and fill the parts of the paws hidden by the trunk in the same brushwork. No pose change, no new face, no pink nose, no sharp claws, no modern illustration. Single cat, no text, no seal, no border.",
+      "questions": [
+        "选树上爬的那只（展品资料里的「你」）。要不要改成树下黑白花那只？",
+        "原作是悬空爬树的姿势，三视图要把它画成四足站立，神情和笔法照搬。站姿以外的动作（扒、爬）留给绑骨后的动画，可以吗？"
+      ],
+      "review_views": "笔法保得最好：细毛丝、暖褐绢色、耳朵里的墨十字、黄橙圆眼、白下巴白爪都在。问题：正面和背面画成了 3/4 角度，不是正对；神情比原作平静，少了那股受惊回头的劲儿。"
+    },
+    {
+      "slot": "cat.quilt-red",
+      "title": "被子上的红布猫",
+      "source": "《猫纹贴布被》（约 1850，美国纽约州，作者不详）",
+      "crop": "crops/quilt-red.png",
+      "extra_crops": [
+        "crops/quilt-green.png"
+      ],
+      "crop_box": "america-cat-quilt/art.jpg  x868 y448 124×150（原分辨率，原图里这只猫只有约 80 像素宽）；绿猫另裁 x730 y440 130×160",
+      "notes": {
+        "姿势": "正面坐姿的平面剪影：两只尖耳，圆头顺下来连着梨形身体，尾巴从底部往左下甩出去；两道斜着的白色细缝表示前腿，没有画后腿。",
+        "脸（神韵在这里）": "刺绣：两只黄圈黑心的圆眼分得很开；脸正中一道深蓝黑色竖线当鼻梁；下面一个深褐色领结形的嘴和胡须。表情呆、直愣愣地看着人。",
+        "毛色": "深茜草红（turkey red）棉布，有细布纹，略褪色；绿猫同一个纸样，草绿布、橙色眼圈和橙色竖鼻线。",
+        "线条": "没有画线，轮廓就是贴布的折边；原图太小看不清针脚颜色。",
+        "3D 化": "保持平面贴布的样子，只稍微鼓一点像薄垫子；不要改成可爱布偶。"
+      },
+      "style": "flat appliqué cloth cut-out: deep crimson turkey-red cotton with fine weave, slightly padded, turned-under edge with tiny hand stitches, embroidered face exactly as the reference: wide-set yellow-ringed eyes with dark centers, a blue-black vertical stitched nose stripe, a dark brown bow-tie shaped mouth and whisker stitch",
+      "tail": "a flat padded cloth tail curving up behind",
+      "main_prompt": "Isolate this appliqué cat from an 1850 New York cat quilt and reproduce it faithfully at higher resolution. Copy it exactly, not a redesign: the same flat cut-cloth silhouette (two pointed ears, round head flowing into a pear-shaped seated body, tail sweeping out to the lower left), the same two slanted pale slits marking the front legs, the same deep crimson turkey-red cotton with fine weave and slight fading, and the same embroidered face: wide-set yellow-ringed eyes with dark centers, a blue-black vertical stitched stripe down the middle of the face for the nose, and a dark brown bow-tie shaped mouth and whisker stitch below it. Turned-under fabric edge with tiny hand stitches, only very slightly padded. Flat solid neutral gray (#c8c8c8) background, single cat, no quilt, no text, no border, no cute plush redesign, no triangle nose.",
+      "questions": [
+        "原作没有后腿。四足站姿要补出布腿，会离原作远；另一种是一直保持坐姿剪影、不绑骨，靠整体弹跳、摇摆来动。选哪种？",
+        "边缘针脚原图看不清颜色，就按「同色细针脚」处理，可以吗？",
+        "绿猫只换贴图（草绿布 + 橙色眼圈和鼻线），不另外生图，对吗？"
+      ],
+      "review_views": "脸对了：黄圈眼、深蓝竖鼻线、褐色领结嘴都照搬了，茜草红也对。问题：正面图其实是侧身转头，和侧面图几乎一样；背面没有头，像半截；侧面有一圈针脚，另外两张像绒布偶，质感不统一。前腿的白缝没了（站姿下本来也留不住）。"
+    },
+    {
+      "slot": "cat.bastet-bronze",
+      "title": "芭丝特的青铜猫",
+      "source": "盖尔-安德森猫（大英博物馆 EA 64391，埃及晚期）",
+      "crop": "crops/bastet.png",
+      "crop_box": "egypt-bastet/art.jpg  x280 y40 870×1940（整尊像，只去掉黑底）",
+      "notes": {
+        "姿势": "正坐：前腿笔直并拢，后腿收在身下；头高昂，3/4 视角，头朝画面左。埃及猫体型：长脖、大耳、细长腿、瘦长身体。",
+        "质感": "青铜，表面是 20 世纪初刷上的深绿色，夹着红褐色斑驳，凸起处有抛光高光。",
+        "饰件": "猫的左耳（画面右边那只）一只金圈耳环；金鼻环；脖子上多道刻线的宽项圈，正中一块方形银色荷鲁斯之眼护身符；护身符下面刻着展翅圣甲虫；额头一枚小圣甲虫；耳内有刻线。",
+        "活起来": "要能走能跳的活猫，但材质还是青铜，饰件都保留。"
+      },
+      "style": "living Egyptian cat in patinated bronze: dark green with reddish-brown mottling and polished highlights, slender long-necked body, large upright ears, gold hoop earring in its left ear, gold nose ring, incised broad collar with a square silver Eye of Horus amulet, incised winged scarab on the chest, small scarab on the forehead",
+      "tail": "long and slender, held out behind in a gentle curve",
+      "main_prompt": "Bring to life the Gayer-Anderson cat (Egyptian bronze statue of Bastet in the reference photo) as a living, slender Egyptian cat made of bronze. Keep the same three-quarter view, upright seated pose, long neck, large upright ears and long elegant legs. Keep its surface and ornaments exactly: dark green patinated bronze with reddish-brown mottling and polished highlights, a gold hoop earring in its left ear, a gold nose ring, an incised multi-strand broad collar with a square silver Wedjat (Eye of Horus) amulet on the chest, an incised winged scarab on the chest below it, and a small scarab on the forehead. Flat solid neutral gray (#c8c8c8) background, no base, no pedestal, single cat, full body, no text, no border.",
+      "questions": [
+        "原像是坐姿、尾巴贴在身侧看不见。站姿里尾巴按细长尾补，可以吗？",
+        "颜色按原物现在的深绿铜锈 + 红褐斑。要不要改成新铸青铜的金褐色，好和猫像（展品体）区分开？"
+      ],
+      "review_views": "正面最好：金耳环、金鼻环、荷鲁斯之眼方牌、深绿铜锈都对。问题：侧面画成了带描边的插画风，跟另外两张写实铜像不统一；背面是 3/4 后视，不是正后方；胸前的展翅圣甲虫在正面图里没了。"
+    }
+  ]
+}

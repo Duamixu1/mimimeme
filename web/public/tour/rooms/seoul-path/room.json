@@ -1,0 +1,133 @@
+{
+  "id": "seoul-path",
+  "city": "seoul",
+  "museum": "韩国国立中央博物馆",
+  "title": "历史之路",
+  "exhibit": "joseon-cat-sparrows",
+  "photo": "photo.jpg",
+  "credit": {
+    "title": "Interior View of the National Museum of Korea",
+    "artist": "Ethan Doyle White",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_View_of_the_National_Museum_of_Korea.jpg"
+  },
+  "horizon": 0.4978,
+  "view": {
+    "span": 0.8,
+    "cy": 0.62,
+    "start": 0.6
+  },
+  "art": {
+    "quad": [
+      [0.1975, 0.3574],
+      [0.2731, 0.3931],
+      [0.2731, 0.5641],
+      [0.1975, 0.5871]
+    ],
+    "staged": true,
+    "kind": "painting",
+    "aspect": 0.5
+  },
+  "objects": [
+    {
+      "id": "pagoda",
+      "label": "十层石塔",
+      "semantic": "STATUE",
+      "box": { "x": 0.4412, "y": 0.4276, "w": 0.084, "h": 0.3287 },
+      "top": [0.4832, 0.4403],
+      "action": "perch"
+    },
+    {
+      "id": "walker",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.4853, "y": 0.8679, "w": 0.021, "h": 0.1053 },
+      "top": [0.4958, 0.8794],
+      "action": "shoulder"
+    },
+    {
+      "id": "group-near",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.437, "y": 0.9253, "w": 0.105, "h": 0.0747 },
+      "top": [0.5303, 0.933],
+      "action": "shoulder"
+    },
+    {
+      "id": "family",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.5273, "y": 0.7371, "w": 0.0546, "h": 0.0511 },
+      "top": [0.5672, 0.7415],
+      "action": "shoulder"
+    },
+    {
+      "id": "visitors-l",
+      "label": "观众",
+      "semantic": "HUMAN",
+      "box": { "x": 0.3971, "y": 0.7243, "w": 0.0282, "h": 0.067 },
+      "top": [0.4202, 0.7435],
+      "action": "shoulder"
+    },
+    {
+      "id": "bench",
+      "label": "长椅",
+      "semantic": "CHAIR",
+      "box": { "x": 0.5819, "y": 0.7594, "w": 0.0324, "h": 0.0523 },
+      "top": [0.6071, 0.769],
+      "action": "perch"
+    },
+    {
+      "id": "glass-rail",
+      "label": "玻璃栏杆",
+      "semantic": "RAILING",
+      "box": { "x": 0.1933, "y": 0.9158, "w": 0.1008, "h": 0.0842 },
+      "top": [0.2437, 0.9368],
+      "action": "perch"
+    },
+    {
+      "id": "plant",
+      "label": "盆栽",
+      "semantic": "PLANT",
+      "box": { "x": 0.2899, "y": 0.9572, "w": 0.0462, "h": 0.0428 },
+      "top": [0.3109, 0.9636],
+      "action": "rub"
+    },
+    {
+      "id": "wood-rail",
+      "label": "木扶手",
+      "semantic": "RAILING",
+      "box": { "x": 0.6975, "y": 0.7626, "w": 0.3025, "h": 0.2374 },
+      "top": [0.7563, 0.8424],
+      "action": "perch"
+    },
+    {
+      "id": "balcony",
+      "label": "二层栏杆",
+      "semantic": "RAILING",
+      "box": { "x": 0.0, "y": 0.1276, "w": 0.1239, "h": 0.2106 },
+      "top": [0.084, 0.2489],
+      "action": "perch"
+    }
+  ],
+  "floor": [
+    [0.3992, 0.7339],
+    [0.5672, 0.7339],
+    [0.6134, 0.8041],
+    [0.6555, 1.0],
+    [0.3529, 1.0],
+    [0.3803, 0.8296]
+  ],
+  "find": {
+    "meowFrom": [0.2353, 0.4722],
+    "pawprints": [
+      [0.4748, 0.9445],
+      [0.4496, 0.8934],
+      [0.4202, 0.8424],
+      [0.395, 0.7913],
+      [0.3697, 0.7211],
+      [0.3193, 0.6445],
+      [0.2731, 0.5935]
+    ]
+  }
+}

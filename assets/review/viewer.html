@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熊手之夜 · 资产查看</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfcac0; font: 13px system-ui, sans-serif; color: #222; }
+  #info { position: fixed; left: 12px; top: 10px; background: #fffe; padding: 8px 10px; border-radius: 6px; white-space: pre; max-width: calc(100vw - 40px); overflow: auto; }
+  #info .bad { color: #b00; font-weight: 600; }
+  #views { position: fixed; right: 12px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  button { font: inherit; padding: 4px 10px; }
+  #anims { position: fixed; left: 12px; bottom: 10px; right: 12px; display: flex; flex-direction: column; gap: 4px; }
+  #anims div { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  #anims b { width: 2.5em; font-weight: 600; }
+  #anims button.on { background: #333; color: #fff; }
+</style>
+<div id="info">加载中…</div>
+<div id="views">
+  <button data-v="front">正</button><button data-v="side">侧</button><button data-v="back">背</button>
+  <button data-v="three">3/4</button><button data-v="face">脸</button><button data-v="tail">尾</button>
+  <button id="wire">线框</button>
+</div>
+<div id="anims"></div>
+<script type="importmap">{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+// 用法：viewer.html?src=../models/cat.ukiyo-white.glb[,../hd/cat.ukiyo-white.glb]&kind=cat&v=three
+// 不挪模型：直接按文件里的原点摆在网格上，红点是原点，蓝箭头是 +Z（猫应该脸朝它）。
+// 多个 src 用逗号隔开，沿 X 排开对照。
+// assets/tools/review_page.py 会把 GLB 以 base64 嵌进 window.EMBED，生成可以直接双击打开 / 发布的单文件审阅页。
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const q = new URLSearchParams(location.search);
+const EMBED = window.EMBED || null;
+const srcs = EMBED ? EMBED.models.map(m => m.name) : (q.get("src") || "../models/cat.ukiyo-white.glb").split(",");
+const LIMIT = { cat: 20000, prop: 10000, scene: 30000 }[(EMBED && EMBED.kind) || q.get("kind") || "cat"];
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfcac0);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(1, 2, 1.5); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.005, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+const loader = new GLTFLoader();
+const roots = [];
+const mixers = [];
+const clock = new THREE.Clock();
+let size = 0.3, gap = 0, height = 0.3, depth = 0.3;
+const lines = [];
+for (const [i, src] of srcs.entries()) {
+  const g = await (EMBED ? loader.parseAsync(b64(EMBED.models[i].b64), "") : loader.loadAsync(src))
+    .catch(e => (lines.push(`${src} 加载失败：${e.message}`), null));
+  if (!g) continue;
+  const root = g.scene;
+  const box = new THREE.Box3().setFromObject(root), s = box.getSize(new THREE.Vector3());
+  let tris = 0; const tex = new Set();
+  root.traverse(o => { if (!o.isMesh) return;
+    const gi = o.geometry; tris += (gi.index ? gi.index.count : gi.attributes.position.count) / 3;
+    for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap"]) if (o.material[k]) tex.add(`${k} ${o.material[k].image.width}²`); });
+  const bigTex = [...tex].some(t => parseInt(t.split(" ")[1]) > 2048);
+  lines.push(`${src}\n  尺寸(m) 宽 ${s.x.toFixed(3)} 高 ${s.y.toFixed(3)} 长 ${s.z.toFixed(3)}  底 y=${box.min.y.toFixed(4)}  中心 x=${((box.min.x + box.max.x) / 2).toFixed(3)} z=${((box.min.z + box.max.z) / 2).toFixed(3)}\n  三角面 <span class="${tris > LIMIT ? "bad" : ""}">${Math.round(tris).toLocaleString()}</span> / ${LIMIT.toLocaleString()}   贴图 <span class="${bigTex ? "bad" : ""}">${[...tex].join("，") || "无"}</span>`);
+  roots.push({ root, s });
+  if (g.animations.length) {
+    const mx = new THREE.AnimationMixer(root);
+    // ?anim=walk,head-idle,tail-idle：每层一个，同时播放（猫的动作分身体 / 头 / 尾三层，见 tools/cat_actions.py）
+    const want = (q.get("anim") || g.animations[0].name).split(",");
+    const playing = g.animations.filter(a => want.includes(a.name));
+    playing.forEach(c => mx.clipAction(c).play());
+    mixers.push(mx);
+    window.__clips = g.animations.map(a => a.name);
+    window.__play = names => { mx.stopAllAction(); g.animations.filter(a => names.includes(a.name)).forEach(c => mx.clipAction(c).reset().play()); };
+    // Layer buttons: body / head / tail, one action per layer (layers defined in tools/cat_actions.py)
+    // Determine the layer from the bones the clip moves: has root → body; only tail2 → tail; otherwise head
+    const layerOf = n => { const c = g.animations.find(a => a.name === n); const bones = c.tracks.map(t => t.name.split(".")[0]);
+      return bones.includes("root") ? "body" : bones.every(b => b.startsWith("tail")) ? "tail" : "head"; };
+    const cur = {};
+    playing.forEach(c => cur[layerOf(c.name)] = c);
+    const box = document.getElementById("anims");
+    for (const [layer, label] of [["body", "身体"], ["head", "头"], ["tail", "尾"]]) {
+      const row = document.createElement("div");
+      row.innerHTML = `<b>${label}</b>`;
+      for (const c of g.animations.filter(a => layerOf(a.name) === layer)) {
+        const bt = document.createElement("button");
+        bt.textContent = c.name;
+        bt.className = cur[layer] === c ? "on" : "";
+        bt.onclick = () => {
+          if (cur[layer]) mx.clipAction(cur[layer]).stop();
+          cur[layer] = c; mx.clipAction(c).reset().play();
+          row.querySelectorAll("button").forEach(x => x.className = x === bt ? "on" : "");
+        };
+        row.append(bt);
+      }
+      box.append(row);
+    }
+    lines.push(`  动画 ${g.animations.map(a => a.name + (playing.includes(a) ? "▶" : "")).join("，")}`);
+  }
+  size = Math.max(size, s.x, s.y, s.z); height = Math.max(height, s.y); depth = Math.max(depth, s.z);
+}
+gap = size * 1.3;
+roots.forEach(({ root }, i) => {
+  root.position.x = (i - (roots.length - 1) / 2) * gap;
+  scene.add(root);
+  const o = new THREE.Mesh(new THREE.SphereGeometry(size * 0.012), new THREE.MeshBasicMaterial({ color: 0xd02020, depthTest: false }));
+  o.position.copy(root.position); o.renderOrder = 9; scene.add(o);
+  const ar = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), root.position, size * 0.7, 0x2050d0, size * 0.06, size * 0.03);
+  scene.add(ar);
+});
+const grid = new THREE.GridHelper(Math.max(1, gap * roots.length * 1.5), Math.max(10, Math.round(gap * roots.length * 15)), 0x8a8478, 0xaaa498);
+scene.add(grid);
+document.getElementById("info").innerHTML = lines.join("\n");
+
+const setView = v => {
+  const d = size * 2.4 + gap * (roots.length - 1) * 0.9;
+  const P = {
+    front: [[0, height * 0.5, d], [0, height * 0.45, 0]],
+    side: [[d, height * 0.5, 0], [0, height * 0.45, 0]],
+    back: [[0, height * 0.5, -d], [0, height * 0.45, 0]],
+    three: [[d * 0.7, height * 0.8, d * 0.7], [0, height * 0.4, 0]],
+    face: [[size * 0.15, height * 0.85, depth * 0.5 + size * 0.75], [0, height * 0.78, depth * 0.35]],
+    tail: [[size * 0.2, height * 0.8, -depth * 0.5 - size * 0.8], [0, height * 0.65, -depth * 0.4]],
+  }[v];
+  const off = (v === "face" || v === "tail") ? roots[0]?.root.position.x || 0 : 0;
+  camera.position.set(P[0][0] + off, P[0][1], P[0][2]); controls.target.set(P[1][0] + off, P[1][1], P[1][2]); controls.update();
+};
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
+let wire = false;
+document.getElementById("wire").onclick = () => { wire = !wire; roots.forEach(({ root }) => root.traverse(o => { if (o.isMesh) o.material.wireframe = wire; })); };
+setView(q.get("v") || (EMBED && EMBED.view) || "three");
+renderer.setAnimationLoop(() => { const dt = clock.getDelta(); mixers.forEach(m => m.update(dt)); renderer.render(scene, camera); });
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+window.__ready = true;
+</script>

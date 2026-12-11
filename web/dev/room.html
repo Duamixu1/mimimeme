@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>照片展厅调试</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 13px/1.45 system-ui, "PingFang SC", sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #wrap { position: relative; touch-action: none; cursor: grab; }
+  #wrap:active { cursor: grabbing; }
+  #wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ov { pointer-events: none; }
+  .panel { position: fixed; z-index: 2; background: rgba(12,12,14,.76); backdrop-filter: blur(6px); border: 1px solid #333; border-radius: 8px; padding: 8px; }
+  #ui { left: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: min(620px, calc(100vw - 40px)); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lbl { color: #999; font-size: 12px; min-width: 3em; }
+  button, select { background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; }
+  button:hover { border-color: #777; }
+  button[aria-pressed="true"] { background: #e8c27a; color: #111; border-color: #e8c27a; }
+  #stats { right: 10px; top: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre; max-width: calc(100vw - 40px); }
+  #toast { left: 50%; bottom: 24px; transform: translateX(-50%); font-size: 15px; display: none; border-color: #e8c27a; }
+  @media (max-width: 700px) { #stats { top: auto; bottom: 10px; font-size: 10px; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="wrap"><canvas id="ov"></canvas></div></div>
+<div id="ui" class="panel">
+  <div class="row">
+    <span class="lbl">房间</span>
+    <select id="roomSel">
+      <option value="tokyo-stair">东京 · 本馆大阶梯</option>
+      <option value="seoul-path">首尔 · 历史之路</option>
+      <option value="london-room4">伦敦 · 4 号厅埃及雕塑</option>
+      <option value="ny-engelhard">纽约 · 恩格尔哈德中庭</option>
+    </select>
+    <button id="fullBtn" aria-pressed="false" title="整张照片、不裁不晃，方便核对标注">全图</button>
+  </div>
+  <div class="row">
+    <span class="lbl">叠加</span>
+    <button id="ovBtn" aria-pressed="true">标注框</button>
+    <button id="gridBtn" aria-pressed="false">网格</button>
+    <button id="artBtn" aria-pressed="true">挂画</button>
+    <button id="swayBtn" aria-pressed="true">手持晃动</button>
+  </div>
+  <div class="row">
+    <span class="lbl">平移</span>
+    <button id="leftBtn">← 左看</button>
+    <button id="rightBtn">右看 →</button>
+    <span style="color:#999">（也可以在画面上拖拽）</span>
+  </div>
+  <div class="row">
+    <span class="lbl">找猫</span>
+    <button id="findBtn">开始找猫</button>
+    <button id="resetBtn">重置</button>
+  </div>
+</div>
+<div id="stats" class="panel">加载中…</div>
+<div id="toast" class="panel"></div>
+
+<script type="module">
+import { createPhotoRoom, ROOM_IDS } from '/src/tour/room.js';
+import { loadImage } from '/src/ar/canvas-utils.js';
+
+const $ = (s) => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const state = {
+  roomId: ROOM_IDS.includes(qs.get('room')) ? qs.get('room') : 'tokyo-stair',
+  full: qs.get('full') === '1',
+  overlay: qs.get('overlay') !== '0',
+  grid: qs.get('grid') === '1',
+  art: true,
+  sway: qs.get('sway') !== '0',
+};
+let room = null, cfg = null, unbind = null, building = 0;
+const wrap = $('#wrap'), ov = $('#ov');
+const SEM_COLOR = { HUMAN: '#ff7a7a', STATUE: '#ffd36e', CHAIR: '#7ad1ff', SOFA: '#7ad1ff', TABLE: '#a0e37a', PLANT: '#6fdc8c', LAMP: '#fff3a0', RAILING: '#c59bff', STAIRS: '#ffb36e', PILLAR: '#9fb4ff', WALL_ART: '#ff9ce0' };
+
+function press(id, v) { $(id).setAttribute('aria-pressed', String(!!v)); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => (el.style.display = 'none'), 3200); }
+
+async function build() {
+  const my = ++building;
+  unbind?.(); unbind = null;
+  room?.dispose(); room = null;
+  wrap.querySelectorAll('canvas.room').forEach((c) => c.remove());
+  cfg = await fetch(`/tour/rooms/${state.roomId}/room.json`).then((r) => r.json());
+  const ex = await fetch(`/exhibits/${cfg.exhibit}/exhibit.json`).then((r) => r.json()).catch(() => ({ id: cfg.exhibit }));
+  let opts = { width: 1280, height: 720, sway: state.sway && !state.full, showArt: state.art };
+  if (state.full) {
+    const img = await loadImage(`/tour/rooms/${state.roomId}/${cfg.photo || 'photo.jpg'}`);
+    opts = { ...opts, width: 1600, height: Math.round((1600 * img.naturalHeight) / img.naturalWidth), span: 1, pan: 0, sway: false };
+  }
+  const r = await createPhotoRoom(cfg, { ...ex, id: cfg.exhibit }, opts);
+  if (my !== building) { r.dispose(); return; }
+  room = r;
+  room.canvas.classList.add('room');
+  wrap.prepend(room.canvas);
+  layout();
+  unbind = room.bindPointer(wrap, { fit: 'contain' });
+  window.__room = room;
+  history.replaceState(null, '', `?room=${state.roomId}${state.full ? '&full=1' : ''}${state.grid ? '&grid=1' : ''}${state.overlay ? '' : '&overlay=0'}`);
+}
+
+function layout() {
+  if (!room) return;
+  const s = Math.min(innerWidth / room.width, innerHeight / room.height);
+  wrap.style.width = `${room.width * s}px`; wrap.style.height = `${room.height * s}px`;
+  ov.width = Math.round(room.width * s * devicePixelRatio); ov.height = Math.round(room.height * s * devicePixelRatio);
+}
+addEventListener('resize', layout);
+
+function drawOverlay() {
+  const g = ov.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, ov.width, ov.height);
+  if (!room) return;
+  const W = ov.width, H = ov.height, dpr = devicePixelRatio;
+  const P = (u, v) => { const [x, y] = room.project(u, v); return [x * W, y * H]; };
+  const N = ([x, y]) => [x * W, y * H];
+  g.lineWidth = 1.5 * dpr;
+  g.font = `${11 * dpr}px "PingFang SC", system-ui, sans-serif`;
+  if (state.grid) {
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20;
+      g.lineWidth = (i % 2 ? 0.6 : 1.2) * dpr;
+      let a = P(t, 0), b = P(t, 1); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+      a = P(0, t); b = P(1, t); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+      if (i % 2 === 0) { const p = P(t, 0.5); g.fillText(t.toFixed(1), p[0] + 3, p[1] - 3); const q = P(0.5, t); g.fillText(t.toFixed(1), q[0] + 3, q[1] - 3); }
+    }
+  }
+  if (!state.overlay) return;
+  g.lineWidth = 1.5 * dpr;
+  // 地面
+  if (room.floor) {
+    g.beginPath(); room.floor.forEach((p, i) => (i ? g.lineTo(...N(p)) : g.moveTo(...N(p)))); g.closePath();
+    g.fillStyle = 'rgba(80,200,255,0.12)'; g.fill(); g.strokeStyle = 'rgba(80,200,255,0.8)'; g.setLineDash([6 * dpr, 4 * dpr]); g.stroke(); g.setLineDash([]);
+  }
+  // 物体框 + 落脚点
+  for (const d of room.detections) {
+    if (d.semantic === 'FLOOR') continue;
+    const c = SEM_COLOR[d.semantic] || '#fff';
+    g.strokeStyle = c; g.fillStyle = c;
+    g.strokeRect(d.box.x * W, d.box.y * H, d.box.w * W, d.box.h * H);
+    const txt = `${d.label} · ${d.semantic} · ${d.action}`;
+    const tw = g.measureText(txt).width;
+    g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(d.box.x * W, d.box.y * H - 15 * dpr, tw + 8 * dpr, 15 * dpr);
+    g.fillStyle = c; g.fillText(txt, d.box.x * W + 4 * dpr, d.box.y * H - 4 * dpr);
+    const [tx, ty] = N(d.top);
+    g.beginPath(); g.arc(tx, ty, 5 * dpr, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#000'; g.lineWidth = 1 * dpr; g.stroke(); g.lineWidth = 1.5 * dpr;
+  }
+  // 作品 quad
+  if (cfg.art?.quad) {
+    g.strokeStyle = '#ff9ce0'; g.setLineDash([3 * dpr, 3 * dpr]);
+    g.beginPath(); cfg.art.quad.forEach(([u, v], i) => (i ? g.lineTo(...P(u, v)) : g.moveTo(...P(u, v)))); g.closePath(); g.stroke(); g.setLineDash([]);
+  }
+  if (room.artBox) {
+    const b = room.artBox; g.strokeStyle = '#ff4fc8'; g.lineWidth = 2 * dpr;
+    g.strokeRect(b.x * W, b.y * H, b.w * W, b.h * H);
+    g.fillStyle = '#ff4fc8'; g.fillText('artBox', b.x * W + 3 * dpr, (b.y + b.h) * H + 13 * dpr);
+  }
+  // 猫叫方向和爪印路径
+  const f = cfg.find || {};
+  if (f.pawprints?.length) {
+    g.strokeStyle = 'rgba(255,228,170,0.8)'; g.setLineDash([2 * dpr, 5 * dpr]); g.lineWidth = 2 * dpr;
+    g.beginPath(); f.pawprints.forEach(([u, v], i) => (i ? g.lineTo(...P(u, v)) : g.moveTo(...P(u, v)))); g.stroke(); g.setLineDash([]);
+    g.fillStyle = 'rgba(255,228,170,0.9)';
+    f.pawprints.forEach(([u, v]) => { const p = P(u, v); g.beginPath(); g.arc(p[0], p[1], 3 * dpr, 0, Math.PI * 2); g.fill(); });
+  }
+  if (f.meowFrom) {
+    const [x, y] = P(...f.meowFrom);
+    g.strokeStyle = '#ffe3a8'; g.lineWidth = 2 * dpr;
+    for (const r of [8, 14, 20]) { g.beginPath(); g.arc(x, y, r * dpr, -0.7, 0.7); g.stroke(); }
+    g.fillStyle = '#ffe3a8'; g.fillText('meowFrom', x + 24 * dpr, y + 4 * dpr);
+  }
+}
+
+let last = performance.now(), fps = 0, foundBy = '';
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
+  if (room) {
+    room.update(dt, now / 1000);
+    drawOverlay();
+    $('#stats').textContent = [
+      `${cfg.museum} · ${cfg.title}`,
+      `展品  ${room.exhibitId}${room.artMissing ? '（图缺）' : ''}`,
+      `画布  ${room.width}×${room.height}   ${fps.toFixed(0)} fps`,
+      `平移  ${room.panValue.toFixed(2)}`,
+      `检测  ${room.detections.length} 个（含地面）`,
+      `artBox ${room.artBox ? Object.values(room.artBox).map((v) => v.toFixed(3)).join(' ') : '—'}`,
+      `找猫  ${room.found ? '已找到（' + foundBy + '）' : '未找到'}`,
+      `署名  ${room.credit.text}`,
+    ].join('\n');
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+$('#roomSel').value = state.roomId;
+$('#roomSel').onchange = (e) => { state.roomId = e.target.value; build(); };
+$('#fullBtn').onclick = () => { state.full = !state.full; press('#fullBtn', state.full); build(); };
+$('#ovBtn').onclick = () => { state.overlay = !state.overlay; press('#ovBtn', state.overlay); };
+$('#gridBtn').onclick = () => { state.grid = !state.grid; press('#gridBtn', state.grid); };
+$('#artBtn').onclick = () => { state.art = !state.art; press('#artBtn', state.art); room?.setArtVisible(state.art); };
+$('#swayBtn').onclick = () => { state.sway = !state.sway; press('#swayBtn', state.sway); room?.setSway(state.sway); };
+$('#leftBtn').onclick = () => room?.pan(-0.25);
+$('#rightBtn').onclick = () => room?.pan(0.25);
+$('#findBtn').onclick = () => {
+  room?.startFind({
+    onFound: ({ by }) => { foundBy = by === 'tap' ? '点到' : '看到'; toast(`找到了！${foundBy}作品 · ${cfg.exhibit}`); },
+  });
+  toast('听，猫在叫……顺着爪印找');
+};
+$('#resetBtn').onclick = () => build();
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') room?.pan(-0.1); if (e.key === 'ArrowRight') room?.pan(0.1); });
+press('#fullBtn', state.full); press('#ovBtn', state.overlay); press('#gridBtn', state.grid);
+// H 键或 ?ui=0 隐藏面板（截图核对标注用）
+const showUi = (v) => { $('#ui').style.display = $('#stats').style.display = v ? '' : 'none'; };
+if (qs.get('ui') === '0') showUi(false);
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') showUi($('#ui').style.display === 'none'); });
+build();
+</script>
+</body>
+</html>
