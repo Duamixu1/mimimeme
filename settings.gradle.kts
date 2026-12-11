@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "KumadeNight"
 include(":app")
+// 头显应用的源码放在 pico/app；Gradle 工程根放在仓库根，满足 Vibe Lab 云打包「工程根 = 仓库根」的要求
+project(":app").projectDir = file("pico/app")

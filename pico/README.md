@@ -23,16 +23,19 @@ SDK 能力、权限、模拟器边界，以及和总纲冲突的地方，写在 
 
 ## 构建
 
-需要 JDK 21。Android Studio 自带的 JBR 是 25，Gradle 8.10 跑不起来。还需要 Android SDK（compileSdk 35）。
+**Gradle 工程根在仓库根目录**（`settings.gradle.kts`、`gradlew` 都在 `huozhan/` 下），app 模块的源码在 `pico/app`。这是 Vibe Lab 云打包的要求：工程根必须是仓库根；Gradle wrapper 8.13、AGP 8.13.x；云端用 JDK 17 构建，项目的 Java/Kotlin target 不能超过 17（我们是 11）；`./gradlew assembleRelease` 要产出唯一一个 release APK，不配签名（平台统一签）。详见 [Vibe Lab 提交要求](https://developer.picoxr.com/document/distribute/pico-vibelab-requirements/)。
+
+本机用 JDK 17–23 都行（Gradle 8.13 不支持在 JDK 25 上运行，Android Studio 自带的 JBR 25 不能用）。还需要 Android SDK（compileSdk 35）。
 
 ```bash
-cd pico
+cd huozhan            # 仓库根
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-./gradlew :app:assembleDebug          # 产物 app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:testDebugUnitTest      # 状态机（正式稿 + 占位稿）和手势识别的单元测试（24 个）
+./gradlew :app:assembleDebug          # 产物 pico/app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest      # 状态机（正式稿 + 占位稿）和手势识别的单元测试
+./gradlew assembleRelease             # 和云打包一样的命令，产物 pico/app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-`local.properties` 里写 `sdk.dir=…`，这个文件不进仓库。也可以直接用 Android Studio 打开 `pico/`。
+`local.properties` 里写 `sdk.dir=…`（放在仓库根），这个文件不进仓库；也可以只设环境变量 `ANDROID_HOME`。用 Android Studio 时打开仓库根目录。
 
 ## 在模拟器上跑
 

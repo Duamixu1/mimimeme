@@ -9,12 +9,12 @@ plugins {
 // - 模型：assets/models/<槽位>.glb（资产会话）→ assets/models/；缺的槽位用占位几何体
 // - 声音：assets/sfx/<id>.(ogg|mp3|wav) → assets/sfx/；缺的静音
 val generatedAssets = layout.buildDirectory.dir("generated/kumadeAssets")
-val formalScript = rootProject.file("../docs/剧本/script.json")
+val formalScript = rootProject.file("docs/剧本/script.json")
 val syncKumadeAssets by tasks.registering(Sync::class) {
     into(generatedAssets)
     if (formalScript.isFile) from(formalScript) else from(file("src/placeholder")) { include("script.json") }
-    from(rootProject.file("../assets/models")) { include("*.glb"); into("models") }
-    from(rootProject.file("../assets/sfx")) { include("*.ogg", "*.mp3", "*.wav"); into("sfx") }
+    from(rootProject.file("assets/models")) { include("*.glb"); into("models") }
+    from(rootProject.file("assets/sfx")) { include("*.ogg", "*.mp3", "*.wav"); into("sfx") }
 }
 
 android {

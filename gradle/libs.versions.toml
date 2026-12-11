@@ -1,7 +1,7 @@
 # Versions follow the official sample PICO-Spatial-SDK-Sample-WelcomeSpace (Spatial SDK BOM 6.2.8).
 [versions]
 spatialBom = "6.2.8"
-agp = "8.8.0"
+agp = "8.13.2"
 kotlin = "2.0.0"
 coreKtx = "1.13.0"
 junit = "4.13.2"

@@ -12,3 +12,13 @@ assets/props/*/model.glb
 web/public/tour/cat-sheets/out/*/model.glb
 # 临时审阅用的拷贝（看完就删）
 web/public/models/_review/
+
+# Android / Gradle（工程根在仓库根，app 在 pico/app）
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
