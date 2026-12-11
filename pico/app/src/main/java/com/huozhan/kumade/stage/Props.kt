@@ -38,6 +38,8 @@ class StationProps(val id: String, val group: Entity) {
     var reachAboveHead = false
     val tracePaths = mutableListOf<TracePath>()
     var glass: OBox? = null
+    /** 只有江户站有：挂在墙上的原作 = 通往画里的门。 */
+    var portal: EdoPortal? = null
 
     /** 剧本动作 station:<action> 开始。 */
     var onAction: (String, StageScene) -> Unit = { _, _ -> }
@@ -168,7 +170,10 @@ object Props {
     fun edo(slots: ModelSlots, time: String, id: String = "edo", home: Boolean = false): StationProps {
         val g = Geo.group("station.$id")
         val p = StationProps(id, g)
-        p.standOff = 0.8f
+        p.standOff = if (home) 0.8f else 0.95f
+        // 江户站：屋子装进画框后面的 Portal 世界里；结尾回家那站照旧直接摆在面前
+        val portal = if (home) null else EdoPortal(slots, g)
+        val room = portal?.world ?: g
         val win = Geo.group("edo.window")
         val winModel = slots.load("edo.lattice-window", 1.9f)
         if (winModel != null) win.add(winModel) else {
@@ -186,21 +191,32 @@ object Props {
             for (i in 0..5) win.add(Geo.box("lattice.v$i", Vec3(0.014f, 0.82f, 0.02f), WOOD).at(Vec3(-0.5f + i * 0.09f, 1.36f, -0.05f)))
             for (j in 0..2) win.add(Geo.box("lattice.h$j", Vec3(0.47f, 0.014f, 0.02f), WOOD).at(Vec3(-0.27f, 1.05f + j * 0.3f, -0.05f)))
         }
-        g.addChild(win)
+        room.addChild(win)
+        if (portal != null) {
+            // 门里斜着看也是屋子：窗两边、上面补上灰泥墙和天井（否则侧看露出门后的纯黑）
+            room.add(
+                Geo.box("room.wallL", Vec3(1.6f, 2.8f, 0.04f), PLASTER).at(Vec3(-1.75f, 1.4f, -0.08f)),
+                Geo.box("room.wallR", Vec3(1.6f, 2.8f, 0.04f), PLASTER).at(Vec3(1.75f, 1.4f, -0.08f)),
+                Geo.box("room.lintel", Vec3(5.2f, 0.9f, 0.04f), PLASTER).at(Vec3(0f, 2.45f, -0.08f)),
+                Geo.box("room.ceiling", Vec3(5.2f, 0.04f, 1.2f), WOOD).at(Vec3(0f, 2.4f, 0.5f)),
+                Geo.box("room.tatami", Vec3(5.2f, 0.04f, 1.2f), rgb(0x8C8A55)).at(Vec3(0f, 0.0f, 0.5f)),
+            )
+        }
         // 窗外：田圃、富士、去酉之市的人
-        g.add(
-            Geo.box("view.sky", Vec3(2.8f, 1.7f, 0.02f), sky(time)).at(Vec3(0f, 1.5f, -1.6f)),
-            Geo.box("view.field", Vec3(2.8f, 0.4f, 0.02f), rgb(0x6B7040)).at(Vec3(0f, 0.85f, -1.55f)),
+        room.add(
+            Geo.box("view.sky", Vec3(4.4f, 3.4f, 0.02f), sky(time)).at(Vec3(0f, 1.9f, -1.62f)),
+            Geo.box("view.field", Vec3(4.4f, 0.4f, 0.02f), rgb(0x6B7040)).at(Vec3(0f, 0.85f, -1.55f)),
             Geo.cone("view.fuji", 0.5f, 0.42f, rgb(0x6F7FA0)).at(Vec3(0.55f, 1.2f, -1.58f)),
             Geo.cone("view.fujicap", 0.14f, 0.12f, rgb(0xF2F2F2)).at(Vec3(0.55f, 1.38f, -1.57f)),
         )
         val walkers = if (home) 4 else 12 // 早上路上的人少了
-        for (i in 0 until walkers) g.add(Geo.sphere("view.walker$i", 0.018f, rgb(0x2B2420)).at(Vec3(-1.1f + i * 0.13f, 1.0f + 0.02f * sin(i * 1.3f), -1.52f)))
-        g.add(
+        for (i in 0 until walkers) room.add(Geo.sphere("view.walker$i", 0.018f, rgb(0x2B2420)).at(Vec3(-1.1f + i * 0.13f, 1.0f + 0.02f * sin(i * 1.3f), -1.52f)))
+        room.add(
             Geo.cylinder("sill.bowl", 0.045f, 0.05f, rgb(0x2F4F6F)).at(Vec3(-0.38f, 0.973f, 0.14f)),
             Geo.box("sill.towel", Vec3(0.18f, 0.012f, 0.08f), rgb(0xEDE6D6)).at(Vec3(-0.18f, 0.956f, 0.16f)),
         )
-        val kumadeWall = Vec3(-0.9f, 0.95f, 0.04f)
+        // 江户站的熊手挂在观众房间的墙上、画框左边（门外）；回家那站挂在窗边
+        val kumadeWall = if (home) Vec3(-0.9f, 0.95f, 0.04f) else Vec3(-0.78f, 0.95f, EdoPortal.Z - 0.02f)
         val kumadeHigh = Vec3(-0.21f, 1.83f, 0.08f)
         val kumade = kumade(p, slots).at(kumadeWall)
         g.addChild(kumade)
@@ -233,7 +249,13 @@ object Props {
             }
         } else {
             // 伸手区域：窗口右半边，从窗面前 30 cm 到窗外 20 cm（手离头水平伸出 ≥ 0.45 m 才算）
-            p.reachZone = OBox(Vec3(0.15f, 1.35f, 0.05f), Vec3(1f, 0f, 0f), Vec3(0f, 1f, 0f), Vec3(0f, 0f, 1f), halfW = 0.45f, halfH = 0.42f, halfD = 0.25f)
+            // 江户站是「把手伸进画里」：画心前后各 30 cm
+            p.reachZone = OBox(Vec3(0f, EdoPortal.CY - 0.05f, EdoPortal.Z), Vec3(1f, 0f, 0f), Vec3(0f, 1f, 0f), Vec3(0f, 0f, 1f), halfW = 0.42f, halfH = 0.5f, halfD = 0.3f)
+            portal!!
+            p.portal = portal
+            p.reset = { portal.setOpen(0f) }
+            p.onAction = { a, _ -> if (a == "portal-open") portal.setOpen(0f) }
+            p.animate = { a, t, _, _ -> if (a == "portal-open") portal.setOpen(((t - 3f) / 3f).coerceIn(0f, 1f)) }
         }
         finish(p)
         return p

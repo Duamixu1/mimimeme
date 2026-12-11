@@ -161,6 +161,7 @@
           "anim": "cat:rub-hand",
           "sfx": "purr",
           "next": "edo-12",
+          "hold": 5,
           "cue": "白猫用头蹭观众的手。有猫爪手环时，手环跟着呼噜声震。"
         },
         {

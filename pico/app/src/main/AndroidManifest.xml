@@ -3,7 +3,7 @@
 
     <!-- 手部追踪：6.2.8 起必须在运行时授权（展签窗「开始」时申请），只在 Full Space 有数据 -->
     <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
-    <!-- 预留：平面检测 / 空间网格（贴实物布景时用），同样是运行时权限 -->
+    <!-- 平面检测（找墙上的画 WALL_ART、猫跳上的桌面 TABLE）/ 空间网格，同样是运行时权限 -->
     <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
 
     <application

@@ -13,8 +13,14 @@ val formalScript = rootProject.file("docs/剧本/script.json")
 val syncKumadeAssets by tasks.registering(Sync::class) {
     into(generatedAssets)
     if (formalScript.isFile) from(formalScript) else from(file("src/placeholder")) { include("script.json") }
-    from(rootProject.file("assets/models")) { include("*.glb"); into("models") }
+    from(rootProject.file("assets/models")) { include("*.glb", "*.actions.json"); into("models") }
     from(rootProject.file("assets/sfx")) { include("*.ogg", "*.mp3", "*.wav"); into("sfx") }
+    // 原作图（各馆开放图像，许可见 web/public/exhibits/<id>/exhibit.json）：画框里先显示原作，再打开传送门
+    from(rootProject.file("web/public/exhibits")) {
+        include("*/art.jpg")
+        eachFile { path = "art/${file.parentFile.name}.jpg" }
+        includeEmptyDirs = false
+    }
 }
 
 android {

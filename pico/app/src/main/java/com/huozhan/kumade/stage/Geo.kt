@@ -7,6 +7,7 @@ import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.EulerAngles
@@ -46,6 +47,29 @@ object Geo {
 
     fun cone(name: String, height: Float, r: Float, color: Color4) =
         model(name, mesh("cone$height,$r") { MeshResource.createCone(height, r) }, color)
+
+    /**
+     * 贴图平面（w × h 米，竖直、正面朝 +Z）。材质不进缓存：每张画单独一份，透明度可以单独动画（淡出原作）。
+     * 返回实体和它的材质，调用方改 [UnlitMaterial.setOpacity] 做淡入淡出。
+     */
+    fun picture(name: String, w: Float, h: Float, texture: TextureResource?, fallback: Color4): Pair<Entity, UnlitMaterial> {
+        val m = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
+            setBaseColor(if (texture != null) Color4(1f, 1f, 1f, 1f) else fallback)
+            texture?.let { setBaseColorTexture(it) }
+            setOpacity(1f)
+        }
+        val e = ModelEntity(mesh("plane$w,$h") { MeshResource.createPlane(w, h, 0f) }, m).apply {
+            setName(name)
+            if (!components.has(TransformComponent::class.java)) components.set(TransformComponent())
+        }
+        // createPlane 的朝向由 PLANE_EULER 校正（模拟器实测后定）
+        val holder = group("$name.holder")
+        holder.addChild(e.at(Vec3.ZERO, PLANE_EULER))
+        return holder to m
+    }
+
+    /** createPlane 生成的平面默认朝向 → 竖直朝 +Z 需要的旋转。 */
+    var PLANE_EULER = Vec3(0f, 0f, 0f)
 
     private fun model(name: String, mesh: MeshResource, color: Color4, opacity: Float = 1f): Entity =
         ModelEntity(mesh, mat(color, opacity)).apply {

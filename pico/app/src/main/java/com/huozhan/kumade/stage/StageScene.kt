@@ -33,6 +33,8 @@ class StageScene(private val slots: ModelSlots) {
     val root = Geo.group("root")
     private val stations = linkedMapOf<String, StationProps>()
     private lateinit var guide: Entity
+    /** 白猫的骨骼动画；GLB 没片段时为 null，只用整体平移旋转演。 */
+    private var cat: CatAnimator? = null
     private var bubble: Entity? = null
     private var hud: Entity? = null
     private val handMarkers = mutableListOf<Entity>()
@@ -49,6 +51,9 @@ class StageScene(private val slots: ModelSlots) {
     suspend fun build(stationIds: List<String>, times: Map<String, String>) {
         slots.preload()
         guide = Props.cat("cat.white-guide", rgb(0xF4F1EA), rgb(0xE8B4A8), slots, "cat.ukiyo-white")
+        if (slots.has("cat.ukiyo-white")) cat = CatAnimator.attach(slots.context, "cat.ukiyo-white", guide)
+        // 猫的叫声、呼噜、落地、穿画框，都从猫身上发出（空间音效）；其余音效照旧立体声
+        com.huozhan.kumade.audio.AudioCues.spatial = { id -> id in CAT_SOUNDS && Fx.soundAt(guide, id) }
         for (id in stationIds) {
             kotlinx.coroutines.yield()
             val time = times[id] ?: "night"
@@ -86,14 +91,19 @@ class StageScene(private val slots: ModelSlots) {
             animBeat = ui.beatId
             TourStore.animOf(ui.beatId)?.let { animId ->
                 val spec = AnimMap.spec(animId)
+                val moving = spec?.target == AnimMap.Target.GUIDE && spec.action in MOVES
+                // 姿态类动作有骨骼片段就只放片段（转头、甩尾巴）；走动类动作自己挑片段
+                val clipped = !moving && animId.startsWith("cat:") && cat?.playScript(animId) == true
                 when (spec?.target) {
-                    AnimMap.Target.GUIDE -> guideDo(spec.action, t.toFloat())
+                    AnimMap.Target.GUIDE -> if (!(clipped && spec.action in POSE_ONLY)) guideDo(spec.action, t.toFloat())
                     AnimMap.Target.STATION -> { stationAction = spec.action; stationActionStart = t; st.onAction(spec.action, this) }
                     else -> {}
                 }
             }
         }
         st.idle(t.toFloat())
+        cat?.update(t.toFloat())
+        Fx.update(t.toFloat())
         stationAction?.let { st.animate(it, (t - stationActionStart).toFloat(), this, frame) }
         guideUpdate(t.toFloat())
 
@@ -154,13 +164,17 @@ class StageScene(private val slots: ModelSlots) {
         st.group.enabled = true
         currentId = id
         animBeat = null; stationAction = null; guideAction = null
-        guide.setParent(st.group)
+        stations.values.forEach { it.portal?.release(guide) }
+        st.portal?.adopt(guide) ?: guide.setParent(st.group)
         sitGuide(st)
         lastTraceIndex = -2
         place(st, head)
     }
 
-    private fun sitGuide(st: StationProps) = guide.at(st.guideSpot, Vec3(0f, st.guideYaw, 0f), Vec3(1f, 1f, 1f))
+    private fun sitGuide(st: StationProps) {
+        guide.at(st.guideSpot, Vec3(0f, st.guideYaw, 0f), Vec3(1f, 1f, 1f))
+        cat?.rest("sit")
+    }
 
     private fun place(st: StationProps, head: HeadPose?) {
         val extra = TourStore.viewExtra
@@ -170,6 +184,23 @@ class StageScene(private val slots: ModelSlots) {
             val p = head.position.horizontal() + f * (st.standOff + extra)
             Vec3(p.x, floorY, p.z) to Math.toDegrees(atan2(-f.x, -f.z).toDouble()).toFloat()
         } else Vec3(0f, 0f, -(st.standOff + extra)) to 0f
+        // 江户站：观众墙上有画（语义平面 WALL_ART）就把画框贴上去，门开在观众自己的墙上
+        val art = if (st.portal != null && head != null && extra == 0f) Planes.hangSpot(head) else null
+        if (st.portal != null) TourStore.log("江户挂画：平面 ${Planes.summary()} → ${art?.label ?: "没找到，摆在面前"}")
+        if (st.portal != null && art == null && head != null && TourStore.debug.value) TourStore.log("墙：${Planes.describeWalls(head)}")
+        if (art != null) {
+            val n = art.normal
+            val frameAt = art.center + n * 0.03f
+            val o = frameAt - n * EdoPortal.Z
+            val floorY = if (head!!.position.y > 0.8f) 0f else head.position.y - 1.55f
+            val artYaw = Math.toDegrees(atan2(n.x, n.z).toDouble()).toFloat()
+            st.group.at(Vec3(o.x, floorY, o.z), Vec3(0f, artYaw, 0f))
+            val fwd = toWorld(st.group, Vec3(0f, 0f, 1f)) - toWorld(st.group, Vec3.ZERO)
+            if ((fwd dot n) < 0f) st.group.at(Vec3(o.x, floorY, o.z), Vec3(0f, -artYaw, 0f))
+            TourStore.log("摆放 ${st.id}：挂到${if (art.label == "WALL") "正前方的墙" else "墙上的画"} ${art.center}（${"%.2f".format(art.width)}×${"%.2f".format(art.height)} m），法线 $n")
+            lastTraceIndex = -2
+            return
+        }
         st.group.at(pos, Vec3(0f, yaw, 0f))
         // 核对引擎的旋转方向和这里的约定一致；反了就取反
         val fwd = toWorld(st.group, Vec3(0f, 0f, -1f)) - toWorld(st.group, Vec3.ZERO)
@@ -207,16 +238,35 @@ class StageScene(private val slots: ModelSlots) {
     private var guideStart = 0f
     private var guideFrom = Vec3.ZERO
 
+    private var guideLead = 0f
+    private var guideYawFrom = 0f
+    private var crossedOut = false
+
     private fun guideDo(action: String, t: Float) {
         val st = stations[currentId] ?: return
         if (action == "sit") { guideAction = null; sitGuide(st); return }
-        guideAction = action; guideStart = t; guideFrom = guide.pos
+        // 江户站门开着时，「蹭手」= 从画里走出来，站到画框下的木台上再蹭
+        val a = if (action == "rub-hand" && st.portal?.isOpen == true) "cross-out" else action
+        guideAction = a; guideStart = t; guideFrom = guide.pos; guideYawFrom = yawIn(guide, st.group)
+        guideLead = 0f; crossedOut = false
+        cat?.let { c ->
+            val sitting = c.pose == "sit"
+            when (a) {
+                "approach", "walk-to-you", "cross-out" -> { guideLead = if (sitting) 0.9f else 0f; c.play("walk") }
+                "rub-hand" -> c.playScript("cat:rub-hand")
+                "jump" -> c.playScript("cat:jump-frame")
+                "land" -> c.play("land")
+                "hop-loop" -> {}
+                else -> {}
+            }
+        }
     }
 
     private fun guideUpdate(t: Float) {
         val st = stations[currentId] ?: return
-        val a = guideAction ?: run { guide.scale(Vec3(1f, 1f + 0.015f * sin(t * 2.4f), 1f)); return }
-        val dt = t - guideStart
+        val a = guideAction ?: run { if (cat == null) guide.scale(Vec3(1f, 1f + 0.015f * sin(t * 2.4f), 1f)); return }
+        // 坐着要走：先等「站起来」片段放完再挪
+        val dt = (t - guideStart - guideLead).coerceAtLeast(0f)
         val k = min(1f, dt / 1.2f)
         val bump = sin(k * PI.toFloat())
         val yaw = st.guideYaw
@@ -243,13 +293,30 @@ class StageScene(private val slots: ModelSlots) {
                 guide.pos = guideFrom + Vec3(0f, if (near < 0.12f) 0.06f * (1 - near / 0.12f) else 0f, 0f)
                 done = dt > 4.6f
             }
-            "approach" -> guide.pos = guideFrom + towardVisitor * (0.25f * k)
+            "approach" -> {
+                // 江户站门里：只走到窗台边（门面后面），手伸进来才出来
+                val dist = if (st.portal != null) 0.1f else 0.25f
+                guide.pos = guideFrom + towardVisitor * (dist * k)
+                if (k >= 1f) cat?.rest()
+            }
+            "cross-out" -> {
+                // 转身朝观众，沿弧线从窗台走过门面、落到画框下沿的木台；到了再蹭手
+                val dur = 2.2f
+                val m = min(1f, dt / dur)
+                val e = m * m * (3 - 2 * m)
+                val to = EdoPortal.LEDGE_TOP
+                guide.pos = guideFrom + (to - guideFrom) * e + Vec3(0f, 0.07f * sin(e * PI.toFloat()), 0f)
+                guide.euler(0f, guideYawFrom + shortestTo(guideYawFrom, 0f) * min(1f, dt / 0.6f), 0f)
+                if (m >= 1f && !crossedOut) { crossedOut = true; cat?.playScript("cat:rub-hand"); Fx.inkBurst(st.group, to + Vec3(0f, 0.02f, 0f), t); Fx.soundAt(guide, "ink-splash") }
+                done = dt >= dur + 3.2f
+            }
             "rub-hand" -> {
                 guide.pos = guideFrom + towardVisitor * (0.18f * min(1f, dt / 0.6f))
                 guide.euler(0f, yaw + 14f * sin(dt * 7f), 0f); done = dt >= 2.5f
             }
             "jump" -> {
-                // 跳进下一张画：弧线往后、缩小
+                // 跳进下一张画：弧线往后、缩小（江户站先转身朝画里，再跳回门里）
+                if (st.portal != null) guide.euler(0f, guideYawFrom + shortestTo(guideYawFrom, 180f) * min(1f, dt / 0.35f), 0f)
                 guide.pos = guideFrom + Vec3(0f, 0.25f * bump, -0.6f * k); guide.scale(1f - 0.8f * k); done = false
             }
             "land" -> {
@@ -268,6 +335,21 @@ class StageScene(private val slots: ModelSlots) {
             guideAction = null
             if (a == "stretch" || a == "land") guide.scale(1f)
         }
+    }
+
+    /** 实体在 [ref] 里的朝向角（度，绕 Y；+Z 为 0）。不读欧拉角：180° 读回来可能变成 (180, 0, 180)。 */
+    private fun yawIn(e: Entity, ref: Entity): Float {
+        val o = e.convertPositionTo(Vector3(0f, 0f, 0f), ref)
+        val f = e.convertPositionTo(Vector3(0f, 0f, 1f), ref)
+        return Math.toDegrees(atan2((f.x - o.x).toDouble(), (f.z - o.z).toDouble())).toFloat()
+    }
+
+    companion object {
+        /** 走动类：位置由程序挪，片段由 guideDo 挑。 */
+        val CAT_SOUNDS = setOf("purr", "meow", "cat-land", "frame-pass")
+        val MOVES = setOf("approach", "rub-hand", "jump", "land", "walk-to-you", "hop-loop")
+        /** 姿态类：有骨骼片段时不再整体转动（否则头转两次）。 */
+        val POSE_ONLY = setOf("wiggle", "turn-to-visitor", "look-side", "look-down", "look-up", "look-around", "stretch", "hop")
     }
 
     private fun shortestTo(from: Float, to: Float): Float {

@@ -35,8 +35,12 @@ object AudioCues {
 
     fun has(id: String) = id in files
 
+    /** 舞台接管的音效（从猫身上发出的空间声）：返回 true 就不再放这份立体声。 */
+    var spatial: ((String) -> Boolean)? = null
+
     fun sfx(id: String?) {
         id ?: return
+        if (spatial?.invoke(id) == true) return
         val sid = loaded[id]
         if (sid == null) { if (missingLogged.add(id)) TourStore.log("（静音）$id"); return }
         pool?.play(sid, 1f, 1f, 1, 0, 1f)

@@ -38,6 +38,8 @@ import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 
 const val HAND_TRACKING_PERMISSION = "com.picovr.permission.HAND_TRACKING"
+/** 平面检测（语义标签 WALL_ART / TABLE …）和空间网格都要这个运行时权限。 */
+const val SPATIAL_DATA_PERMISSION = "com.picovr.permission.SPATIAL_DATA"
 
 /** 展签窗：当前站、作品信息、这一句台词；「调试」页是手势识别结果和模拟按钮。 */
 @Composable
@@ -50,15 +52,20 @@ fun LabelWindow(modifier: Modifier = Modifier) {
     var mixed by remember { mutableStateOf(true) }
 
     val permLauncher = runCatching {
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-            TourStore.log("手部追踪权限：${if (ok) "已授权" else "被拒绝（手势改用调试按钮）"}")
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+            res.forEach { (p, ok) ->
+                val what = if (p == HAND_TRACKING_PERMISSION) "手部追踪" else "空间数据（找墙上的画、桌面）"
+                val fallback = if (p == HAND_TRACKING_PERMISSION) "手势改用调试按钮" else "画框和猫落点改用默认位置"
+                TourStore.log("$what 权限：${if (ok) "已授权" else "被拒绝（$fallback）"}")
+            }
         }
     }.getOrNull()
 
     fun openNight() {
-        val granted = ContextCompat.checkSelfPermission(context, HAND_TRACKING_PERMISSION) == PackageManager.PERMISSION_GRANTED
-        if (!granted) runCatching { permLauncher?.launch(HAND_TRACKING_PERMISSION) }
-            .onFailure { TourStore.log("申请手部追踪权限失败：${it.message}") }
+        val missing = listOf(HAND_TRACKING_PERMISSION, SPATIAL_DATA_PERMISSION)
+            .filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) runCatching { permLauncher?.launch(missing.toTypedArray()) }
+            .onFailure { TourStore.log("申请权限失败：${it.message}") }
         NightLauncher.open(context.applicationContext, mixed)
     }
 

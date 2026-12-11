@@ -1,7 +1,10 @@
 package com.huozhan.kumade.stage
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import com.huozhan.kumade.tour.TourStore
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelFormat
 import com.pico.spatial.core.ecs.TransformComponent
@@ -14,7 +17,7 @@ import com.pico.spatial.core.math.Vector3
  * 约定（同 docs/Tripo资产清单.md）：面朝 +Z，原点在底面中心，单位米。
  * 这里再按 [targetHeight] 等比缩放，防止 Tripo 单位不准。
  */
-class ModelSlots(private val context: Context) {
+class ModelSlots(val context: Context) {
     private val available: Set<String> =
         runCatching { context.assets.list("models")?.filter { it.endsWith(".glb") }?.map { it.removeSuffix(".glb") }?.toSet() }
             .getOrNull() ?: emptySet()
@@ -24,6 +27,25 @@ class ModelSlots(private val context: Context) {
     }
 
     fun has(slot: String) = slot in available
+
+    private val textures = mutableMapOf<String, TextureResource?>()
+
+    /** APK assets 里的一张图 → 贴图（缓存）。没有或解码失败返回 null，调用方用纯色代替。 */
+    fun texture(path: String, maxSide: Int = 2048): TextureResource? = textures.getOrPut(path) {
+        try {
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, opts) }
+            var sample = 1
+            while (maxOf(opts.outWidth, opts.outHeight) / sample > maxSide) sample *= 2
+            val bmp = context.assets.open(path).use {
+                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 })
+            } ?: return@getOrPut null
+            TextureResource.create(bmp)
+        } catch (e: Exception) {
+            TourStore.log("贴图 $path 加载失败：${e.message}")
+            null
+        }
+    }
 
     /** 每个槽位只真正加载一次（异步、不卡主线程），之后用 clone 复用：首尔两只虎斑、结尾画框里的猫都共用。 */
     private val prototypes = mutableMapOf<String, Entity>()

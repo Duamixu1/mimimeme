@@ -48,8 +48,10 @@ fun NightStage() {
         TourStore.updateTracking { it.copy(stageOpen = true) }
         TourStore.log("Stage 打开")
         hands.start()
+        Planes.start(scope)
         onDispose {
             hands.stop()
+            Planes.stop()
             TourStore.updateTracking { it.copy(stageOpen = false) }
             TourStore.log("Stage 关闭")
         }
