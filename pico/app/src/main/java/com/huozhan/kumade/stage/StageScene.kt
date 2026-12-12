@@ -19,6 +19,7 @@ import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -37,6 +38,13 @@ class StageScene(private val slots: ModelSlots) {
     private var cat: CatAnimator? = null
     private var bubble: Entity? = null
     private var hud: Entity? = null
+    /** 舞台里的小菜单（展签 / 熊手 / 离开 / 挂上），代替收起来的两个窗口。 */
+    private var menu: Entity? = null
+    private lateinit var cues: Cues
+    /** 气泡当前位置（站内），每帧往目标位置靠一点，免得跳。 */
+    private var bubbleAt: Vec3? = null
+    private var speakerSide = 0
+    private var lastHead: HeadPose? = null
     private val handMarkers = mutableListOf<Entity>()
 
     private var currentId: String? = null
@@ -49,6 +57,7 @@ class StageScene(private val slots: ModelSlots) {
 
     /** 搭五站布景。每搭完一站让出一次主线程，免得 Stage 打开时卡住输入（ANR）。 */
     suspend fun build(stationIds: List<String>, times: Map<String, String>) {
+        Geo.reset(); Fx.reset()
         slots.preload()
         guide = Props.cat("cat.white-guide", rgb(0xF4F1EA), rgb(0xE8B4A8), slots, "cat.ukiyo-white")
         if (slots.has("cat.ukiyo-white")) cat = CatAnimator.attach(slots.context, "cat.ukiyo-white", guide)
@@ -69,6 +78,7 @@ class StageScene(private val slots: ModelSlots) {
             root.addChild(p.group)
             stations[id] = p
         }
+        cues = Cues(this)
         repeat(4) { i ->
             handMarkers += Geo.sphere("debug.hand$i", if (i % 2 == 0) 0.018f else 0.010f, if (i % 2 == 0) rgb(0x39D98A) else rgb(0xFFD84D)).also {
                 it.enabled = false; root.addChild(it)
@@ -76,15 +86,19 @@ class StageScene(private val slots: ModelSlots) {
         }
     }
 
-    fun attachPanels(bubbleEntity: Entity?, hudEntity: Entity?) {
+    fun attachPanels(bubbleEntity: Entity?, hudEntity: Entity?, menuEntity: Entity?) {
         bubble = bubbleEntity
         hud = hudEntity
+        menu = menuEntity
+        stations[currentId]?.let { placeMenu(it, lastHead) }
     }
 
     fun update(ui: TourUi, t: Double, head: HeadPose?, frame: HandFrame?, debug: Boolean, traceProgress: Float) {
         val id = if (ui.started) ui.stationId else stations.keys.firstOrNull() ?: return
         val st = stations[id] ?: return
+        if (head != null) lastHead = head
         if (id != currentId) enterStation(id, st, head)
+        val hl = headLocal(st, head)
 
         // 新节拍：按 anim-map 分给白猫或布景
         if (ui.beatId != null && ui.beatId != animBeat) {
@@ -116,13 +130,25 @@ class StageScene(private val slots: ModelSlots) {
             }
         }
 
-        // 气泡挂在站 group 上（不继承猫的朝向，否则背对观众的猫会把气泡转反），每帧跟到说话的猫头上
+        // 气泡挂在站 group 上（不继承猫的朝向，否则背对观众的猫会把气泡转反），每帧跟到说话的猫头上；
+        // 猫出了视野就把气泡拉回视野边上，并在气泡上标出猫在哪边；气泡始终转向观众
         bubble?.let { b ->
             val host = st.speakers[ui.speaker] ?: guide
-            if (b.getParent() != st.group) b.setParent(st.group)
+            if (b.getParent() != st.group) { b.setParent(st.group); bubbleAt = null }
             val top = host.convertPositionTo(Vector3(0f, st.bubbleHeight(ui.speaker, host == guide), 0f), st.group)
-            b.at(Vec3(top.x, top.y, top.z))
+            val (target, dy) = clampToView(Vec3(top.x, top.y, top.z), hl)
+            val cur = bubbleAt?.let { it + (target - it) * 0.12f } ?: target
+            bubbleAt = cur
+            b.at(cur, Vec3(0f, Cues.yawToward(cur, hl.first), 0f))
             b.enabled = ui.started && (ui.text.isNotEmpty() || ui.waiting.isNotEmpty())
+            // 左右的提示带一点滞后，免得在边上来回闪
+            speakerSide = when {
+                dy > VIEW_YAW + 0.17f -> -1
+                dy < -VIEW_YAW - 0.17f -> 1
+                abs(dy) < VIEW_YAW -> 0
+                else -> speakerSide
+            }
+            TourStore.setSpeakerSide(if (b.enabled) speakerSide else 0)
         }
         hud?.let { h ->
             if (lastHudHost != st.group) { h.setParent(st.group); h.at(Vec3(-0.85f, 1.55f, 0.35f), Vec3(0f, 25f, 0f)); lastHudHost = st.group }
@@ -143,6 +169,11 @@ class StageScene(private val slots: ModelSlots) {
             done.forEachIndexed { i, e -> e.enabled = i < n }
         }
 
+        // 场景里「往哪做」的提示、识别进度圈、做成后的金光
+        val waitKind = ui.waiting.firstOrNull()?.kind
+        val progress = waitKind?.let { k -> TourStore.hub.all.firstOrNull { it.kind == k }?.status?.progress } ?: 0f
+        cues.update(st, ui, t, frame, hl, traceIdx, traceProgress, progress, TourStore.lastGesture.value)
+
         // 调试：手掌（绿）和食指尖（黄）标记，用来核对追踪坐标和场景坐标是不是同一个空间
         val pts = listOfNotNull(frame?.left?.palm, frame?.left?.indexTip, frame?.right?.palm, frame?.right?.indexTip)
         handMarkers.forEachIndexed { i, m ->
@@ -155,7 +186,7 @@ class StageScene(private val slots: ModelSlots) {
     /** 调试按钮：按当前头部位姿重新摆放本站。 */
     fun recenter(head: HeadPose?) {
         val id = currentId ?: return
-        stations[id]?.let { place(it, head) }
+        stations[id]?.let { place(it, head); placeMenu(it, head) }
     }
 
     private fun enterStation(id: String, st: StationProps, head: HeadPose?) {
@@ -169,6 +200,45 @@ class StageScene(private val slots: ModelSlots) {
         sitGuide(st)
         lastTraceIndex = -2
         place(st, head)
+        bubbleAt = null
+        placeMenu(st, head)
+    }
+
+    /** 头在站内的位置和水平朝前方向；没有头部位姿时假设观众站在 standOff 处面朝站。 */
+    private fun headLocal(st: StationProps, head: HeadPose?): Pair<Vec3, Vec3> {
+        if (head == null) return Vec3(0f, 1.55f, st.standOff) to Vec3(0f, 0f, -1f)
+        val h = toLocal(st.group, head.position)
+        val f = (toLocal(st.group, head.position + head.forward) - h).horizontal().normalized()
+        return h to (if (f.length() < 0.5f) Vec3(0f, 0f, -1f) else f)
+    }
+
+    /** 菜单摆在观众面前偏下（低头就看到，平视不挡戏），朝向观众。进站和重新摆放时摆一次，不跟着头跑。 */
+    private fun placeMenu(st: StationProps, head: HeadPose?) {
+        val m = menu ?: return
+        val (h, f) = headLocal(st, head)
+        if (m.getParent() != st.group) m.setParent(st.group)
+        // 视线下方约 32°，面板往上仰同样的角度正对眼睛（+X 是低头，所以取负）
+        val at = h + f * 0.6f - Vec3(0f, 0.38f, 0f)
+        m.at(at, Vec3(-32f, Cues.yawToward(at, h), 0f))
+    }
+
+    /**
+     * 把气泡目标点限制在视线左右 ±[VIEW_YAW]、水平线下 20° 到上 8° 之间，离眼睛 0.75–1.4 m。
+     * 返回限制后的位置和原来偏离视线的水平角（弧度，正 = 在左边）。
+     */
+    private fun clampToView(p: Vec3, hl: Pair<Vec3, Vec3>): Pair<Vec3, Float> {
+        val (h, f) = hl
+        val d = p - h
+        val flat = d.horizontal()
+        val yawF = atan2(f.x, f.z)
+        var dy = atan2(flat.x, flat.z) - yawF
+        while (dy > PI) dy -= (2 * PI).toFloat()
+        while (dy < -PI) dy += (2 * PI).toFloat()
+        val yaw = yawF + dy.coerceIn(-VIEW_YAW, VIEW_YAW)
+        val pitch = atan2(d.y, flat.length()).coerceIn(-0.35f, 0.14f)
+        val dist = d.length().coerceIn(0.75f, 1.4f)
+        val dir = Vec3(cos(pitch) * sin(yaw), sin(pitch), cos(pitch) * cos(yaw))
+        return (h + dir * dist) to dy
     }
 
     private fun sitGuide(st: StationProps) {
@@ -421,6 +491,8 @@ class StageScene(private val slots: ModelSlots) {
     }
 
     companion object {
+        /** 气泡离视线最多偏多少（弧度，约 24°）。 */
+        private const val VIEW_YAW = 0.42f
         /** 走动类：位置由程序挪，片段由 guideDo 挑。 */
         val CAT_SOUNDS = setOf("purr", "meow", "cat-land", "frame-pass")
         val MOVES = setOf("approach", "rub-hand", "jump", "land", "walk-to-you", "hop-loop")

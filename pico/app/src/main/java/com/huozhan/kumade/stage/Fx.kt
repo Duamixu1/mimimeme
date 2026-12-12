@@ -32,7 +32,17 @@ object Fx {
     private val live = mutableListOf<Pair<Entity, Float>>()
 
     /** 一次性的墨点：藏青到墨黑的小点，从 [at] 向四周溅开、往下落，1.5 秒后删掉。 */
-    fun inkBurst(parent: Entity, at: Vec3, now: Float) {
+    fun inkBurst(parent: Entity, at: Vec3, now: Float) =
+        burst(parent, at, now, "墨点", Color4(0.04f, 0.05f, 0.12f, 1f), Color4(0.16f, 0.22f, 0.42f, 1f), 0.35f, 0.9f, -2.2f, 60, 90)
+
+    /** 手势做对了：一小簇金色光点往上飘散。 */
+    fun sparkle(parent: Entity, at: Vec3, now: Float) =
+        burst(parent, at, now, "金光", Color4(1f, 0.78f, 0.3f, 1f), Color4(1f, 0.95f, 0.7f, 1f), 0.15f, 0.5f, 0.35f, 40, 60)
+
+    private fun burst(
+        parent: Entity, at: Vec3, now: Float, what: String, c0: Color4, c1: Color4,
+        speedMin: Float, speedMax: Float, gravity: Float, countMin: Int, countMax: Int,
+    ) {
         try {
             val e = Geo.group("fx.ink").at(at)
             val pc = ParticleComponent().apply {
@@ -40,7 +50,7 @@ object Fx {
                 isLoop = false
                 emissionDuration = ParticleFloatProperty(ParticlePropertyType.CONSTANT, 0.15f, 0.15f)
                 birthRateFull = ParticleFloatVaryingProperty(ParticleVaryingPropertyType.CONSTANT, 0f, 0f)
-                mainBurstCount = ParticleIntVaryingProperty(ParticleVaryingPropertyType.RANDOM, 60, 90)
+                mainBurstCount = ParticleIntVaryingProperty(ParticleVaryingPropertyType.RANDOM, countMin, countMax)
                 mainBurstCycles = 1
                 mainBurstStartTime = 0f
                 mainBurstProbability = 1f
@@ -52,14 +62,14 @@ object Fx {
                 mainSimulation.apply {
                     maxParticleCount = 160
                     startColor = ParticleColorVaryingProperty(
-                        ParticleVaryingPropertyType.RANDOM, Color4(0.04f, 0.05f, 0.12f, 1f), Color4(0.16f, 0.22f, 0.42f, 1f),
+                        ParticleVaryingPropertyType.RANDOM, c0, c1,
                     )
                     startSize = ParticleFloatVaryingProperty(ParticleVaryingPropertyType.RANDOM, 0.004f, 0.014f)
-                    startSpeed = ParticleFloatVaryingProperty(ParticleVaryingPropertyType.RANDOM, 0.35f, 0.9f)
+                    startSpeed = ParticleFloatVaryingProperty(ParticleVaryingPropertyType.RANDOM, speedMin, speedMax)
                     lifetime = ParticleFloatVaryingProperty(ParticleVaryingPropertyType.RANDOM, 0.5f, 1.1f)
                     emitSpreadingAngle = 80f
                     isMotionEnabled = true
-                    acceleration = Vector3(0f, -2.2f, 0f)
+                    acceleration = Vector3(0f, gravity, 0f)
                     isColorGradientEnabled = true
                     colorGradient = ParticleColorGradient(startColor = Color4(1f, 1f, 1f, 1f), endColor = Color4(1f, 1f, 1f, 0f))
                     material.materialType = ParticleMaterialType.DEFAULT_UNLIT
@@ -70,7 +80,7 @@ object Fx {
             parent.addChild(e)
             live += e to now + 1.6f
         } catch (t: Throwable) {
-            TourStore.log("墨点粒子失败：${t.message}")
+            TourStore.log("${what}粒子失败：${t.message}")
         }
     }
 
@@ -85,6 +95,9 @@ object Fx {
 
     private val audio = HashMap<String, AudioResource?>()
     private val players = HashMap<String, AudioPlayerController>()
+
+    /** 新开一次夜场：上一次的粒子实体、音频资源和播放器都随旧场景释放了。 */
+    fun reset() { live.clear(); audio.clear(); players.clear() }
 
     /** 从 [source] 的位置放 assets/sfx/<id>.wav。放成了返回 true（调用方就不再放立体声那一份）。 */
     fun soundAt(source: Entity, id: String): Boolean = try {

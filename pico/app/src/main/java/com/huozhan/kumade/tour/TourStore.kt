@@ -109,6 +109,11 @@ object TourStore {
 
     val hub = GestureHub { onGesture(it) }
 
+    /** 说话的那只猫在视野外的哪边（-1 左、1 右、0 在视野里）：气泡上画个箭头。 */
+    private val _speakerSide = MutableStateFlow(0)
+    val speakerSide: StateFlow<Int> = _speakerSide.asStateFlow()
+    fun setSpeakerSide(side: Int) { if (_speakerSide.value != side) _speakerSide.value = side }
+
     fun now(): Double = SystemClock.elapsedRealtime() / 1000.0
 
     private var appContext: Context? = null
@@ -311,8 +316,8 @@ object TourStore {
         val waitInfo = w?.let {
             val left = e.waitRemaining(t) ?: 0
             when (val tr = it.beat.trigger) {
-                is Trigger.Gesture -> WaitInfo(it.beat.id, tr.kind.label + (tr.param?.let { p -> " $p" } ?: ""), it.beat.hint, left, tr.kind, null)
-                is Trigger.ItemTrigger -> WaitInfo(it.beat.id, "把${ITEM_NAMES[tr.itemId] ?: tr.itemId}挂上熊手", it.beat.hint ?: "在熊手窗里点「挂上」", left, null, tr.itemId)
+                is Trigger.Gesture -> WaitInfo(it.beat.id, tr.kind.label + (tr.param?.let { p -> " $p" } ?: ""), it.beat.hint ?: defaultHint(st?.id, tr), left, tr.kind, null)
+                is Trigger.ItemTrigger -> WaitInfo(it.beat.id, "把${ITEM_NAMES[tr.itemId] ?: tr.itemId}挂上熊手", it.beat.hint ?: "伸手碰一下漂在面前的${ITEM_NAMES[tr.itemId] ?: tr.itemId}", left, null, tr.itemId)
                 else -> null
             }
         }
@@ -343,6 +348,15 @@ object TourStore {
             )
         }
         publishRecognizers()
+    }
+
+    /** 剧本没写 hint 时，气泡上「该做什么」的默认说法（说动作，不说手势名）。 */
+    private fun defaultHint(stationId: String?, tr: Trigger.Gesture): String = when (tr.kind) {
+        GestureKind.REACH -> if (tr.param == "high") "把手举过头顶" else if (stationId == "edo") "把手伸进画框里" else "把手伸出去"
+        GestureKind.PALM_UP -> "摊开手掌，手心朝上"
+        GestureKind.TRACE -> "伸出食指，沿着亮点描一遍"
+        GestureKind.PRESS_GLASS -> "两只手按在玻璃上"
+        GestureKind.CLAP -> "跟着拍手：三·三·三·一"
     }
 
     private fun publishRecognizers() { _recognizers.value = hub.statuses() }

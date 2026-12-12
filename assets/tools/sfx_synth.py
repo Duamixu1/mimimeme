@@ -159,6 +159,11 @@ def sparkle():
     return mix(*[(bell(random.choice((2093, 2349, 2637, 3136)), 0.8, decay=6) , i * 0.07) for i in range(8)])
 
 
+def ding():
+    """手势做对了：短促的两音铃（五度上行），不抢台词。"""
+    return mix((bell(1568, 0.7, decay=5), 0.0), (bell(2349, 0.8, decay=5), 0.09))
+
+
 if __name__ == "__main__":
     write("purr", purr(), 0.8)
     write("frame-open", chime_up(), 0.7)
@@ -168,3 +173,4 @@ if __name__ == "__main__":
     write("kumade-appear", sparkle(), 0.6)
     write("crowd-distant", crowd(), 0.6)
     write("amb-edo-dusk", crowd(12.0), 0.5)
+    write("gesture-ok", ding(), 0.55)

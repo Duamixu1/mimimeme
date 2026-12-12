@@ -50,6 +50,8 @@ fun LabelWindow(modifier: Modifier = Modifier) {
     val nav = LocalSpatialNavigator.current
     val context = LocalContext.current
     var mixed by remember { mutableStateOf(true) }
+    /** 点了「开始」、正在等权限弹窗的结果：答完再开夜场（平面识别要先有权限才找得到墙和桌子）。 */
+    var openAfterPermission by remember { mutableStateOf(false) }
 
     val permLauncher = runCatching {
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
@@ -58,15 +60,16 @@ fun LabelWindow(modifier: Modifier = Modifier) {
                 val fallback = if (p == HAND_TRACKING_PERMISSION) "手势改用调试按钮" else "画框和猫落点改用默认位置"
                 TourStore.log("$what 权限：${if (ok) "已授权" else "被拒绝（$fallback）"}")
             }
+            if (openAfterPermission) { openAfterPermission = false; NightLauncher.open(context.applicationContext, mixed) }
         }
     }.getOrNull()
 
     fun openNight() {
         val missing = listOf(HAND_TRACKING_PERMISSION, SPATIAL_DATA_PERMISSION)
             .filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) runCatching { permLauncher?.launch(missing.toTypedArray()) }
-            .onFailure { TourStore.log("申请权限失败：${it.message}") }
-        NightLauncher.open(context.applicationContext, mixed)
+        val asked = missing.isNotEmpty() && permLauncher != null && runCatching { permLauncher.launch(missing.toTypedArray()) }
+            .onFailure { TourStore.log("申请权限失败：${it.message}") }.isSuccess
+        if (asked) openAfterPermission = true else NightLauncher.open(context.applicationContext, mixed)
     }
 
     Column(

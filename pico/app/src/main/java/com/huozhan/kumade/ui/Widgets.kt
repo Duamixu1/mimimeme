@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,21 +51,48 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, prima
     ) { Text(text, fontSize = 15.sp) }
 }
 
-/** 台词气泡（Stage 里挂在说话的猫身上；展签窗里也显示同一句）。 */
+/**
+ * 台词气泡。Stage 里挂在说话的猫身上（[large]：字大一档，戴头显在 1 米外也读得清）；展签窗里也显示同一句。
+ * 说话的猫在视野外时，名字前面标出它在哪边。等观众做动作时，最后一行是提示（不显示倒计时秒数）。
+ */
 @Composable
-fun Bubble(modifier: Modifier = Modifier) {
+fun Bubble(modifier: Modifier = Modifier, large: Boolean = false) {
     val ui by TourStore.ui.collectAsState()
+    val side by TourStore.speakerSide.collectAsState()
+    val k = if (large) 1.15f else 1f
     Box(modifier.clip(RoundedCornerShape(22.dp)).background(Paper).padding(horizontal = 22.dp, vertical = 14.dp)) {
         Column {
             if (ui.text.isNotEmpty()) {
-                Text((SPEAKER_NAMES[ui.speaker] ?: ui.speaker) + (if (ui.playMode.isNotEmpty()) " · ${ui.playMode}" else ""), color = if (ui.speaker == "narrator") Muted else Vermilion, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(ui.text, color = Ink, fontSize = 20.sp, lineHeight = 28.sp)
+                val name = (SPEAKER_NAMES[ui.speaker] ?: ui.speaker) + (if (ui.playMode.isNotEmpty()) " · ${ui.playMode}" else "")
+                val arrow = if (large && ui.speaker != "narrator") when (side) { -1 -> "◀ "; 1 -> "▶ "; else -> "" } else ""
+                val label = if (arrow.isEmpty()) name else if (side < 0) "$arrow${name}在左边" else "${name}在右边 ▶"
+                Text(label, color = if (ui.speaker == "narrator") Muted else Vermilion, fontSize = (14 * k).sp, fontWeight = FontWeight.Bold)
+                Text(ui.text, color = Ink, fontSize = (21 * k).sp, lineHeight = (29 * k).sp)
             }
             ui.waiting.firstOrNull()?.let { w ->
-                Text("✋ ${w.hint ?: w.label}  · ${w.remaining}s", color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(Gold.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text("✋ ${w.hint ?: w.label}", color = Ink, fontSize = (16 * k).sp, fontWeight = FontWeight.Medium)
+                }
             }
         }
     }
+}
+
+/** Stage 里的小菜单：夜场里两个窗口是收起来的，要看展签、熊手或离开从这里点。等挂吉祥物时多一个「挂上」。 */
+@Composable
+fun StageMenu(onLabel: () -> Unit, onKumade: () -> Unit, onLeave: () -> Unit) {
+    val ui by TourStore.ui.collectAsState()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Row(
+        Modifier.clip(RoundedCornerShape(24.dp)).background(Color(0xD91B1F2E)).padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ui.waiting.firstOrNull()?.itemId?.let { id ->
+            Pill("挂上${ui.items.firstOrNull { it.id == id }?.name ?: id}", { TourStore.hangItem(id) }, primary = true)
+        }
+        Pill("展签", onLabel)
+        Pill("熊手", onKumade)
+        Pill("离开夜场", onLeave)
+    } }
 }
 
 /** 调试：五个识别器的实时状态 + 模拟按钮。展签窗和 Stage HUD 共用。 */

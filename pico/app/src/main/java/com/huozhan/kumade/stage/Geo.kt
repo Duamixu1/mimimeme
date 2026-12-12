@@ -25,6 +25,12 @@ object Geo {
 
     private fun mesh(key: String, make: () -> MeshResource) = meshes.getOrPut(key, make)
 
+    /**
+     * 夜场关掉时 SDK 会释放这些网格（再用会抛「closed MeshResource」，第二次打开夜场整个场景搭不起来）。
+     * 每次搭场景前清空，重新建。
+     */
+    fun reset() { meshes.clear(); materials.clear() }
+
     fun mat(color: Color4, opacity: Float = 1f): UnlitMaterial =
         materials.getOrPut("${color.red},${color.green},${color.blue},${color.alpha},$opacity") {
             UnlitMaterial.create(if (opacity < 1f) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE).apply {
@@ -71,8 +77,24 @@ object Geo {
     /** createPlane 生成的平面默认朝向 → 竖直朝 +Z 需要的旋转。 */
     var PLANE_EULER = Vec3(0f, 0f, 0f)
 
+    /** 不进缓存的半透明材质：一组实体共用一份，每帧改透明度做「呼吸」。 */
+    fun glow(color: Color4, opacity: Float): UnlitMaterial =
+        UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(color); setOpacity(opacity) }
+
+    fun box(name: String, size: Vec3, material: UnlitMaterial) =
+        model(name, mesh("box$size") { MeshResource.createBox(Vector3(size.x, size.y, size.z), 0f) }, material)
+
+    fun sphere(name: String, r: Float, material: UnlitMaterial) =
+        model(name, mesh("sphere$r") { MeshResource.createSphere(r) }, material)
+
+    fun cone(name: String, height: Float, r: Float, material: UnlitMaterial) =
+        model(name, mesh("cone$height,$r") { MeshResource.createCone(height, r) }, material)
+
     private fun model(name: String, mesh: MeshResource, color: Color4, opacity: Float = 1f): Entity =
-        ModelEntity(mesh, mat(color, opacity)).apply {
+        model(name, mesh, mat(color, opacity))
+
+    private fun model(name: String, mesh: MeshResource, material: UnlitMaterial): Entity =
+        ModelEntity(mesh, material).apply {
             setName(name)
             if (!components.has(TransformComponent::class.java)) components.set(TransformComponent())
         }
