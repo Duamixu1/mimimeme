@@ -87,6 +87,8 @@ class DebugCommandReceiver : BroadcastReceiver() {
         val arg = intent.getStringExtra("arg")
         TourStore.log("adb：$cmd ${arg ?: ""}")
         when (cmd) {
+            "lab" -> if (!TourStore.tracking.value.stageOpen && !TourStore.ui.value.started)
+                com.huozhan.kumade.lab.Lab.preview(context, arg)
             "gallery" -> if (!TourStore.tracking.value.stageOpen) {
                 TourStore.reload(gallery = true)
                 NightLauncher.open(context.applicationContext)

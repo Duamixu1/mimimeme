@@ -55,6 +55,11 @@ fun LabelWindow(modifier: Modifier = Modifier) {
     val nav = LocalSpatialNavigator.current
     val context = LocalContext.current
     var mixed by remember { mutableStateOf(true) }
+    val lab = com.huozhan.kumade.lab.Lab
+    if (lab.visible && !ui.started && !tracking.stageOpen) {
+        lab.Panel(modifier)
+        return
+    }
     /** 点了「开始」、正在等权限弹窗的结果：答完再开夜场（平面识别要先有权限才找得到墙和桌子）。 */
     var openAfterPermission by remember { mutableStateOf(false) }
 
@@ -82,6 +87,7 @@ fun LabelWindow(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("画中猫", Modifier.weight(1f), color = Paper, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                lab.Entry(!openAfterPermission && !tracking.stageOpen)
                 Pill("熊手之夜 · 五站", { TourStore.reload(); openNight() }, enabled = !openAfterPermission && !tracking.stageOpen)
                 if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
                     Pill("调试", { TourStore.setDebug(true) })

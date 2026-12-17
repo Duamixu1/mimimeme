@@ -44,6 +44,7 @@ fun mainApp(scope: SpatialAppScope) =
         Stage(id = STAGE_NIGHT, immersion = Immersion(default = 100, min = 0, max = 100)) {
             PicoTheme { NightStage() }
         }
+        com.huozhan.kumade.lab.Lab.register(this)
     }
 
 const val STAGE_NIGHT = "kumade_night"

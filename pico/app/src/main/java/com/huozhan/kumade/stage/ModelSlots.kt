@@ -51,9 +51,10 @@ class ModelSlots(val context: Context) {
     private val prototypes = mutableMapOf<String, Entity>()
 
     /** 在 Stage 搭场景前调用：逐个异步加载 GLB。 */
-    suspend fun preload(gallery: Boolean) {
+    suspend fun preload(gallery: Boolean, only: String? = null) {
         val portraits = setOf("cat.noir", "cat.min")
         for (slot in available.sorted().filter { (it in portraits) == gallery && it != "cat.joseon-sitter" }) {
+            if (only != null && slot != only) continue
             try {
                 val e = context.assets.openFd("models/$slot.glb").use { Entity.loadSuspend(it, ModelFormat.GLTF) }
                 prototypes[slot] = e

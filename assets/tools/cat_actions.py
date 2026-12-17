@@ -486,7 +486,8 @@ def P_cling(rig, lift=0.0):
     belly = 0.085 * K                                   # spine to belly surface
     dy0 = -(p0.y - belly)                               # move the trunk plane to y = 0
     dz0 = 0.06 * K + 0.0 - p0.z + lift                  # hips about 6 cm off the ground
-    body = {'pelvis': (-90, 0, 0), 'spine2': (-3, 0, 0), 'neck': (45, 0, 40), 'tail1': (35, 0, -15)}
+    # Seen from the right of the trunk. Keep the near cheek clear of the bark.
+    body = {'pelvis': (-90, 0, 0), 'spine2': (-3, 0, 0), 'neck': (0, -12, 76), 'tail1': (24, 0, -35)}
 
     def rot(pt):                                        # rotate a rest point 90° nose-up about the hip, then translate
         dy, dz = pt.y - p0.y, pt.z - p0.z
@@ -527,8 +528,8 @@ def act_swat(rig):
     K = rig.K
     A = P_cling(rig)
     (y, z), e, _ = A['legs']['FR']
-    out1 = mod(A, legs={'FR': ((y - 0.07 * K, z + 0.03 * K), -120, -25)}, body={'neck': (40, 0, 20)})
-    out2 = mod(A, legs={'FR': ((y - 0.05 * K, z + 0.06 * K), -150, -10)}, body={'neck': (40, 0, 20)})
+    out1 = mod(A, legs={'FR': ((y - 0.07 * K, z + 0.03 * K), -120, -25)}, body={'neck': (-18, -12, 70)})
+    out2 = mod(A, legs={'FR': ((y - 0.05 * K, z + 0.06 * K), -150, -10)}, body={'neck': (-12, -8, 72)})
     return act_keys(rig, 'swat-branch', [(0, A), (0.2, out1), (0.35, out2), (0.5, out1), (0.65, out2), (1.0, A)], int(1.8 * FPS))
 
 
@@ -794,8 +795,11 @@ def build_actions(ao, spec, apply_pose, key_pose, ids, Q):
     R['climb-step'] = lambda: act_climb_step(rig)
     R['swat-branch'] = lambda: act_swat(rig)
     R['cling-look'] = lambda: act_head(rig, 'cling-look', [
-        (0, {}), (0.3, {'head': (35, 0, 30), 'ear.L': (-10, 0, 0), 'ear.R': (-10, 0, 0)}),
-        (0.75, {'head': (35, 0, 30), 'ear.L': (-10, 0, 0), 'ear.R': (-10, 0, 0)}), (1, {})], int(2.6 * FPS))
+        (0, {}), (0.09, {'ear.L': (-18, 0, 12)}),
+        (0.23, {'head': (-10, -6, 41), 'ear.L': (-12, 0, 5)}),
+        (0.38, {'head': (-30, -16, 94), 'ear.R': (6, 0, 0)}),
+        (0.72, {'head': (-28, -14, 90)}),
+        (0.84, {'head': (-20, -8, 65), 'ear.R': (-11, 0, 0)}), (1, {})], int(2.6 * FPS))
     UP = {'head': (-50, 6, 22), 'ear.L': (6, 0, 0), 'ear.R': (6, 0, 0)}
     R['gaze-up'] = lambda: act_head(rig, 'gaze-up', [
         (0, UP), (0.35, {'head': (-53, 6, 25), 'ear.L': (0, 0, 0), 'ear.R': (8, 0, 0)}), (0.7, {'head': (-48, 5, 20), 'ear.L': (8, 0, 0), 'ear.R': (4, 0, 0)}),

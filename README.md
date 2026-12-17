@@ -1,5 +1,11 @@
 # 活展·画中猫
 
+## PICO 分支使用说明
+
+- [候选 15 · 稳定版](https://github.com/Duamixu1/mimimeme/tree/3fe91f7ee5732b81456d525d58f433dc1f6ef371)对应双画短展和五站夜游。模拟器连续运行 30 分 24 秒，完成 64 轮短展和 1 轮夜游。需要复现验收包时请使用该提交。
+- 本分支后续提交在 Debug 构建中加入「互动实验」。可以选蓝衣或橙衣模拟双人交叉，观看本地短片，或录音回听。真实相机一次只提供一组肩点，尚未在头显完成真人交叉测试。语音服务尚未接入。Release 构建不包含实验入口、实验相机模型和短片。
+- [四馆地图和房间导航](https://github.com/Duamixu1/mimimeme/tree/fb6d81d2c1ceae067c994bc2d2a719f1854df9a1/web)保留在原来的网页目录。[11 月网页体验版](https://github.com/Duamixu1/mimimeme/tree/a10cf3c4e2f5edc516497d73e772dc767bf110fc/web)也可独立查看。
+
 PICO Space Program 2026 · Spatial 空间应用创作。观众伸手唤出海报上的黑猫，再摊掌接住一只蝴蝶。每一景只让一只立体猫回应观众。
 
 ## PICO 头显体验

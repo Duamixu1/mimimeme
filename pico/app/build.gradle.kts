@@ -71,6 +71,8 @@ dependencies {
     implementation(libs.spatial.ui.foundation)
     implementation(libs.spatial.ui.platform)
     implementation(libs.spatial.ui.design)
+    debugImplementation("com.pico.spatial.ml:readback")
+    debugImplementation("com.pico.spatial.ml:securemr")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.lifecycle.runtime.ktx)
