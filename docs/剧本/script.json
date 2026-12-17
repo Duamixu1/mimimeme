@@ -206,14 +206,14 @@
           "sfx": "frame-open",
           "next": "seoul-02",
           "hold": 6,
-          "cue": "老树从墨色里浮出来，树梢一群麻雀。白猫落在树根旁。"
+          "cue": "老树从墨色里浮出来。虎斑猫抱着树干，枝头停着一群麻雀。"
         },
         {
           "id": "seoul-02",
           "trigger": "after:seoul-01",
-          "speaker": "white-cat",
-          "text": "这里的树在发芽。我那边已经是十一月了。每张画都留着自己的季节。",
-          "anim": "cat:look-around",
+          "speaker": "narrator",
+          "text": "江户的十一月过去了。看，首尔的老树刚冒出新芽。",
+          "anim": null,
           "sfx": null,
           "next": "seoul-03"
         },
@@ -230,18 +230,18 @@
         {
           "id": "seoul-04",
           "trigger": "after:seoul-03",
-          "speaker": "seoul-sitter",
-          "text": "他爬了两百多年了，一根麻雀毛都没碰到过。",
-          "anim": "sitter:look-up",
+          "speaker": "seoul-climber",
+          "text": "我在这儿爬了两百多年，连根麻雀毛都没碰到。",
+          "anim": "climber:cling",
           "sfx": null,
           "next": "seoul-05",
-          "cue": "树下的猫蹲着，扭头往上看。"
+          "cue": "树上的猫停下来，抬耳听枝头的动静。"
         },
         {
           "id": "seoul-05",
           "trigger": "after:seoul-04",
           "speaker": "seoul-climber",
-          "text": "快了，就差一点！……喂，你还在下面吧？",
+          "text": "嘘，再往上一点点……你看得见树梢那只吗？",
           "anim": "climber:look-back",
           "sfx": null,
           "next": "seoul-06"
@@ -249,9 +249,9 @@
         {
           "id": "seoul-06",
           "trigger": "after:seoul-05",
-          "speaker": "seoul-sitter",
-          "text": "在。每爬两步就回头看我一眼，能爬上去才怪。",
-          "anim": "sitter:tail-curl",
+          "speaker": "seoul-climber",
+          "text": "怪了。我每爬两步，一回头，就又在这根树杈上。",
+          "anim": "climber:look-back",
           "sfx": null,
           "next": "seoul-06b"
         },
@@ -259,7 +259,7 @@
           "id": "seoul-06b",
           "trigger": "after:seoul-06",
           "speaker": "seoul-climber",
-          "text": "怪他！画我们的人画猫画出了名，大家管他叫卞猫。他偏把我画在半截树上。",
+          "text": "画我的人，人称卞猫。他偏偏挑了我爬到一半的时候下笔。",
           "anim": "climber:look-back",
           "sfx": null,
           "next": "seoul-07"
@@ -267,17 +267,17 @@
         {
           "id": "seoul-07",
           "trigger": "after:seoul-06b",
-          "speaker": "white-cat",
-          "text": "我来讨一件吉祥物，挂熊手的。",
-          "anim": "cat:sit",
+          "speaker": "seoul-climber",
+          "text": "你手里那把熊手，还缺件吉祥物吧？",
+          "anim": null,
           "sfx": null,
           "next": "seoul-08"
         },
         {
           "id": "seoul-08",
           "trigger": "after:seoul-07",
-          "speaker": "seoul-sitter",
-          "text": "那你找对了。人家常把猫和雀画在一起：写成汉字，猫的音连着耄，就是老人家；雀的音连着鹊，就是喜鹊。猫和雀凑一块儿，是长寿之喜。",
+          "speaker": "seoul-climber",
+          "text": "猫和雀常画在一起，取的是长寿之喜。瞧，我得给你留住这份喜气。",
           "anim": null,
           "sfx": null,
           "next": "seoul-09"
@@ -294,16 +294,16 @@
         {
           "id": "seoul-10",
           "trigger": "after:seoul-09",
-          "speaker": "seoul-sitter",
-          "text": "你不是猫，麻雀不怕你。手心朝上，摊开。",
-          "anim": "sitter:look-visitor",
+          "speaker": "seoul-climber",
+          "text": "你伸手试试。手心朝上，麻雀也许愿意停一停。",
+          "anim": "climber:look-back",
           "sfx": null,
           "next": "seoul-11"
         },
         {
           "id": "seoul-10-h1",
           "trigger": "timer:10",
-          "speaker": "seoul-sitter",
+          "speaker": "seoul-climber",
           "text": "手掌摊平，举到胸口那么高，别动。",
           "anim": null,
           "sfx": null,
@@ -324,7 +324,7 @@
         {
           "id": "seoul-11",
           "trigger": "gesture:palm-up",
-          "speaker": "white-cat",
+          "speaker": "seoul-climber",
           "text": "别动……",
           "anim": "sparrow:land-palm",
           "sfx": "sparrow-hop",
@@ -334,7 +334,7 @@
         {
           "id": "seoul-12",
           "trigger": "after:seoul-11",
-          "speaker": "seoul-sitter",
+          "speaker": "seoul-climber",
           "text": "掉了一根。自己掉的，不算拿。",
           "anim": "sparrow:drop-feather",
           "sfx": "feather-fall",
@@ -345,7 +345,7 @@
         {
           "id": "seoul-13",
           "trigger": "after:seoul-12",
-          "speaker": "white-cat",
+          "speaker": "seoul-climber",
           "text": "挂到熊手上吧。",
           "anim": null,
           "sfx": null,
@@ -354,7 +354,7 @@
         {
           "id": "seoul-13-h1",
           "trigger": "timer:10",
-          "speaker": "white-cat",
+          "speaker": "seoul-climber",
           "text": "把羽毛放到熊手的竹齿上，它自己会挂住。",
           "anim": null,
           "sfx": null,
@@ -364,9 +364,9 @@
         {
           "id": "seoul-13-h2",
           "trigger": "timer:20",
-          "speaker": "white-cat",
-          "text": "我替你挂。",
-          "anim": "cat:hang-item",
+          "speaker": "seoul-climber",
+          "text": "我帮你挂好啦。",
+          "anim": null,
           "sfx": null,
           "next": "seoul-14",
           "waits": "seoul-14",
@@ -384,19 +384,19 @@
         {
           "id": "seoul-15",
           "trigger": "after:seoul-14",
-          "speaker": "white-cat",
-          "text": "会的。她还在那扇窗子后面。",
-          "anim": "cat:look-back",
+          "speaker": "seoul-climber",
+          "text": "瞧，我也在回头看你。",
+          "anim": "climber:look-back",
           "sfx": null,
           "next": "seoul-16",
-          "cue": "白猫回头，朝来的方向看了一眼。"
+          "cue": "树上的虎斑猫回头送客。"
         },
         {
           "id": "seoul-16",
           "trigger": "after:seoul-15",
-          "speaker": "white-cat",
-          "text": "下一张画，在海的那一边。",
-          "anim": "cat:jump-frame",
+          "speaker": "narrator",
+          "text": "带上这根羽毛，去海的另一边。",
+          "anim": null,
           "sfx": "frame-pass",
           "next": null,
           "cue": "纸熊手盖第二个章：雀羽。"
@@ -438,9 +438,9 @@
         {
           "id": "ny-02",
           "trigger": "after:ny-01",
-          "speaker": "white-cat",
-          "text": "一床被子，全是红和绿。猫呢？",
-          "anim": "cat:look-around",
+          "speaker": "narrator",
+          "text": "被面上到处是红花绿叶。你找到那只猫了吗？",
+          "anim": null,
           "sfx": null,
           "next": "ny-03"
         },
@@ -498,9 +498,9 @@
         {
           "id": "ny-06",
           "trigger": "after:ny-05",
-          "speaker": "white-cat",
-          "text": "我来讨一件吉祥物，挂熊手的。",
-          "anim": "cat:sit",
+          "speaker": "quilt-cat",
+          "text": "你替江户的朋友来找吉祥物？看看这床被子。",
+          "anim": null,
           "sfx": null,
           "next": "ny-07"
         },
@@ -517,9 +517,9 @@
         {
           "id": "ny-08",
           "trigger": "after:ny-07",
-          "speaker": "white-cat",
-          "text": "……我也不知道我的主人叫什么。",
-          "anim": "cat:ears-down",
+          "speaker": "quilt-cat",
+          "text": "我还记得她把红布叠起来，咔嚓一剪。",
+          "anim": null,
           "sfx": null,
           "next": "ny-09"
         },
@@ -527,7 +527,7 @@
           "id": "ny-09",
           "trigger": "after:ny-08",
           "speaker": "quilt-cat",
-          "text": "那咱俩一样。不知道名字，也认得她。",
+          "text": "一展开，就是一颗心。",
           "anim": null,
           "sfx": null,
           "next": "ny-10"
@@ -584,7 +584,7 @@
         {
           "id": "ny-12-h1",
           "trigger": "timer:10",
-          "speaker": "white-cat",
+          "speaker": "quilt-cat",
           "text": "把心按到熊手上。",
           "anim": null,
           "sfx": null,
@@ -594,9 +594,9 @@
         {
           "id": "ny-12-h2",
           "trigger": "timer:20",
-          "speaker": "white-cat",
-          "text": "我来。",
-          "anim": "cat:hang-item",
+          "speaker": "quilt-cat",
+          "text": "我替你缝上去。",
+          "anim": null,
           "sfx": null,
           "next": "ny-13",
           "waits": "ny-13",
@@ -605,7 +605,7 @@
         {
           "id": "ny-13",
           "trigger": "item:red-heart",
-          "speaker": "white-cat",
+          "speaker": "quilt-cat",
           "text": "雀的羽毛，美国的心，挂在江户的熊手上。",
           "anim": "kumade:hang-heart",
           "sfx": "charm-hang",
@@ -623,9 +623,9 @@
         {
           "id": "ny-15",
           "trigger": "after:ny-14",
-          "speaker": "white-cat",
-          "text": "下一站，最远。",
-          "anim": "cat:jump-frame",
+          "speaker": "narrator",
+          "text": "带着这颗心，去伦敦。",
+          "anim": null,
           "sfx": "frame-pass",
           "next": null,
           "cue": "布猫躺回被面上。纸熊手盖第三个章：红心。"
@@ -666,9 +666,9 @@
         {
           "id": "lon-02",
           "trigger": "after:lon-01",
-          "speaker": "white-cat",
-          "text": "这一位，不是画出来的。",
-          "anim": "cat:ears-forward",
+          "speaker": "narrator",
+          "text": "展柜里这只猫，是青铜铸成的。",
+          "anim": null,
           "sfx": null,
           "next": "lon-03"
         },
@@ -676,7 +676,7 @@
           "id": "lon-03",
           "trigger": "after:lon-02",
           "speaker": "bastet",
-          "text": "缪。我们那儿管猫就叫缪，大概是学你们叫的。",
+          "text": "缪。我们那儿管猫就叫缪。念一声，像不像猫叫？",
           "anim": "bastet:eyes-glint",
           "sfx": "bronze-hum",
           "next": "lon-04"
@@ -684,9 +684,9 @@
         {
           "id": "lon-04",
           "trigger": "after:lon-03",
-          "speaker": "white-cat",
-          "text": "我来讨一件吉祥物，挂熊手的。天亮前得回去。",
-          "anim": "cat:bow",
+          "speaker": "bastet",
+          "text": "你要带一件吉祥物回江户？趁天还没亮，靠近些。",
+          "anim": null,
           "sfx": null,
           "next": "lon-05"
         },
@@ -694,8 +694,8 @@
           "id": "lon-05",
           "trigger": "after:lon-04",
           "speaker": "bastet",
-          "text": "天亮。……隔着玻璃说话太远了。把两只手按在玻璃上。",
-          "textProp": "天亮。……隔着玻璃说话太远了。把两只手按在展柜的玻璃上。",
+          "text": "天亮。……隔着玻璃说话太远了。伸手轻轻碰一下。",
+          "textProp": "天亮。……隔着玻璃说话太远了。伸手轻轻碰一下展柜的玻璃。",
           "anim": null,
           "sfx": null,
           "next": "lon-06"
@@ -704,7 +704,7 @@
           "id": "lon-05-h1",
           "trigger": "timer:10",
           "speaker": "bastet",
-          "text": "两只手，手掌贴平。玻璃是凉的，不会碎。",
+          "text": "指尖碰一下就好。玻璃是凉的，不会碎。",
           "anim": null,
           "sfx": null,
           "next": null,
@@ -713,9 +713,9 @@
         {
           "id": "lon-05-h2",
           "trigger": "timer:22",
-          "speaker": "white-cat",
-          "text": "我先按给你看。",
-          "anim": "cat:paw-glass",
+          "speaker": "bastet",
+          "text": "我来把玻璃化开。",
+          "anim": null,
           "sfx": null,
           "next": "lon-06",
           "waits": "lon-06",
@@ -725,7 +725,7 @@
           "id": "lon-06",
           "trigger": "gesture:press-glass",
           "speaker": "bastet",
-          "text": "好。现在，两只手托住我。",
+          "text": "好。现在，摊开手心托住我。",
           "textProp": "好。现在，两只手托住我。你手里这尊是照着我打出来的，比我轻。",
           "anim": "glass:dissolve",
           "sfx": "glass-chime",
@@ -736,7 +736,7 @@
           "id": "lon-06-h1",
           "trigger": "timer:10",
           "speaker": "bastet",
-          "text": "两只手摊开，托在我下面。",
+          "text": "手心朝上，托在我下面。",
           "anim": null,
           "sfx": null,
           "next": null,
@@ -776,9 +776,9 @@
         {
           "id": "lon-09",
           "trigger": "after:lon-08",
-          "speaker": "white-cat",
-          "text": "……那您难过吗？",
-          "anim": "cat:ears-down",
+          "speaker": "bastet",
+          "text": "可有一样东西，我走到哪里都带着它。",
+          "anim": null,
           "sfx": null,
           "next": "lon-10"
         },
@@ -806,7 +806,7 @@
         {
           "id": "lon-11-h1",
           "trigger": "timer:10",
-          "speaker": "white-cat",
+          "speaker": "bastet",
           "text": "把它挂到熊手最上面。",
           "anim": null,
           "sfx": null,
@@ -816,9 +816,9 @@
         {
           "id": "lon-11-h2",
           "trigger": "timer:20",
-          "speaker": "white-cat",
-          "text": "我来。",
-          "anim": "cat:hang-item",
+          "speaker": "bastet",
+          "text": "让它自己飞上去吧。",
+          "anim": null,
           "sfx": null,
           "next": "lon-12",
           "waits": "lon-12",
@@ -828,7 +828,7 @@
           "id": "lon-12",
           "trigger": "item:scarab",
           "speaker": "bastet",
-          "text": "还有一件事，江户来的小猫。你，首尔那两只，纽约那一只，你们的祖先都是非洲的野猫。我们是一家。",
+          "text": "替我给江户的白猫捎句话。首尔的虎斑、纽约的布猫，还有我，都是一家。",
           "anim": "kumade:hang-scarab",
           "sfx": "charm-hang",
           "next": "lon-13"
@@ -836,9 +836,9 @@
         {
           "id": "lon-13",
           "trigger": "after:lon-12",
-          "speaker": "white-cat",
-          "text": "一家人。……谢谢您。",
-          "anim": "cat:bow",
+          "speaker": "bastet",
+          "text": "把这束光也带给它。",
+          "anim": null,
           "sfx": null,
           "next": "lon-14"
         },
@@ -855,9 +855,9 @@
         {
           "id": "lon-15",
           "trigger": "after:lon-14",
-          "speaker": "white-cat",
-          "text": "回家。",
-          "anim": "cat:jump-frame",
+          "speaker": "narrator",
+          "text": "天快亮了。回江户。",
+          "anim": null,
           "sfx": "frame-pass",
           "next": null,
           "cue": "纸熊手盖第四个章：圣甲虫。"
@@ -950,11 +950,11 @@
           "id": "home-05",
           "trigger": "after:home-04",
           "speaker": "white-cat",
-          "text": "这把熊手不是买的，是大家给的。那就跟大家一起拍，拍一遍。",
+          "text": "三个朋友，三件礼物。来，咱俩一起拍手道谢。",
           "anim": "frames:awaken",
           "sfx": "frames-chime",
           "next": "home-06",
-          "cue": "屋里四周亮起三个画框：首尔两只猫、布猫、青铜猫，都朝着观众。"
+          "cue": "三个小画框分别亮起雀羽、红心和圣甲虫。"
         },
         {
           "id": "home-06",
@@ -979,7 +979,7 @@
           "id": "home-06-h2",
           "trigger": "timer:18",
           "speaker": "white-cat",
-          "text": "我们先拍，你跟上。",
+          "text": "我先拍，你跟上。",
           "anim": null,
           "sfx": null,
           "next": "home-07",
@@ -995,7 +995,7 @@
           "sfx": "tejime-ippon",
           "next": "home-07b",
           "hold": 2,
-          "cue": "识别到观众的第一下拍手就开始：所有猫和音效从这一下起拍 3·3·3·1，观众跟着拍完。"
+          "cue": "白猫跟着观众的第一拍举爪，按三、三、三、一合拍。"
         },
         {
           "id": "home-07b",
@@ -1009,27 +1009,27 @@
         {
           "id": "home-08",
           "trigger": "after:home-07b",
-          "speaker": "seoul-climber",
-          "text": "长寿！",
-          "anim": "climber:look-back",
+          "speaker": "white-cat",
+          "text": "雀羽，祝她长寿。",
+          "anim": "cat:look-up",
           "sfx": null,
           "next": "home-09"
         },
         {
           "id": "home-09",
           "trigger": "after:home-08",
-          "speaker": "quilt-cat",
-          "text": "有家！",
-          "anim": "quilt:wave",
+          "speaker": "white-cat",
+          "text": "红心，等她回家。",
+          "anim": "cat:tail-flick",
           "sfx": null,
           "next": "home-10"
         },
         {
           "id": "home-10",
           "trigger": "after:home-09",
-          "speaker": "bastet",
-          "text": "日出。",
-          "anim": "bastet:scarab-glow",
+          "speaker": "white-cat",
+          "text": "圣甲虫，陪她看日出。",
+          "anim": "cat:look-up",
           "sfx": null,
           "next": "home-11",
           "cue": "三个画框慢慢暗下去。"

@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-data class WaitInfo(val beatId: String, val label: String, val hint: String?, val remaining: Int, val kind: GestureKind?, val itemId: String?)
+data class WaitInfo(val beatId: String, val label: String, val hint: String?, val remaining: Int, val kind: GestureKind?, val itemId: String?, val highlightDemo: Boolean = false)
 
 data class ItemUi(val id: String, val name: String, val stationTitle: String, val state: ItemState)
 
@@ -37,6 +37,7 @@ val ITEM_NAMES = mapOf("sparrow-feather" to "雀羽", "red-heart" to "红心", "
 enum class ItemState { NOT_YET, OFFERED, HUNG }
 
 data class TourUi(
+    val gallery: Boolean = false,
     val loaded: Boolean = false,
     val scriptSource: String = "",
     val started: Boolean = false,
@@ -68,6 +69,7 @@ data class TourUi(
 )
 
 data class TrackingInfo(
+    val handsAllowed: Boolean = true,
     val handSupport: String = "未启动",
     val headSupport: String = "未启动",
     val handFrames: Long = 0,
@@ -87,6 +89,7 @@ object TourStore {
     private val scope = MainScope()
     private var engine: TourEngine? = null
     private var ticker: Job? = null
+    private var resumeStation: Int? = null
 
     private val _ui = MutableStateFlow(TourUi())
     val ui: StateFlow<TourUi> = _ui.asStateFlow()
@@ -138,17 +141,20 @@ object TourStore {
      * 载入剧本。优先读设备上的 `Android/data/com.huozhan.kumade/files/script.json`（adb push 上去即可换剧本，不用重装），
      * 没有就读 APK 里的 assets/script.json（构建时从 docs/剧本/script.json 拷进来，没有则用占位稿）。
      */
-    fun reload() {
+    fun reload(gallery: Boolean = false) {
         val ctx = appContext ?: return
+        resumeStation = null
         val external = ctx.getExternalFilesDir(null)?.let { File(it, "script.json") }?.takeIf { it.isFile }
         try {
-            val (json, from) = if (external != null) external.readText() to "设备文件 ${external.path}"
+            val (json, from) = if (gallery) ctx.assets.open("gallery/tour.json").bufferedReader().use { it.readText() } to "画中猫"
+            else if (external != null) external.readText() to "设备文件 ${external.path}"
             else ctx.assets.open("script.json").bufferedReader().use { it.readText() } to "APK assets/script.json"
             val script = Script.parse(json)
             engine = TourEngine(script) { onTourEvent(it) }
             ticker?.cancel(); ticker = null
             AudioCues.stopAmbience()
             _ui.value = TourUi(
+                gallery = gallery,
                 loaded = true,
                 scriptSource = "$from · ${script.stations.size} 站 · ${script.stations.sumOf { it.beats.size }} 拍",
                 stationCount = script.stations.size,
@@ -176,8 +182,53 @@ object TourStore {
 
     fun setPropMode(on: Boolean) { propMode = on; refresh() }
 
+    fun switchExhibit() {
+        if (!tracking.value.stageOpen || !ui.value.finished) return
+        log("展内换展：${if (ui.value.gallery) "熊手之夜" else "画中猫"}")
+        AudioCues.spatial = null
+        reload(gallery = !ui.value.gallery)
+    }
+
+    fun stageClosed() {
+        AudioCues.spatial = null
+        val state = ui.value
+        if (state.gallery || !state.started || state.finished) {
+            reload()
+            return
+        }
+        // 舞台销毁后道具姿态会重置，重入时从当前站开头播放，保留已有藏品。
+        ticker?.cancel()
+        ticker = null
+        AudioCues.stopAmbience()
+        resumeStation = state.stationIndex
+        log("暂停展线：${state.stationId}")
+    }
+
+    fun stageReady() {
+        val index = resumeStation
+        resumeStation = null
+        if (index != null) {
+            _lastGesture.value = null
+            hub.all.forEach { it.reset() }
+            jumpTo(index)
+            log("从本站重新进入：${ui.value.stationId}")
+        } else if (!ui.value.started) startTour()
+    }
+
+    fun demonstrate() {
+        val e = engine ?: return
+        val w = e.waiting ?: return
+        if (w.satisfied) return
+        log("输入 ${w.beat.id} 来源=主动示范")
+        e.demonstrate(now())
+        refresh()
+    }
+
     fun startTour() {
         val e = engine ?: return
+        resumeStation = null
+        _lastGesture.value = null
+        hub.targets = GestureTargets()
         e.start(now())
         hub.all.forEach { it.reset() }
         ensureTicker()
@@ -192,7 +243,10 @@ object TourStore {
         refresh()
     }
 
-    fun skip() { engine?.skip(now()); refresh() }
+    fun skip(source: String = "调试跳拍") {
+        engine?.waiting?.let { log("输入 ${it.beat.id} 来源=$source") }
+        engine?.skip(now()); refresh()
+    }
 
     private val _recenter = MutableStateFlow(0)
     val recenter: StateFlow<Int> = _recenter.asStateFlow()
@@ -230,16 +284,29 @@ object TourStore {
         }
     }
 
-    fun hangItem(itemId: String) {
-        log("熊手窗：挂上 $itemId")
+    fun hangItem(itemId: String, source: String = "按钮") {
+        log("挂件 $itemId 来源=$source")
         engine?.onItem(itemId, now())
         refresh()
     }
 
     fun setTargets(t: GestureTargets) { hub.targets = t }
 
+    private var interrupted = false
+    private var lastVisible = Double.NEGATIVE_INFINITY
+
+    private fun expireHands(t: Double) {
+        if (!hub.expire(t)) return
+        if (!interrupted) log("手部回调中断超过 250 ms")
+        interrupted = true
+        _tracking.update { it.copy(leftTracked = false, rightTracked = false) }
+    }
+
     fun onHandFrame(f: HandFrame) {
+        expireHands(f.t)
+        if (interrupted) { log("手部回调恢复"); interrupted = false }
         hub.feed(f)
+        if (hub.lastFrame === f && f.hands.isNotEmpty()) lastVisible = f.t
         _tracking.update {
             it.copy(
                 handFrames = hub.framesSeen,
@@ -253,13 +320,17 @@ object TourStore {
     fun updateTracking(f: (TrackingInfo) -> TrackingInfo) = _tracking.update(f)
 
     private fun onGesture(e: GestureEvent) {
-        _lastGesture.value = e
         val extra = if (e.kind == GestureKind.CLAP) " #${e.clapCount} ${e.clapGroups}${if (e.sequenceEnded) " 结束" else ""}" else ""
         if (!(e.kind == GestureKind.CLAP && e.sequenceEnded && e.clapCount == 0)) {
             log("手势：${e.kind.label}$extra${if (e.simulated) "（模拟）" else ""}")
         }
+        val wait = engine?.waiting
         val advanced = engine?.onGesture(e.kind, now(), e.clapCount, e.clapGroups, e.sequenceEnded, e.recentClaps) ?: false
-        if (advanced) log("→ 手势推动剧情")
+        if (advanced) {
+            _lastGesture.value = e
+            val elapsed = wait?.let { ((e.t - it.start) * 1000).toLong() }
+            log("输入 ${wait?.beat?.id ?: "提前识别"} 来源=${if (e.simulated) "调试模拟" else "裸手"} 手=${e.side} 等待毫秒=$elapsed")
+        }
         refresh()
     }
 
@@ -274,12 +345,21 @@ object TourStore {
                 AudioCues.sfx(e.station.stamp)
             }
             is TourEvent.BeatStarted -> {
-                val tag = when (e.mode) { TourEngine.PlayMode.HINT -> "（提示）"; TourEngine.PlayMode.FORCED -> "（超时·替做）"; else -> "" }
+                val tag = when (e.mode) {
+                    TourEngine.PlayMode.HINT -> "（提示）"
+                    TourEngine.PlayMode.FORCED -> "（超时·替做）"
+                    TourEngine.PlayMode.DEMO -> "（主动示范）"
+                    TourEngine.PlayMode.NORMAL -> ""
+                }
                 log("${e.beat.id}$tag ${e.beat.speaker}：${e.beat.textFor(propMode)}${e.beat.anim?.let { " [$it]" } ?: ""}")
                 AudioCues.sfx(e.beat.sfx)
             }
             is TourEvent.BeatFinished -> {}
-            is TourEvent.WaitStarted -> log("等待：${e.beat.trigger.let { (it as? Trigger.Gesture)?.kind?.label ?: (it as? Trigger.ItemTrigger)?.itemId }}（${e.beat.id}）")
+            is TourEvent.WaitStarted -> {
+                val trigger = e.beat.trigger
+                if (trigger is Trigger.Gesture) hub.beginWait(trigger.kind)
+                log("等待：${(trigger as? Trigger.Gesture)?.kind?.label ?: (trigger as? Trigger.ItemTrigger)?.itemId}（${e.beat.id}）")
+            }
             is TourEvent.ItemOffered -> log("吉祥物递到面前：${e.itemId}")
             is TourEvent.InputTimedOut -> log("等待超时：${e.beat.id} → ${e.fallback?.id ?: "照常播放"}")
             is TourEvent.ItemCollected -> log("吉祥物挂上熊手：${e.itemId}")
@@ -294,8 +374,10 @@ object TourStore {
             while (isActive) {
                 val t = now()
                 engine?.tick(t)
-                if (hub.lastFrame == null || t - (hub.lastFrame?.t ?: 0.0) > 0.5) hub.idle(t)
+                expireHands(t)
+                if (hub.lastFrame == null) hub.idle(t)
                 refresh()
+                if (engine?.finished == true) break
                 delay(100)
             }
         }
@@ -316,7 +398,18 @@ object TourStore {
         val waitInfo = w?.let {
             val left = e.waitRemaining(t) ?: 0
             when (val tr = it.beat.trigger) {
-                is Trigger.Gesture -> WaitInfo(it.beat.id, tr.kind.label + (tr.param?.let { p -> " $p" } ?: ""), it.beat.hint ?: defaultHint(st?.id, tr), left, tr.kind, null)
+                is Trigger.Gesture -> {
+                    val hands = hub.lastFrame?.hands.orEmpty()
+                    val help = interactionHelp(tr.kind, t - it.start,
+                        if (hands.isEmpty() && t - lastVisible < 0.45) 1 else hands.size,
+                        tracking.value.handsAllowed, hands.any { hand -> hand.fingerSpread >= hub.palmUp.minSpread },
+                        tr.param == "high" || st?.id == "home", tr.param == "heart", st?.id == "edo", it.satisfied)
+                    val hint = help.instruction ?: it.beat.hint ?: defaultHint(st?.id, tr)
+                    val previous = ui.value.waiting.firstOrNull()
+                    if (previous?.beatId != it.beat.id || previous.hint != hint || previous.highlightDemo != help.highlightDemo)
+                        log("动作提示 ${it.beat.id} $hint 示范高亮=${help.highlightDemo}")
+                    WaitInfo(it.beat.id, tr.kind.label, hint, left, tr.kind, null, help.highlightDemo)
+                }
                 is Trigger.ItemTrigger -> WaitInfo(it.beat.id, "把${ITEM_NAMES[tr.itemId] ?: tr.itemId}挂上熊手", it.beat.hint ?: "伸手碰一下漂在面前的${ITEM_NAMES[tr.itemId] ?: tr.itemId}", left, null, tr.itemId)
                 else -> null
             }
@@ -337,7 +430,13 @@ object TourStore {
                 speaker = playing?.speaker ?: it.speaker,
                 text = playing?.textFor(propMode) ?: it.text,
                 timedOut = e.playingTimedOut,
-                playMode = when { playing == null -> ""; e.playMode == TourEngine.PlayMode.HINT -> "提示"; e.playMode == TourEngine.PlayMode.FORCED -> "替你做"; else -> "" },
+                playMode = when {
+                    playing == null -> ""
+                    e.playMode == TourEngine.PlayMode.HINT -> "提示"
+                    e.playMode == TourEngine.PlayMode.FORCED -> "替你做"
+                    e.playMode == TourEngine.PlayMode.DEMO -> "示范"
+                    else -> ""
+                },
                 waiting = listOfNotNull(waitInfo),
                 items = items,
                 stamps = stamps,
@@ -354,8 +453,8 @@ object TourStore {
     private fun defaultHint(stationId: String?, tr: Trigger.Gesture): String = when (tr.kind) {
         GestureKind.REACH -> if (tr.param == "high") "把手举过头顶" else if (stationId == "edo") "把手伸进画框里" else "把手伸出去"
         GestureKind.PALM_UP -> "摊开手掌，手心朝上"
-        GestureKind.TRACE -> "伸出食指，沿着亮点描一遍"
-        GestureKind.PRESS_GLASS -> "两只手按在玻璃上"
+        GestureKind.TRACE -> if (tr.param == "heart") "跟着金点画一颗心" else "沿针脚描出红猫"
+        GestureKind.PRESS_GLASS -> "伸出一只手，轻触玻璃"
         GestureKind.CLAP -> "跟着拍手：三·三·三·一"
     }
 

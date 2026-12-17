@@ -1,0 +1,49 @@
+{
+  "actions": {
+    "sit-idle": {
+      "layer": "body",
+      "loop": true,
+      "seconds": 2.533333333333333
+    },
+    "settle": {
+      "layer": "body",
+      "loop": false,
+      "seconds": 0.8666666666666667
+    },
+    "tail-idle": {
+      "layer": "tail",
+      "loop": true,
+      "seconds": 3.0
+    },
+    "flick": {
+      "layer": "tail",
+      "loop": false,
+      "seconds": 1.0
+    },
+    "head-idle": {
+      "layer": "head",
+      "loop": true,
+      "seconds": 3.6
+    },
+    "watch-left": {
+      "layer": "head",
+      "loop": false,
+      "seconds": 1.3
+    },
+    "watch-right": {
+      "layer": "head",
+      "loop": false,
+      "seconds": 1.3
+    },
+    "watch-center": {
+      "layer": "head",
+      "loop": false,
+      "seconds": 1.3
+    },
+    "trust": {
+      "layer": "head",
+      "loop": false,
+      "seconds": 1.6666666666666667
+    }
+  }
+}

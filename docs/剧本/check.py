@@ -8,7 +8,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SPEAKERS = {"narrator", "white-cat", "seoul-climber", "seoul-sitter", "quilt-cat", "bastet"}
+STATION_CAT = {
+    "edo": "white-cat", "seoul": "seoul-climber", "newyork": "quilt-cat",
+    "london": "bastet", "home": "white-cat",
+}
 GESTURES = {"reach", "reach:high", "palm-up", "trace:outline", "trace:heart",
             "press-glass", "clap", "clap:first"}
 ITEMS = {"sparrow-feather", "red-heart", "scarab"}
@@ -28,6 +31,9 @@ for st in data["stations"]:
 station_ids = [st["id"] for st in data["stations"]]
 for st in data["stations"]:
     sid = st["id"]
+    cat = STATION_CAT.get(sid)
+    if not cat or not any(b["speaker"] == cat for b in st["beats"]):
+        errors.append(f"{sid}: 缺少本站猫的台词，请核对 STATION_CAT")
     if st.get("next") is not None and st["next"] not in station_ids:
         errors.append(f"{sid}: next 站 {st['next']} 不存在")
     ex = st.get("exhibit") or {}
@@ -45,8 +51,8 @@ for st in data["stations"]:
 
     for b in st["beats"]:
         bid, trig = b["id"], b["trigger"]
-        if b["speaker"] not in SPEAKERS:
-            errors.append(f"{bid}: speaker {b['speaker']} 不合法")
+        if b["speaker"] not in ("narrator", cat):
+            errors.append(f"{bid}: 本站只允许旁白和 {cat}，发现 {b['speaker']}")
         for key in ("anim", "sfx"):
             if b.get(key) and b[key] not in listed:
                 errors.append(f"{bid}: {key} {b[key]} 不在清单里")

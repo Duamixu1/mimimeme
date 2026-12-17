@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "stations": [
+    {
+      "id": "noir", "title": "黑猫巡演", "next": "min",
+      "exhibit": {
+        "title": "黑猫巡演", "titleOriginal": "Tournée du Chat Noir de Rodolphe Salis",
+        "artist": "泰奥菲尔·亚历山大·斯坦伦", "year": "1896",
+        "credit": "Google Art Project · Wikimedia Commons · Public domain"
+      },
+      "beats": [
+        {"id":"noir-enter","trigger":"enter","text":"伸手，让黑猫跳出来","duration":0.7,"next":"noir-reach"},
+        {"id":"noir-reach","trigger":"gesture:reach","hint":"向前伸手，稍停一下","timeout":30,"text":"它跟出来了","duration":5.0,"next":"noir-exit"},
+        {"id":"noir-exit","trigger":"after:noir-reach","text":"下一幅，接住蝴蝶","duration":1.2}
+      ]
+    },
+    {
+      "id": "min", "title": "猫蝶图",
+      "exhibit": {
+        "title": "猫蝶图", "titleOriginal": "Cat and Butterfly", "artist": "闵贞", "year": "1788",
+        "museum": "克利夫兰艺术博物馆", "accession": "1985.71.5", "credit": "The Cleveland Museum of Art · CC0"
+      },
+      "beats": [
+        {"id":"min-enter","trigger":"enter","text":"手心朝上，接住蝴蝶","duration":0.7,"next":"min-palm"},
+        {"id":"min-palm","trigger":"gesture:palm-up","hint":"摊开手心，等蝴蝶落下","timeout":30,"text":"看，白猫也醒了","duration":5.5}
+      ]
+    }
+  ]
+}

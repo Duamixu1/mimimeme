@@ -25,7 +25,7 @@ import kotlin.math.sin
  * - 伸手：画框四边呼吸发光，画前一只半透明的手往画里推；举高：头顶上方一只手和向上的箭头
  * - 摊掌：胸前一块发光的圆盘和向上的箭头
  * - 描针脚：下一针的位置有一个跳动的金点
- * - 按玻璃：玻璃上浮出两只手印
+ * - 轻触玻璃：单手提示，光圈跟随触点
  * - 拍手：面前一排 3·3·3·1 的小点，拍一下亮一个
  * - 吉祥物：漂着的吉祥物外面一圈光，手碰到就挂上熊手
  * 识别中：手边一圈 16 个点按保持进度点亮。做成了：金色光点 + 一声「叮」（从做动作的地方发出）。
@@ -45,8 +45,11 @@ class Cues(private val scene: StageScene) {
     private val pushHand = handprint("cue.push", thumbRight = false)
     private val arrow = Geo.cone("cue.arrow", 0.06f, 0.024f, pulse)
     private val palmDisc = Geo.sphere("cue.palm", 0.075f, soft)
-    private val glassHands = listOf(handprint("cue.glassL", thumbRight = true), handprint("cue.glassR", thumbRight = false))
-    private val tracePtr = Geo.sphere("cue.trace", 0.02f, pulse)
+    private val glassHand = handprint("cue.glass", thumbRight = false)
+    private val tracePtr = Geo.group("cue.trace").add(
+        Geo.sphere("cue.trace.pulse", 0.016f, pulse),
+        Geo.sphere("cue.trace.gold", 0.011f, lit),
+    )
     private val clapDim = List(10) { Geo.sphere("cue.clap$it", 0.011f, dim) }
     private val clapLit = List(10) { Geo.sphere("cue.clapOn$it", 0.013f, lit) }
     private val ring = Geo.group("cue.ring")
@@ -66,7 +69,7 @@ class Cues(private val scene: StageScene) {
         }
         ringDim.forEachIndexed { i, e -> ring.addChild(e.at(ringSpot(i))) }
         ringLit.forEachIndexed { i, e -> ring.addChild(e.at(ringSpot(i) + Vec3(0f, 0f, 0.002f))) }
-        all = listOf(outline, pushHand, arrow, palmDisc, tracePtr, ring, halo) + glassHands + clapDim + clapLit
+        all = listOf(outline, pushHand, arrow, palmDisc, tracePtr, ring, halo, glassHand) + clapDim + clapLit
         root.add(*all.toTypedArray(), sound)
         all.forEach { it.enabled = false }
     }
@@ -94,11 +97,16 @@ class Cues(private val scene: StageScene) {
         // 先看上一个等待是不是刚做成（要用它的 anchor），再给新的等待摆提示
         celebrate(st, ui, t, frame, gesture)
         prevKind = w?.kind; prevItem = w?.itemId; prevBeat = w?.beatId
-        val key = "${st.id}/${w?.beatId}/${ui.reachHigh}"
-        if (key != waitKey) { waitKey = key; arrange(st, ui, headL) }
-
-        all.forEach { it.enabled = false }
-        if (w == null) return
+        val showHandCue = TourStore.tracking.value.handsAllowed || w?.kind == null
+        val key = "${st.id}/${w?.beatId}/${ui.reachHigh}/$showHandCue"
+        if (key != waitKey) {
+            waitKey = key
+            all.forEach { it.enabled = false }
+            if (showHandCue) arrange(st, ui, headL)
+        }
+        if (w == null || !showHandCue) return
+        ring.enabled = false
+        halo.enabled = false
         val tf = t.toFloat()
         val breathe = 0.5f + 0.5f * sin(tf * 3.2f)
         pulse.setOpacity(0.25f + 0.4f * breathe)
@@ -115,7 +123,7 @@ class Cues(private val scene: StageScene) {
                 palmDisc.enabled = true
                 arrow.enabled = true; arrow.pos = arrowBase + Vec3(0f, 0.05f * breathe, 0f)
             }
-            GestureKind.PRESS_GLASS -> glassHands.forEach { it.enabled = true }
+            GestureKind.PRESS_GLASS -> glassHand.enabled = progress < 0.1f
             GestureKind.TRACE -> st.tracePaths.getOrNull(traceIdx)?.let { p ->
                 val i = (traceProgress * p.points.size).toInt().coerceIn(0, p.points.size - 1)
                 tracePtr.enabled = true
@@ -138,12 +146,15 @@ class Cues(private val scene: StageScene) {
             anchor = charm.pos
             val at = scene.toWorld(st.group, charm.pos)
             val touch = frame?.hands?.any { h -> h.palm.distanceTo(at) < 0.09f || h.indexTip.distanceTo(at) < 0.07f } == true
-            if (touch && touchedItem != id) { touchedItem = id; TourStore.log("手碰到吉祥物：$id"); TourStore.hangItem(id) }
+            if (touch && touchedItem != id) { touchedItem = id; TourStore.hangItem(id, "裸手") }
         } }
 
         // 保持类手势：手边一圈点按进度亮起来
         if (w.kind in HOLD_KINDS && progress > 0.03f && progress < 1f) {
-            val center = if (w.kind == GestureKind.PRESS_GLASS) anchor else nearestPalm(st, frame, anchor)
+            val side = TourStore.hub.all.firstOrNull { it.kind == w.kind }?.status?.side
+            val center = if (w.kind == GestureKind.PRESS_GLASS) {
+                TourStore.hub.pressGlass.contact?.let { scene.toLocal(st.group, it) }
+            } else frame?.hands?.firstOrNull { it.side == side }?.let { scene.toLocal(st.group, it.palm) }
             if (center != null) {
                 ring.enabled = true
                 ring.at(center, Vec3(0f, yawToward(center, headL.first), 0f))
@@ -182,35 +193,35 @@ class Cues(private val scene: StageScene) {
                     arrow.at(arrowBase)
                     anchor = pushBase
                 } else {
-                    pushBase = h + f * 0.5f - Vec3(0f, 0.15f, 0f)
+                    pushBase = h + f * 0.46f - Vec3(0f, 0.105f, 0f)
+                    pushHand.scale(0.42f)
                     pushDir = f
                     pushHand.at(pushBase, face(pushBase))
                     anchor = pushBase
                 }
             }
             GestureKind.PALM_UP -> {
-                val at = h + f * 0.42f - Vec3(0f, 0.3f, 0f) // 胸口前，视线下方约 35°
-                palmDisc.at(at, scale = Vec3(1f, 0.08f, 1f))
-                arrowBase = at + Vec3(0f, 0.09f, 0f)
+                val at = h + f * 0.44f - Vec3(0f, 0.14f, 0f)
+                arrow.scale(0.48f)
+                palmDisc.at(at, scale = Vec3(0.63f, 0.055f, 0.63f))
+                arrowBase = at + Vec3(0f, 0.045f, 0f)
                 arrow.at(arrowBase)
                 anchor = at
             }
             GestureKind.PRESS_GLASS -> st.glass?.let { g ->
                 val yaw = Vec3(0f, yawOf(g.normal), 0f)
-                glassHands.forEachIndexed { i, e ->
-                    e.at(g.center + g.right * (if (i == 0) -0.11f else 0.11f) + g.up * -0.05f + g.normal * 0.008f, yaw)
-                }
+                glassHand.at(g.center + g.up * -0.05f + g.normal * 0.008f, yaw)
                 anchor = g.center + g.normal * 0.05f
             }
             GestureKind.TRACE -> st.tracePaths.getOrNull(ui.traceIndex.coerceAtLeast(0))?.let { p ->
                 p.points.lastOrNull()?.let { anchor = scene.toLocal(st.group, scene.toWorld(p.host, it)) }
             }
             GestureKind.CLAP -> {
-                // 3·3·3·1：组内 3.5 cm，组间 6 cm，排在胸前偏上
+                // 3·3·3·1：在白猫耳尖上方留出合拍空间。
                 val xs = mutableListOf<Float>()
                 var x = 0f
                 listOf(3, 3, 3, 1).forEachIndexed { g, n -> repeat(n) { i -> xs += x; if (i < n - 1) x += 0.035f }; if (g < 3) x += 0.06f }
-                val mid = h + f * 0.6f - Vec3(0f, 0.12f, 0f)
+                val mid = h + f * 0.68f + Vec3(0f, 0.044f, 0f)
                 xs.forEachIndexed { i, dx ->
                     val p = mid + right * (dx - x / 2)
                     clapDim[i].at(p); clapLit[i].at(p)
@@ -235,7 +246,7 @@ class Cues(private val scene: StageScene) {
             kind != null && kind != GestureKind.CLAP -> fresh
             // 拍手每拍一下都有事件：等整串拍完、剧情往下走了再亮
             kind == GestureKind.CLAP -> cleared && fresh
-            item != null -> cleared && ui.items.any { it.id == item && it.state == ItemState.HUNG }
+            item != null -> cleared && !ui.timedOut && ui.items.any { it.id == item && it.state == ItemState.HUNG }
             else -> false
         }
         if (!hit) return

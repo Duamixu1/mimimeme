@@ -29,7 +29,7 @@ object NightLauncher {
         scope.launch {
             val r = runCatching { context.openStage(STAGE_NIGHT, if (mixed) StageStyle.Mixed else StageStyle.Full) }
             TourStore.log("打开 Stage（${if (mixed) "Mixed 透视" else "Full"}）：${r.getOrElse { "异常 ${it.message}" }}")
-            if (startTour && !TourStore.ui.value.started) TourStore.startTour()
+            if (startTour && !TourStore.ui.value.started && !TourStore.ui.value.gallery) TourStore.startTour()
         }
     }
 
@@ -53,8 +53,15 @@ object NightLauncher {
     }
 
     /** 叫回展签窗（只在应用还在前台、夜场开着时管用）。 */
-    fun showLabel(context: Context) {
-        runCatching { context.restoreWindowContainer(WINDOW_LABEL) }.onFailure { TourStore.log("叫回展签窗失败：${it.message}") }
+    fun showLabel(context: Context, reopen: Boolean = true) {
+        val restored = runCatching { context.restoreWindowContainer(WINDOW_LABEL) }
+            .onFailure { TourStore.log("叫回展签窗失败：${it.message}") }.getOrDefault(false)
+        // 仅在应用仍处于前台时重开默认展签。系统退出时不能反过来抢回焦点。
+        if (!restored && reopen) {
+            TourStore.log("展签未恢复，重新打开默认窗口")
+            runCatching { context.openWindowContainer(WINDOW_LABEL) }
+                .onFailure { TourStore.log("重开展签失败：${it.message}") }
+        }
     }
 
     fun showKumade(context: Context) {
@@ -80,13 +87,19 @@ class DebugCommandReceiver : BroadcastReceiver() {
         val arg = intent.getStringExtra("arg")
         TourStore.log("adb：$cmd ${arg ?: ""}")
         when (cmd) {
+            "gallery" -> if (!TourStore.tracking.value.stageOpen) {
+                TourStore.reload(gallery = true)
+                NightLauncher.open(context.applicationContext)
+            }
             "start" -> NightLauncher.open(context.applicationContext, mixed = true)
             "full" -> NightLauncher.open(context.applicationContext, mixed = false)
             "close" -> NightLauncher.close()
             "leave" -> NightLauncher.leave(context.applicationContext)
             "gesture" -> GestureKind.fromId(arg ?: "")?.let { TourStore.simulate(it) } ?: TourStore.log("未知手势 $arg")
             "tejime" -> TourStore.simulateTejime()
-            "hang" -> arg?.let { TourStore.hangItem(it) }
+            "hang" -> arg?.let { TourStore.hangItem(it, "调试模拟") }
+            "switch" -> TourStore.switchExhibit()
+            "demo" -> TourStore.demonstrate()
             "skip" -> TourStore.skip()
             "jump" -> arg?.toIntOrNull()?.let { TourStore.jumpTo(it) }
             "debug" -> TourStore.setDebug(arg != "off")

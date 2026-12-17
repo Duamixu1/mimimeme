@@ -1,0 +1,351 @@
+{
+  "slot": "cat.ukiyo-white",
+  "fps": 30,
+  "speed": 0.16,
+  "layers": {
+    "body": [
+      "root",
+      "pelvis",
+      "spine1",
+      "spine2",
+      "chest",
+      "neck",
+      "tail1",
+      "scapula.L",
+      "upperarm.L",
+      "forearm.L",
+      "fpaw.L",
+      "scapula.R",
+      "upperarm.R",
+      "forearm.R",
+      "fpaw.R",
+      "thigh.L",
+      "shin.L",
+      "hpaw.L",
+      "thigh.R",
+      "shin.R",
+      "hpaw.R"
+    ],
+    "head": [
+      "head",
+      "jaw",
+      "ear.L",
+      "ear.R"
+    ],
+    "tail": [
+      "tail2"
+    ]
+  },
+  "how": "Play one action per layer at the same time (three.js: one AnimationAction per layer, weight 1). Each action only animates its own layer's bones. For body actions with move, when the clip ends move the cat by move (glTF axes) and switch to the next one.",
+  "attach": {
+    "mouth": "jaw (bone tail)",
+    "head": "head"
+  },
+  "actions": {
+    "idle": {
+      "layer": "body",
+      "seconds": 4,
+      "loop": true,
+      "script": [
+        "cat:idle"
+      ],
+      "from": "stand",
+      "to": "stand"
+    },
+    "walk": {
+      "layer": "body",
+      "seconds": 1,
+      "loop": true,
+      "script": [
+        "cat:walk-to-hand",
+        "cat:walk-to-visitor"
+      ],
+      "from": "stand",
+      "to": "stand",
+      "note": "Walks in place; the app moves the cat forward at 0.16 m/s"
+    },
+    "sit": {
+      "layer": "body",
+      "seconds": 1.1,
+      "loop": false,
+      "script": [
+        "cat:sit"
+      ],
+      "from": "stand",
+      "to": "sit"
+    },
+    "sit-idle": {
+      "layer": "body",
+      "seconds": 4,
+      "loop": true,
+      "script": [
+        "cat:sit-window"
+      ],
+      "from": "sit",
+      "to": "sit",
+      "note": "sit-window is this pose placed facing the window"
+    },
+    "stand": {
+      "layer": "body",
+      "seconds": 0.9,
+      "loop": false,
+      "script": [
+        "cat:stand"
+      ],
+      "from": "sit",
+      "to": "stand",
+      "note": "cat:stand = stand + stretch"
+    },
+    "stretch": {
+      "layer": "body",
+      "seconds": 2.4,
+      "loop": false,
+      "script": [
+        "cat:stand"
+      ],
+      "from": "stand",
+      "to": "stand"
+    },
+    "jump-frame": {
+      "layer": "body",
+      "seconds": 1.3,
+      "loop": false,
+      "script": [
+        "cat:jump-frame"
+      ],
+      "from": "stand",
+      "to": "air",
+      "move": [
+        0,
+        0.1,
+        0.42
+      ],
+      "note": "Ends in the air, 0.42 m forward; the app hides the cat / plays the frame ripple"
+    },
+    "land": {
+      "layer": "body",
+      "seconds": 1.2,
+      "loop": false,
+      "script": [
+        "cat:land-window"
+      ],
+      "from": "air",
+      "to": "stand",
+      "move": [
+        0,
+        0,
+        0
+      ],
+      "note": "Starts 0.30 m behind and 0.14 m up, lands at the origin"
+    },
+    "jump-up": {
+      "layer": "body",
+      "seconds": 1.8,
+      "loop": false,
+      "script": [
+        "cat:jump-up"
+      ],
+      "from": "stand",
+      "to": "stand",
+      "note": "Highest point is at about 55% of the clip; the front paws reach about 0.55 m"
+    },
+    "jump-down": {
+      "layer": "body",
+      "seconds": 1.3,
+      "loop": false,
+      "script": [
+        "cat:walk-to-visitor"
+      ],
+      "from": "stand",
+      "to": "stand",
+      "move": [
+        0,
+        -0.4,
+        0.34
+      ],
+      "note": "Jumps down from a 0.40 m windowsill, then plays walk"
+    },
+    "bow": {
+      "layer": "body",
+      "seconds": 2.4,
+      "loop": false,
+      "script": [
+        "cat:bow"
+      ],
+      "from": "sit",
+      "to": "sit"
+    },
+    "paw-glass": {
+      "layer": "body",
+      "seconds": 3,
+      "loop": false,
+      "script": [
+        "cat:paw-glass"
+      ],
+      "from": "sit",
+      "to": "sit",
+      "note": "Right front paw presses about 7 cm in front of the chest and 17 cm off the ground; held from 25% to 80% of the clip"
+    },
+    "raise-paws": {
+      "layer": "body",
+      "seconds": 1,
+      "loop": false,
+      "script": [
+        "cat:raise-paws"
+      ],
+      "from": "sit",
+      "to": "beg"
+    },
+    "raise-paws-idle": {
+      "layer": "body",
+      "seconds": 2,
+      "loop": true,
+      "script": [
+        "cat:raise-paws"
+      ],
+      "from": "beg",
+      "to": "beg"
+    },
+    "clap-paws": {
+      "layer": "body",
+      "seconds": 4.35,
+      "loop": false,
+      "script": [
+        "cats:clap-paws"
+      ],
+      "from": "beg",
+      "to": "beg",
+      "note": "3·3·3·1, paws meet at 0, 0.4, 0.8, 1.6, 2, 2.4, 3.2, 3.6, 4, 4.8 s; the first clap is at frame 0, start together with tejime-ippon"
+    },
+    "lick-paw": {
+      "layer": "body",
+      "seconds": 4,
+      "loop": false,
+      "script": [],
+      "from": "sit",
+      "to": "sit",
+      "note": "Play with the head layer lick (licking fur / paw)"
+    },
+    "rub-hand": {
+      "layer": "body",
+      "seconds": 3,
+      "loop": false,
+      "script": [
+        "cat:rub-hand"
+      ],
+      "from": "stand",
+      "to": "stand",
+      "note": "Play with the head layer rub-head; play the sound purr"
+    },
+    "hang-item": {
+      "layer": "body",
+      "seconds": 3.2,
+      "loop": false,
+      "script": [
+        "cat:hang-item"
+      ],
+      "from": "stand",
+      "to": "stand",
+      "note": "Play with the head layer bite-release; attach the charm to the end of the jaw bone from 38% to 72% of the clip"
+    },
+    "head-idle": {
+      "layer": "head",
+      "seconds": 6,
+      "loop": true,
+      "script": []
+    },
+    "look-back": {
+      "layer": "head",
+      "seconds": 2.6,
+      "loop": false,
+      "script": [
+        "cat:look-back"
+      ]
+    },
+    "look-around": {
+      "layer": "head",
+      "seconds": 3,
+      "loop": false,
+      "script": [
+        "cat:look-around"
+      ]
+    },
+    "look-up": {
+      "layer": "head",
+      "seconds": 2.4,
+      "loop": false,
+      "script": [
+        "cat:look-up"
+      ]
+    },
+    "look-down": {
+      "layer": "head",
+      "seconds": 2.4,
+      "loop": false,
+      "script": [
+        "cat:look-sill"
+      ]
+    },
+    "look-hairpins": {
+      "layer": "head",
+      "seconds": 2.6,
+      "loop": false,
+      "script": [
+        "cat:look-hairpins"
+      ],
+      "note": "Down to the left (the cat's left)"
+    },
+    "ears-down": {
+      "layer": "head",
+      "seconds": 2.4,
+      "loop": false,
+      "script": [
+        "cat:ears-down"
+      ]
+    },
+    "ears-forward": {
+      "layer": "head",
+      "seconds": 2,
+      "loop": false,
+      "script": [
+        "cat:ears-forward"
+      ]
+    },
+    "rub-head": {
+      "layer": "head",
+      "seconds": 3,
+      "loop": false,
+      "script": [
+        "cat:rub-hand"
+      ]
+    },
+    "bite-release": {
+      "layer": "head",
+      "seconds": 3.2,
+      "loop": false,
+      "script": [
+        "cat:hang-item"
+      ]
+    },
+    "lick": {
+      "layer": "head",
+      "seconds": 4,
+      "loop": false,
+      "script": []
+    },
+    "tail-idle": {
+      "layer": "tail",
+      "seconds": 3,
+      "loop": true,
+      "script": []
+    },
+    "tail-flick": {
+      "layer": "tail",
+      "seconds": 1.2,
+      "loop": false,
+      "script": [
+        "cat:tail-flick"
+      ]
+    }
+  }
+}

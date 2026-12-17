@@ -1,16 +1,18 @@
 package com.huozhan.kumade.stage
 
+import android.app.ActivityManager
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,27 +46,39 @@ fun NightStage() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val hands = remember { HandSource(scope) }
-    var scene by remember { mutableStateOf<StageScene?>(null) }
-    val recenter by TourStore.recenter.collectAsState()
 
     DisposableEffect(Unit) {
-        TourStore.updateTracking { it.copy(stageOpen = true) }
+        val allowed = context.checkSelfPermission(com.huozhan.kumade.ui.HAND_TRACKING_PERMISSION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        TourStore.updateTracking { it.copy(stageOpen = true, handsAllowed = allowed) }
         TourStore.log("Stage 打开")
         // 进夜场就把两个窗口收起来：它们原地留着会正好挡在布景和猫前面。舞台里有小菜单可以叫回来。
         // 放在 Stage 内容出现时做（openStage 一返回就收，第二次进夜场时会被窗口抢回前台）
         NightLauncher.foldWindows(context)
-        hands.start()
-        Planes.start(scope)
+        hands.start(allowed)
+        if (context.checkSelfPermission(com.huozhan.kumade.ui.SPATIAL_DATA_PERMISSION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED) Planes.start(scope)
+        else TourStore.log("未授权空间数据，使用默认画框和落点")
         onDispose {
             hands.stop()
+            TourStore.stageClosed()
             Planes.stop()
             TourStore.setSpeakerSide(0)
-            NightLauncher.showLabel(context) // 尽量叫回展签窗（系统关掉夜场时应用已在后台，多半不生效，从应用图标重新打开即可）
+            NightLauncher.showLabel(context, reopen = false)
             TourStore.updateTracking { it.copy(stageOpen = false) }
             TourStore.log("Stage 关闭")
         }
     }
 
+    val ui by TourStore.ui.collectAsState()
+    key(ui.gallery) { ExhibitStage(hands) }
+}
+
+@Composable
+private fun ExhibitStage(hands: HandSource) {
+    val context = LocalContext.current
+    var scene by remember { mutableStateOf<StageScene?>(null) }
+    val recenter by TourStore.recenter.collectAsState()
     val bubbleSize: IntSize = panelSize(0.46f, 0.21f, LengthUnit.Meters)
     val hudSize: IntSize = panelSize(0.6f, 0.36f, LengthUnit.Meters)
     val menuSize: IntSize = panelSize(0.42f, 0.07f, LengthUnit.Meters)
@@ -72,8 +86,8 @@ fun NightStage() {
     SpatialView(
         modifier = Modifier.fillMaxSize(),
         attachments = {
-            AttachmentPanel(BUBBLE, bubbleSize, AttachmentPanelComponent.Alignment.BOTTOM_CENTER) {
-                Box(Modifier.width(460.dp)) { Bubble(large = true) }
+            AttachmentPanel(BUBBLE, bubbleSize, AttachmentPanelComponent.Alignment.CENTER) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) { Bubble(large = true) }
             }
             AttachmentPanel(HUD, hudSize, AttachmentPanelComponent.Alignment.CENTER) {
                 Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xCC10131C)).padding(14.dp)) {
@@ -98,7 +112,10 @@ fun NightStage() {
                     runCatching { attachments.entity(HUD) }.getOrNull(),
                     runCatching { attachments.entity(MENU) }.getOrNull(),
                 )
+                TourStore.stageReady()
                 scene = s
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("Kumade", "搭建场景失败", e)
                 TourStore.log("搭建场景失败：${e.message}")
@@ -108,14 +125,26 @@ fun NightStage() {
 
     LaunchedEffect(scene) {
         val s = scene ?: return@LaunchedEffect
+        val process = ActivityManager.RunningAppProcessInfo()
+        var checkAt = 0.0
+        var cached = false
         while (isActive) {
+            val now = TourStore.now()
+            if (now >= checkAt) {
+                ActivityManager.getMyMemoryState(process)
+                val next = process.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
+                if (next != cached || checkAt == 0.0) TourStore.log("舞台调度：进程优先级 ${process.importance} 缓存态=$next")
+                cached = next
+                checkAt = now + 1.0
+            }
             Geo.safe("场景更新") {
                 s.update(
-                    TourStore.ui.value, TourStore.now(), hands.latestHead, TourStore.hub.lastFrame,
+                    TourStore.ui.value, now, hands.latestHead, TourStore.hub.lastFrame,
                     TourStore.debug.value, TourStore.hub.trace.progress,
                 )
             }
-            delay(16)
+            // 部分模拟器收起全部平面窗后仍保留 Stage，系统却已把进程列为缓存态。
+            delay(if (cached) 100L else if (TourStore.ui.value.finished) 50L else 16L)
         }
     }
     LaunchedEffect(recenter) { if (recenter > 0) scene?.recenter(hands.latestHead) }

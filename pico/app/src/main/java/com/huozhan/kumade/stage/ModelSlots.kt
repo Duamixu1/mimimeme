@@ -47,12 +47,13 @@ class ModelSlots(val context: Context) {
         }
     }
 
-    /** 每个槽位只真正加载一次（异步、不卡主线程），之后用 clone 复用：首尔两只虎斑、结尾画框里的猫都共用。 */
+    /** 共享道具复用同一份原型。 */
     private val prototypes = mutableMapOf<String, Entity>()
 
     /** 在 Stage 搭场景前调用：逐个异步加载 GLB。 */
-    suspend fun preload() {
-        for (slot in available.sorted()) {
+    suspend fun preload(gallery: Boolean) {
+        val portraits = setOf("cat.noir", "cat.min")
+        for (slot in available.sorted().filter { (it in portraits) == gallery && it != "cat.joseon-sitter" }) {
             try {
                 val e = context.assets.openFd("models/$slot.glb").use { Entity.loadSuspend(it, ModelFormat.GLTF) }
                 prototypes[slot] = e
@@ -63,11 +64,12 @@ class ModelSlots(val context: Context) {
         TourStore.log("模型预加载完成：${prototypes.keys.joinToString()}")
     }
 
-    /** 取槽位模型的一份拷贝，缩放到 targetHeight 米高、原点挪到底面中心；没有返回 null（调用方保留占位）。 */
-    fun load(slot: String, targetHeight: Float): Entity? {
+    /** 房间按原始米制坐标加载。单件道具传 targetHeight 时才移到底面中心并缩放。 */
+    fun load(slot: String, targetHeight: Float? = null): Entity? {
         val proto = prototypes[slot] ?: return null
         return try {
             val e = proto.clone(Entity.CloneOptions(true, true)) ?: return null
+            if (targetHeight == null) return e
             val b = e.getVisualBounds(e, true, false)
             val h = b.size.y
             if (!b.isEmpty() && h > 1e-4f) {

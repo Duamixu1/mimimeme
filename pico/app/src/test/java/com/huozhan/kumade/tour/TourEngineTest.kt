@@ -24,7 +24,40 @@ private fun TourEngine.waitingKind() = (waiting?.beat?.trigger as? Trigger.Gestu
 private fun TourEngine.waitingItem() = (waiting?.beat?.trigger as? Trigger.ItemTrigger)?.itemId
 
 class FormalScriptTest {
+    @Test fun oneResidentCatPerStation() {
+        val cast = mapOf("edo" to "white-cat", "seoul" to "seoul-climber", "newyork" to "quilt-cat",
+            "london" to "bastet", "home" to "white-cat")
+        for (station in formal().stations) {
+            val cats = station.beats.map { it.speaker }.toSet() - "narrator"
+            assertEquals(station.id, setOf(cast.getValue(station.id)), cats)
+        }
+    }
+    @Test fun demonstrationDuringHintPlaysTheRequestedActionOnce() {
+        val events = mutableListOf<TourEvent>()
+        val engine = TourEngine(formal()) { events += it }
+        engine.start(0.0)
+        val now = engine.runUntil(0.0, 180.0) { playMode == TourEngine.PlayMode.HINT && waiting != null }
+        val target = engine.waiting!!.beat.id
+        engine.demonstrate(now)
+        engine.demonstrate(now)
+        assertEquals(target, engine.playing?.id)
+        assertEquals(TourEngine.PlayMode.DEMO, engine.playMode)
+        assertEquals(1, events.filterIsInstance<TourEvent.BeatStarted>().count { it.beat.id == target })
+        assertTrue(events.none { it is TourEvent.InputTimedOut })
+    }
+
     private fun formal(): Script { assumeTrue("没有正式剧本", FORMAL.isFile); return Script.parse(FORMAL.readText()) }
+
+    @Test fun everyCueHasAudioIncludingHintBeats() {
+        val scripts = listOf(formal(), Script.parse(File("src/main/assets/gallery/tour.json").readText()))
+        val ids = scripts.flatMap { it.stations }.flatMap { station ->
+            listOfNotNull(station.ambience, station.stamp) + station.beats.mapNotNull { it.sfx }
+        } + listOf("gesture-ok", "purr", "cat-land")
+        val sounds = File("../../assets/sfx").listFiles().orEmpty()
+            .filter { it.extension in setOf("ogg", "mp3", "wav") && it.length() > 44 }
+            .map { it.nameWithoutExtension }.toSet()
+        assertEquals(emptySet<String>(), ids.toSet() - sounds)
+    }
 
     @Test fun parsesAndOrdersStationsByNext() {
         val s = formal()

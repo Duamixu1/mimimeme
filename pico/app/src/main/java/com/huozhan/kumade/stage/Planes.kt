@@ -122,6 +122,8 @@ object Planes {
                 runCatching { PlaneTrackingManager.loadAllAnchors().forEach { anchors[it.anchorUUID] = it } }
                 TourStore.log("平面识别：${PlaneTrackingManager.state}，${summary()}")
                 collect.join()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 TourStore.log("平面识别不可用（照旧摆在面前）：${e.message}")
             }
@@ -129,8 +131,12 @@ object Planes {
     }
 
     fun stop() {
-        job?.cancel(); job = null
-        runCatching { PlaneTrackingManager.stop() }
+        if (job != null) {
+            job?.cancel()
+            job = null
+            runCatching { PlaneTrackingManager.stop() }
+        }
+        anchors.clear()
     }
 
     fun summary(): String =

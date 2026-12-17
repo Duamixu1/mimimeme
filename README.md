@@ -1,4 +1,26 @@
-# 活展 · 九命猫
+# 活展·画中猫
+
+PICO Space Program 2026 · Spatial 空间应用创作。观众伸手唤出海报上的黑猫，再摊掌接住一只蝴蝶。每一景只让一只立体猫回应观众。
+
+## PICO 头显体验
+
+1. 从展签选择「开始 · 画中猫」。按系统提示授予手部追踪和空间数据权限。
+2. 在斯坦伦《黑猫巡演》前向前伸手并稍停。切到闵贞《猫蝶图》后手心向上，等蝴蝶落下。需要帮助时可以点「看示范」。
+3. 回到首页，选择「熊手之夜 · 五站」。从江户窗边出发，去首尔接雀、纽约描线、伦敦触碰玻璃，最后回到窗边合拍。
+
+### 构建 Android 应用
+
+从仓库根目录运行。已验证的本地环境为 JDK 21、Android SDK 35、Gradle Wrapper 8.13 和 PICO Spatial SDK 6.2.8，目标架构为 arm64-v8a。先设置 `ANDROID_HOME` 和 `JAVA_HOME`。首次构建需要下载依赖。
+
+```sh
+./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug :app:assembleRelease
+```
+
+可安装的调试包位于 `pico/app/build/outputs/apk/debug/app-debug.apk`。本地 Release 默认未签名。脚本和模型由 Gradle 从仓库内复制，无需启动网页服务或提供对话 API 密钥。原画与展签出处见 [两画短展](pico/app/src/main/assets/gallery/tour.json) 和 [夜场](pico/app/src/main/assets/exhibits.json)。
+
+本次 PICO 展线以手势和空间交互为主。网页的问答、展品视频和手机摄像头跟随均不计入头显交付功能。模拟器演示使用调试输入，头显新版手势与落点尚待实测。
+
+## 配套网页 · 九命猫
 
 在展品前，让展品里的猫活过来：读它、问它、看它怎么被做出来、走进它的时代，再把它放出来，跑到你身边的人和物上。
 
@@ -11,9 +33,7 @@
 | 卞相璧《猫雀图》，朝鲜王朝 18 世纪 | 韩国国立中央博物馆 | 绢本设色 |
 | 《猫纹贴布被》（Cat quilt），约 1850 | 大都会艺术博物馆 美国馆 | 纺织品 |
 
-参赛：PICO Space Program 2026 · Spatial SDK 赛道。
-
-## 目录
+### 网页目录
 
 ```
 docs/            架构与分工、Tripo 资产清单、参考资料
@@ -27,9 +47,7 @@ web/             网页体验版（Vite + Three.js + MediaPipe）
   public/exhibits/  四件展品的 exhibit.json、资料和图片
 ```
 
-PICO 头显版（Kotlin · Spatial SDK）从 W1 开始开发，复用 `web/public/exhibits/` 里的配置。
-
-## 运行网页体验版
+### 运行网页体验版
 
 ```bash
 cd web

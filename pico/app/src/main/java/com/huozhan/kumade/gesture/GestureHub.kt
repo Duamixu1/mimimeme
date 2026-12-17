@@ -22,12 +22,30 @@ class GestureHub(private val onEvent: (GestureEvent) -> Unit) {
     var lastFrame: HandFrame? = null; private set
 
     fun feed(f: HandFrame) {
+        if (lastFrame?.let { it.t >= f.t } == true) return
+        expire(f.t)
         framesSeen++
         lastFrame = f
         for (r in all) {
             if (enabled[r.kind] != true) continue
             r.update(f, targets).forEach(onEvent)
         }
+    }
+
+    /** 无回调也要清掉旧坐标和连续计时。描线已走过的点仍然有效。 */
+    fun expire(t: Double): Boolean {
+        val frame = lastFrame ?: return false
+        if (t - frame.t <= 0.25) return false
+        lastFrame = null
+        reach.reset()
+        palmUp.reset()
+        pressGlass.reset()
+        clap.dropMotion()
+        return true
+    }
+
+    fun beginWait(kind: GestureKind) {
+        if (kind != GestureKind.CLAP) all.first { it.kind == kind }.reset()
     }
 
     /** 没有手部帧时也要推进拍手串的结束判定。 */

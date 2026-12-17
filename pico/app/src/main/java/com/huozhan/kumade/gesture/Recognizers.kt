@@ -49,6 +49,7 @@ data class RecognizerStatus(
     val progress: Float = 0f,
     val detail: String = "",
     val lastFiredAt: Double? = null,
+    val side: Side? = null,
 )
 
 interface Recognizer {
@@ -64,9 +65,9 @@ interface Recognizer {
  * 给了 reachZone（窗外那块空间）时还要求手掌在区域里。缩回到 [rearm] 以内才能再次触发。
  */
 class ReachRecognizer(
-    val minExtension: Float = 0.45f,
-    val rearm: Float = 0.30f,
-    val hold: Float = 0.5f,
+    val minExtension: Float = 0.32f,
+    val rearm: Float = 0.23f,
+    val hold: Float = 0.28f,
     /** 举高模式：手掌高过头顶多少米。 */
     val aboveHead: Float = 0.05f,
 ) : Recognizer {
@@ -83,12 +84,19 @@ class ReachRecognizer(
         var inZone = false
         for (h in f.hands) {
             val ext = extension(h, f.head)
-            val zoneOk = targets.reachZone?.contains(h.palm, 0.05f) ?: true
-            if (ext > best) { best = ext; bestSide = h.side; inZone = zoneOk }
+            val zoneOk = targets.reachZone?.let { zone ->
+                val p = zone.local(h.palm)
+                abs(p.x) <= zone.halfW + 0.08f && abs(p.y) <= zone.halfH + 0.08f &&
+                    p.z in (-zone.halfD - 0.05f)..(zone.halfD + 0.22f)
+            } ?: true
+            if ((zoneOk && !inZone) || (inZone == zoneOk && ext > best)) {
+                best = ext; bestSide = h.side; inZone = zoneOk
+            }
         }
         val ok = best >= minExtension && inZone
         if (!armed && best < rearm) armed = true
         val out = mutableListOf<GestureEvent>()
+        if (bestSide != status.side) holdStart = null
         if (ok && armed) {
             val s = holdStart ?: f.t.also { holdStart = it }
             if (f.t - s >= hold) {
@@ -96,8 +104,13 @@ class ReachRecognizer(
                 armed = false; holdStart = null; lastFired = f.t
             }
         } else holdStart = null
-        val prog = if (armed) (best / minExtension).coerceIn(0f, 1f) else 1f
-        status = RecognizerStatus(kind, prog, "伸出 %.2f m%s%s".format(best, if (targets.reachZone != null) if (inZone) " · 在窗外" else " · 不在窗外" else "", if (!armed) " · 先缩回" else ""), lastFired)
+        val prog = when {
+            !inZone -> 0f
+            !armed -> 1f
+            else -> 0.5f * (2f * best / minExtension - 1f).coerceIn(0f, 1f) +
+                0.5f * (holdStart?.let { ((f.t - it) / hold).toFloat() } ?: 0f)
+        }
+        status = RecognizerStatus(kind, prog, "伸出 %.2f m%s".format(best, if (!inZone) " · 往画框靠近" else ""), lastFired, bestSide)
         return out
     }
 
@@ -107,11 +120,12 @@ class ReachRecognizer(
         val over = if (head != null && best != null) best.palm.y - head.position.y else -1f
         if (!armed && over < -0.1f) armed = true
         val out = mutableListOf<GestureEvent>()
+        if (best?.side != status.side) holdStart = null
         if (over >= aboveHead && armed) {
             val s = holdStart ?: f.t.also { holdStart = it }
             if (f.t - s >= hold) { out += GestureEvent(kind, f.t, best?.side); armed = false; holdStart = null; lastFired = f.t }
         } else holdStart = null
-        status = RecognizerStatus(kind, ((over + 0.3f) / 0.35f).coerceIn(0f, 1f), "举高模式 · 手比头高 %.2f m".format(over), lastFired)
+        status = RecognizerStatus(kind, ((over + 0.3f) / 0.35f).coerceIn(0f, 1f), "举高模式 · 手比头高 %.2f m".format(over), lastFired, best?.side)
         return out
     }
 
@@ -121,14 +135,14 @@ class ReachRecognizer(
         return (h.palm - head.position).horizontal() dot fwd
     }
 
-    override fun reset() { holdStart = null; armed = true }
+    override fun reset() { holdStart = null; armed = true; status = RecognizerStatus(kind) }
 }
 
-/** 摊掌：掌心朝上（法线与竖直夹角 < ~37°）、手指张开，保持 [hold] 秒。 */
+/** 摊掌：允许手腕自然倾斜，优先选张开的手，短暂角度抖动不打断计时。 */
 class PalmUpRecognizer(
-    val minUpDot: Float = 0.8f,
-    val minSpread: Float = 0.06f,
-    val hold: Float = 1.0f,
+    val minUpDot: Float = 0.55f,
+    val minSpread: Float = 0.05f,
+    val hold: Float = 0.30f,
 ) : Recognizer {
     override val kind = GestureKind.PALM_UP
     private var holdStart: Double? = null
@@ -137,10 +151,13 @@ class PalmUpRecognizer(
     override var status = RecognizerStatus(kind); private set
 
     override fun update(f: HandFrame, targets: GestureTargets): List<GestureEvent> {
-        val best = f.hands.maxByOrNull { it.palmNormal dot Vec3.UP }
+        val open = f.hands.filter { it.fingerSpread >= minSpread }
+        val best = open.firstOrNull { it.side == status.side && it.palmNormal.y >= minUpDot - 0.10f && holdStart != null }
+            ?: open.maxByOrNull { it.palmNormal.y }
+        if (best?.side != status.side) { holdStart = null; fired = false }
         val up = best?.let { it.palmNormal dot Vec3.UP } ?: -1f
         val spread = best?.fingerSpread ?: 0f
-        val ok = up >= minUpDot && spread >= minSpread
+        val ok = up >= (if (holdStart == null) minUpDot else minUpDot - 0.10f) && spread >= minSpread
         val out = mutableListOf<GestureEvent>()
         if (ok) {
             val s = holdStart ?: f.t.also { holdStart = it }
@@ -149,12 +166,13 @@ class PalmUpRecognizer(
                 fired = true; lastFired = f.t
             }
         } else { holdStart = null; fired = false }
-        val prog = holdStart?.let { ((f.t - it) / hold).toFloat().coerceIn(0f, 1f) } ?: 0f
-        status = RecognizerStatus(kind, prog, "朝上 %.2f · 张开 %.3f m".format(up, spread), lastFired)
+        val prog = holdStart?.let { 0.35f + 0.65f * ((f.t - it) / hold).toFloat().coerceIn(0f, 1f) }
+            ?: 0.35f * (up / minUpDot).coerceIn(0f, 1f)
+        status = RecognizerStatus(kind, prog, "朝上 %.2f · 张开 %.3f m".format(up, spread), lastFired, best?.side)
         return out
     }
 
-    override fun reset() { holdStart = null; fired = false }
+    override fun reset() { holdStart = null; fired = false; status = RecognizerStatus(kind) }
 }
 
 /**
@@ -186,6 +204,7 @@ class TraceRecognizer(
         var tipDist = Float.MAX_VALUE
         if (reached < p.size) {
             for (h in f.hands) {
+                if (reached == p.size) break
                 val tip = h.indexTip
                 tipDist = minOf(tipDist, tip.distanceTo(p[reached]))
                 for (k in reached until minOf(p.size, reached + 1 + lookAhead)) {
@@ -202,12 +221,12 @@ class TraceRecognizer(
 }
 
 /**
- * 按玻璃：两只手的掌心都贴在玻璃面上（法向距离 −3…+6 cm、在玻璃范围内、掌心朝玻璃），保持 [hold] 秒。
+ * 单手触碰。先按玻璃边界筛选，再用食指或掌心到玻璃的垂直距离驱动提示。
  */
 class PressGlassRecognizer(
-    val hold: Float = 1.0f,
-    val maxFront: Float = 0.06f,
-    val maxBehind: Float = 0.03f,
+    val hold: Float = 0.16f,
+    val maxFront: Float = 0.09f,
+    val maxBehind: Float = 0.09f,
 ) : Recognizer {
     override val kind = GestureKind.PRESS_GLASS
     private var holdStart: Double? = null
@@ -218,26 +237,33 @@ class PressGlassRecognizer(
     override fun update(f: HandFrame, targets: GestureTargets): List<GestureEvent> {
         val g = targets.glass
         if (g == null) { status = RecognizerStatus(kind, 0f, "这一站没有玻璃面", lastFired); return emptyList() }
-        val touching = f.hands.filter { touches(it, g) }
-        val ok = touching.size == 2
+        val nearby = f.hands.mapNotNull { h ->
+            val local = listOf(h.indexTip, h.palm).map(g::local)
+                .filter { abs(it.x) <= g.halfW + 0.03f && abs(it.y) <= g.halfH + 0.03f && it.z in -maxBehind..(maxFront + 0.15f) }
+                .minByOrNull { abs(it.z) } ?: return@mapNotNull null
+            h.side to local
+        }
+        val point = nearby.firstOrNull { it.first == status.side && it.second.z <= maxFront }
+            ?: nearby.minByOrNull { abs(it.second.z) }
+        if (point?.first != status.side) holdStart = null
+        val distance = point?.second?.z ?: Float.POSITIVE_INFINITY
+        val ok = distance <= maxFront
+        contact = point?.second?.let { g.center + g.right * it.x + g.up * it.y + g.normal * 0.01f }
         val out = mutableListOf<GestureEvent>()
         if (ok) {
             val s = holdStart ?: f.t.also { holdStart = it }
-            if (!fired && f.t - s >= hold) { out += GestureEvent(kind, f.t); fired = true; lastFired = f.t }
+            if (!fired && f.t - s >= hold) { out += GestureEvent(kind, f.t, point?.first); fired = true; lastFired = f.t }
         } else { holdStart = null; fired = false }
-        val prog = holdStart?.let { ((f.t - it) / hold).toFloat().coerceIn(0f, 1f) } ?: (touching.size * 0.25f)
-        val dists = f.hands.joinToString(" ") { "${it.side.name[0]}:%.2f".format(g.local(it.palm).z) }
-        status = RecognizerStatus(kind, prog, "贴住 ${touching.size}/2 · 距玻璃 $dists", lastFired)
+        val prog = holdStart?.let { 0.5f + 0.5f * ((f.t - it) / hold).toFloat().coerceIn(0f, 1f) }
+            ?: 0.5f * (1f - (distance - maxFront) / 0.15f).coerceIn(0f, 1f)
+        status = RecognizerStatus(kind, prog, if (point == null) "靠近玻璃" else "距玻璃 %.2f m".format(distance), lastFired, point?.first)
         return out
     }
 
-    private fun touches(h: Hand, g: OBox): Boolean {
-        val l = g.local(h.palm)
-        val facing = (h.palmNormal dot -g.normal) > 0.3f
-        return l.z in -maxBehind..maxFront && abs(l.x) <= g.halfW + 0.03f && abs(l.y) <= g.halfH + 0.03f && facing
-    }
+    var contact: Vec3? = null
+        private set
 
-    override fun reset() { holdStart = null; fired = false }
+    override fun reset() { holdStart = null; fired = false; contact = null; status = RecognizerStatus(kind) }
 }
 
 /**
@@ -325,5 +351,6 @@ class ClapRecognizer(
         return null
     }
 
-    override fun reset() { groups.clear(); times.clear(); lastClap = null; opened = true; prevDist = null }
+    fun dropMotion() { opened = true; prevDist = null; maxClosingSpeed = 0f }
+    override fun reset() { groups.clear(); times.clear(); lastClap = null; dropMotion(); status = RecognizerStatus(kind) }
 }

@@ -159,7 +159,7 @@ enum class GestureKind(val id: String, val label: String) {
     REACH("reach", "伸手"),
     PALM_UP("palm-up", "摊开手掌"),
     TRACE("trace", "沿路径描"),
-    PRESS_GLASS("press-glass", "双手按玻璃"),
+    PRESS_GLASS("press-glass", "轻触玻璃"),
     CLAP("clap", "拍手");
 
     companion object {

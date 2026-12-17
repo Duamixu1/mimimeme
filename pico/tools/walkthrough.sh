@@ -49,7 +49,7 @@ while :; do
     beat=${line##*（}; beat=${beat%）}
     n=$((n+1)); tag=$(printf "%02d" $((n+1)))
     sleep 2.5
-    case "$what" in 伸手|摊开手掌|沿路径描|双手按玻璃|拍手) item=0 ;; *) item=1 ;; esac
+    case "$what" in 伸手|摊开手掌|沿路径描|轻触玻璃|拍手) item=0 ;; *) item=1 ;; esac
     if [ "$item" = 1 ]; then
       # 吉祥物：先把两个窗口亮出来拍一张（熊手窗里的「挂上」）
       cmd show; sleep 2; shot "$tag-$beat-wait-windows"; cmd hide; sleep 1
@@ -61,7 +61,7 @@ while :; do
       伸手) cmd gesture reach ;;
       摊开手掌) cmd gesture palm-up ;;
       沿路径描) cmd gesture trace ;;
-      双手按玻璃) cmd gesture press-glass ;;
+      轻触玻璃) cmd gesture press-glass ;;
       拍手) cmd tejime ;;
       *) cmd hang "$what" ;; # 吉祥物 id
     esac

@@ -59,7 +59,25 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, prima
 fun Bubble(modifier: Modifier = Modifier, large: Boolean = false) {
     val ui by TourStore.ui.collectAsState()
     val side by TourStore.speakerSide.collectAsState()
-    val k = if (large) 1.15f else 1f
+    val roomTitle = large && ui.beatId == "ny-01"
+    if (ui.gallery || (large && ui.waiting.isNotEmpty()) || roomTitle) {
+        val wait = ui.waiting.firstOrNull()
+        val instruction = wait?.hint ?: wait?.label ?: ui.text
+        val label = when {
+            roomTitle -> "纽约 · 约 1850 年 · 猫纹贴布被"
+            ui.gallery && ui.playMode.isNotEmpty() -> "${ui.playMode} · $instruction"
+            !ui.gallery -> instruction
+            ui.finished -> "两幅画都醒了"
+            else -> "${ui.stationIndex + 1} / 2    $instruction"
+        }
+        Box(if (large) modifier.fillMaxSize() else modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(label, modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Ink)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+                color = Paper, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        }
+        return
+    }
+    val k = if (large && ui.text.length < 46) 1.09f else 1f
     Box(modifier.clip(RoundedCornerShape(22.dp)).background(Paper).padding(horizontal = 22.dp, vertical = 14.dp)) {
         Column {
             if (ui.text.isNotEmpty()) {
@@ -86,12 +104,20 @@ fun StageMenu(onLabel: () -> Unit, onKumade: () -> Unit, onLeave: () -> Unit) {
         Modifier.clip(RoundedCornerShape(24.dp)).background(Color(0xD91B1F2E)).padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (ui.finished) {
+            Pill(if (ui.gallery) "看熊手之夜" else "看画中猫", { TourStore.switchExhibit() }, primary = true)
+            Pill("再玩一次", { TourStore.startTour() })
+            Pill("退出", onLeave)
+            return@Row
+        }
         ui.waiting.firstOrNull()?.itemId?.let { id ->
             Pill("挂上${ui.items.firstOrNull { it.id == id }?.name ?: id}", { TourStore.hangItem(id) }, primary = true)
         }
         Pill("展签", onLabel)
-        Pill("熊手", onKumade)
-        Pill("离开夜场", onLeave)
+        val wait = ui.waiting.firstOrNull()
+        if (wait?.kind != null) Pill("看示范", { TourStore.demonstrate() }, primary = wait.highlightDemo)
+        else if (!ui.gallery) Pill("熊手", onKumade)
+        Pill(if (ui.gallery) "返回" else "离开夜场", onLeave)
     } }
 }
 

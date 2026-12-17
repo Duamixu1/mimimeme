@@ -28,7 +28,16 @@ object AudioCues {
         if (files.isNotEmpty()) {
             pool = SoundPool.Builder().setMaxStreams(6)
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build()).build()
-            files.forEach { (id, f) -> runCatching { ctx.assets.openFd("sfx/$f").use { loaded[id] = pool!!.load(it, 1) } } }
+            pool!!.setOnLoadCompleteListener { _, sample, status ->
+                if (status != 0) TourStore.log("音效解码失败：样本 $sample 状态 $status")
+            }
+            files.filterKeys { !it.startsWith("amb-") }.forEach { (id, f) ->
+                runCatching {
+                    ctx.assets.openFd("sfx/$f").use { fd ->
+                        loaded[id] = pool!!.load(fd, 1).also { check(it != 0) }
+                    }
+                }.onFailure { TourStore.log("音效载入失败：$id ${it.message}") }
+            }
         }
         TourStore.log("音效：${if (files.isEmpty()) "assets/sfx/ 里没有文件，全部静音" else "${files.size} 个文件"}")
     }
@@ -43,7 +52,7 @@ object AudioCues {
         if (spatial?.invoke(id) == true) return
         val sid = loaded[id]
         if (sid == null) { if (missingLogged.add(id)) TourStore.log("（静音）$id"); return }
-        pool?.play(sid, 1f, 1f, 1, 0, 1f)
+        if (pool?.play(sid, 1f, 1f, 1, 0, 1f) == 0) TourStore.log("音效播放失败：$id")
     }
 
     fun ambience(id: String?) {
@@ -51,18 +60,19 @@ object AudioCues {
         id ?: return
         val f = files[id] ?: run { if (missingLogged.add(id)) TourStore.log("（静音）环境声 $id"); return }
         val ctx = context ?: return
+        val player = MediaPlayer()
         runCatching {
-            ambience = MediaPlayer().apply {
+            ambience = player.apply {
                 ctx.assets.openFd("sfx/$f").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
                 isLooping = true
                 setVolume(0.5f, 0.5f)
                 prepare(); start()
             }
-        }.onFailure { TourStore.log("环境声 $id 播放失败：${it.message}") }
+        }.onFailure { player.release(); TourStore.log("环境声 $id 播放失败：${it.message}") }
     }
 
     fun stopAmbience() {
-        runCatching { ambience?.stop(); ambience?.release() }
+        ambience?.release()
         ambience = null
     }
 }

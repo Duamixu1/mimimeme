@@ -34,7 +34,7 @@ class TourEngine(
         var satisfied = false
     }
 
-    enum class PlayMode { NORMAL, HINT, FORCED }
+    enum class PlayMode { NORMAL, HINT, FORCED, DEMO }
 
     var stationIndex = -1
         private set
@@ -169,6 +169,14 @@ class TourEngine(
             if (playing != null) w.satisfied = true else fire(w.beat, now)
         }
         return true
+    }
+
+    /** 观众主动看示范时，即使提示词还没播完也立即演出。 */
+    fun demonstrate(now: Double) {
+        val w = waiting ?: return
+        if (w.satisfied) return
+        playing?.let { emit(TourEvent.BeatFinished(it)) }
+        fire(w.beat, now, PlayMode.DEMO)
     }
 
     /** 调试：跳过——正在播的立刻播完；在等输入的当作已满足。 */

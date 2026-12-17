@@ -1,5 +1,10 @@
 package com.huozhan.kumade.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,7 +62,7 @@ fun LabelWindow(modifier: Modifier = Modifier) {
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
             res.forEach { (p, ok) ->
                 val what = if (p == HAND_TRACKING_PERMISSION) "手部追踪" else "空间数据（找墙上的画、桌面）"
-                val fallback = if (p == HAND_TRACKING_PERMISSION) "手势改用调试按钮" else "画框和猫落点改用默认位置"
+                val fallback = if (p == HAND_TRACKING_PERMISSION) "可点看示范" else "画框和猫落点改用默认位置"
                 TourStore.log("$what 权限：${if (ok) "已授权" else "被拒绝（$fallback）"}")
             }
             if (openAfterPermission) { openAfterPermission = false; NightLauncher.open(context.applicationContext, mixed) }
@@ -72,16 +77,46 @@ fun LabelWindow(modifier: Modifier = Modifier) {
         if (asked) openAfterPermission = true else NightLauncher.open(context.applicationContext, mixed)
     }
 
+    if (!ui.started && !debug && ui.error == null) {
+        Column(modifier.fillMaxSize().background(Color(0xFF19191B)).padding(30.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("画中猫", Modifier.weight(1f), color = Paper, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                Pill("熊手之夜 · 五站", { TourStore.reload(); openNight() }, enabled = !openAfterPermission && !tracking.stageOpen)
+                if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+                    Pill("调试", { TourStore.setDebug(true) })
+            }
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                for ((name, label) in listOf("noir" to "01    伸手唤猫", "min" to "02    摊掌接蝶")) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val art = remember(name) {
+                            context.assets.open("gallery/$name.jpg").use { BitmapFactory.decodeStream(it).asImageBitmap() }
+                        }
+                        Image(art, label, Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(8.dp)),
+                            contentScale = ContentScale.Crop)
+                        Text(label, color = Paper, fontSize = 20.sp)
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("放下手柄，面前留出一臂距离", Modifier.weight(1f), color = Paper, fontSize = 17.sp)
+                Pill("开始 · 画中猫", { TourStore.reload(gallery = true); openNight() },
+                    Modifier.weight(0.7f), primary = true, enabled = !openAfterPermission && !tracking.stageOpen)
+            }
+        }
+        return
+    }
+
     Column(
         modifier.fillMaxSize().background(Color(0xFF1B1F2E)).padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("活展 · 熊手之夜", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("白猫替出不去的主人逛酉之市：四只画里的猫，三件吉祥物，天亮前回家。", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                Text(if (ui.gallery) "画中猫" else "熊手之夜", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
-            Pill(if (debug) "关调试" else "调试", { TourStore.setDebug(!debug) })
+            if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+                Pill(if (debug) "关调试" else "调试", { TourStore.setDebug(!debug) })
         }
         StationDots(ui.stationTitles, ui.stationIndex, ui.finished)
 
@@ -95,15 +130,20 @@ fun LabelWindow(modifier: Modifier = Modifier) {
             when {
                 ui.error != null -> Text(ui.error ?: "", color = Vermilion)
                 !ui.started -> Pill("开始展线", { openNight() }, primary = true)
-                ui.finished -> Pill("再走一遍", { TourStore.startTour() }, primary = true)
+                ui.finished -> Pill("再走一遍", {
+                    if (tracking.stageOpen) { NightLauncher.foldWindows(context); TourStore.startTour() }
+                    else { TourStore.reload(ui.gallery); openNight() }
+                }, primary = true)
                 else -> {
-                    if (!tracking.stageOpen) Pill("回到展线", { openNight() }, primary = true)
-                    Pill("跳过这一拍", { TourStore.skip() })
+                    if (!tracking.stageOpen) Pill("从本站继续", { openNight() }, primary = true)
+                    if (debug) Pill("跳过这一拍", { TourStore.skip() })
                 }
             }
-            Pill("熊手窗", { runCatching { nav.openWindowContainer(WINDOW_KUMADE) } })
+            if (!ui.gallery) Pill("熊手窗", { runCatching { nav.openWindowContainer(WINDOW_KUMADE) } })
+            if (tracking.stageOpen) Pill("收起展签", { NightLauncher.foldWindows(context) })
+            else if (ui.started) Pill("回到首页", { TourStore.reload() })
             Spacer(Modifier.weight(1f))
-            Text(ui.scriptSource, color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp)
+            if (debug) Text(ui.scriptSource, color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp)
         }
     }
 }

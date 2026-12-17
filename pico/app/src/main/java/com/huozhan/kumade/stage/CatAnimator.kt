@@ -58,7 +58,10 @@ class CatAnimator private constructor(
         if (name !in clips) return
         val l = c.layer
         queue[l].clear()
-        if (l == 0 && c.from != null && c.from != pose) transition(pose, c.from)?.let { queue[0].addLast(it) }
+        if (l == 0 && c.from != null && c.from != pose) {
+            if (pose == "stand" && c.from == "beg" && has("sit")) queue[0].addLast("sit")
+            transition(pose, c.from)?.let { queue[0].addLast(it) }
+        }
         queue[l].addLast(name)
         next(l)
     }
@@ -66,7 +69,12 @@ class CatAnimator private constructor(
     /** 按剧本 anim id 放（头、身、尾可以一起）。返回是否放了。 */
     fun playScript(animId: String): Boolean {
         val names = clipsFor(animId)
-        names.forEach(::play)
+        // A script may request stand + stretch or raise-paws + its hold. Starting
+        // both in the same frame would cancel the weight transfer.
+        for (layer in names.groupBy { meta[it]?.layer ?: 0 }.values) {
+            play(layer.first())
+            for (name in layer.drop(1)) queue[meta[name]?.layer ?: 0].addLast(name)
+        }
         return names.isNotEmpty()
     }
 
@@ -92,7 +100,14 @@ class CatAnimator private constructor(
         if (current[l] == name && loop && playing[l]?.valid == true) { endsAt[l] = Float.MAX_VALUE; return }
         try {
             val r = if (loop) res else res.repeat(0)
-            playing[l] = player.playAnimation(r, AnimationPlayConfig(0.25f, AnimationTransitionMode.CROSSFADE, l, 1f))
+            val fade = when (name) {
+                "clap-paws" -> 0.035f
+                "settle", "tickle" -> 0.075f
+                "stand", "sit", "walk", "land" -> 0.15f
+                else -> 0.25f
+            }
+            playing[l] = player.playAnimation(r, AnimationPlayConfig(fade, AnimationTransitionMode.CROSSFADE, l, 1f))
+            if (!loop) TourStore.log("动作 $slot/$name")
             current[l] = name
             endsAt[l] = if (loop) Float.MAX_VALUE else now + (c?.seconds ?: playing[l]?.getDuration() ?: 2f)
             if (l == 0 && c?.to != null) pose = c.to
@@ -102,9 +117,16 @@ class CatAnimator private constructor(
         }
     }
 
-    private fun restOf(l: Int): String? = when (l) {
-        0 -> when (pose) { "sit" -> "sit-idle"; "beg" -> "raise-paws-idle"; "air" -> null; else -> "idle" }
-        1 -> "head-idle"
+    private fun restOf(l: Int): String? = when {
+        pose == "statue" -> listOf("still-body", "still-head", "still-tail")[l]
+        l == 0 -> when (pose) {
+            "sit" -> "sit-idle"
+            "beg" -> "raise-paws-idle"
+            "air" -> null
+            "cling", "flat" -> pose
+            else -> "idle"
+        }
+        l == 1 -> if (pose == "sit" && has("gaze-up")) "gaze-up" else "head-idle"
         else -> "tail-idle"
     }?.takeIf { it in clips }
 
@@ -113,7 +135,8 @@ class CatAnimator private constructor(
         "stand" to "sit" -> "sit"
         "air" to "stand" -> "land"
         "beg" to "sit" -> null
-        "stand" to "beg" -> "sit"
+        "stand" to "beg", "sit" to "beg" -> "raise-paws"
+        "beg" to "stand" -> "stand"
         else -> null
     }?.takeIf { it in clips }
 
@@ -121,7 +144,7 @@ class CatAnimator private constructor(
         private val LAYERS = mapOf("body" to 0, "head" to 1, "tail" to 2)
 
         /** 在槽位模型（[ModelSlots.load] 的拷贝）上找骨骼和片段；失败返回 null。主线程调用。 */
-        fun attach(context: Context, slot: String, model: Entity): CatAnimator? = try {
+        fun attach(context: Context, slot: String, model: Entity, initialPose: String = "sit"): CatAnimator? = try {
             val player = model.findSkeletonRootEntity(false).firstOrNull()
                 ?: model.findSkinnedMeshEntity(false).firstOrNull()
             val res = (player?.getAnimationResources()?.toList().orEmpty()).ifEmpty { model.getAnimationResources().toList() }
@@ -129,7 +152,7 @@ class CatAnimator private constructor(
             val clips = res.associateBy { it.getName() }
             val meta = readMeta(context, slot)
             TourStore.log("猫动画 $slot：${clips.size} 个片段${if (clips.isEmpty()) "（拷贝里没有动画数据）" else ""}，骨骼 ${player?.getName() ?: "没找到"}")
-            if (clips.isEmpty()) null else CatAnimator(slot, host, clips, meta).also { it.rest("sit") }
+            if (clips.isEmpty()) null else CatAnimator(slot, host, clips, meta).also { it.rest(initialPose) }
         } catch (e: Throwable) {
             TourStore.log("猫动画 $slot 初始化失败：${e.message}")
             null

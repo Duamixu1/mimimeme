@@ -50,7 +50,7 @@ class RecognizersTest {
         repeat(5) { ev += r.update(frame(t, right = near), GestureTargets()); t += 0.1 }
         assertEquals(0, ev.size)
         repeat(7) { ev += r.update(frame(t, right = far), GestureTargets()); t += 0.1 }
-        assertEquals("保持 0.5 s 才算", 1, ev.size)
+        assertEquals("保持后只触发一次", 1, ev.size)
         repeat(5) { ev += r.update(frame(t, right = far), GestureTargets()); t += 0.1 }
         assertEquals("保持伸着不重复触发", 1, ev.size)
         repeat(2) { ev += r.update(frame(t, right = near), GestureTargets()); t += 0.1 }
@@ -74,9 +74,9 @@ class RecognizersTest {
         var n = 0
         for (i in 0..12) n += r.update(frame(i * 0.1, left = fist), GestureTargets()).size
         assertEquals(0, n)
-        for (i in 13..20) n += r.update(frame(i * 0.1, left = up), GestureTargets()).size
-        assertEquals(0, n) // 0.7 s，还不够
-        for (i in 21..30) n += r.update(frame(i * 0.1, left = up), GestureTargets()).size
+        for (i in 13..15) n += r.update(frame(i * 0.1, left = up), GestureTargets()).size
+        assertEquals(0, n)
+        for (i in 16..30) n += r.update(frame(i * 0.1, left = up), GestureTargets()).size
         assertEquals(1, n)
     }
 
@@ -98,7 +98,7 @@ class RecognizersTest {
         return Hand(Side.RIGHT, h.joints.mapIndexed { i, p -> if (i == Joint.INDEX_TIP.ordinal) tip else p + Vec3(0f, 0.5f, 0f) })
     }
 
-    @Test fun pressGlassNeedsBothPalmsOnGlass() {
+    @Test fun pressGlassAcceptsOneHandWithoutFiringAgainWhenSecondArrives() {
         val glass = OBox(Vec3(0f, 1.2f, -0.4f), Vec3(1f, 0f, 0f), Vec3.UP, Vec3(0f, 0f, 1f), 0.25f, 0.27f)
         val r = PressGlassRecognizer()
         val g = GestureTargets(glass = glass)
@@ -107,9 +107,62 @@ class RecognizersTest {
         val rr = synthHand(Side.RIGHT, Vec3(0.1f, 1.2f, -0.38f), fwd, Vec3.UP)
         var n = 0
         for (i in 0..12) n += r.update(frame(i * 0.1, left = l), g).size
-        assertEquals("只有一只手不算", 0, n)
+        assertEquals("一只手即可", 1, n)
         for (i in 13..26) n += r.update(frame(i * 0.1, left = l, right = rr), g).size
         assertEquals(1, n)
+    }
+
+    @Test fun fingerTouchRequiresDwellInsideGlass() {
+        val glass = OBox(Vec3(0f, 1.2f, -0.57f), Vec3(1f, 0f, 0f), Vec3.UP, -fwd, 0.25f, 0.27f)
+        val r = PressGlassRecognizer()
+        fun touch(t: Double, x: Float, z: Float) =
+            r.update(frame(t, right = tipAt(Vec3(x, 1.2f, z))), GestureTargets(glass = glass))
+        assertTrue(touch(0.0, 0.5f, -0.57f).isEmpty())
+        assertTrue(touch(0.2, 0.5f, -0.57f).isEmpty())
+        assertTrue(touch(0.3, 0f, -0.39f).isEmpty())
+        assertTrue(r.status.progress in 0.01f..0.49f)
+        assertTrue(touch(0.4, 0f, -0.52f).isEmpty())
+        assertEquals(Side.RIGHT, touch(0.58, 0f, -0.57f).single().side)
+    }
+
+    @Test fun handSwitchCannotFinishPalmHoldAndClosedHandCannotMaskOpenHand() {
+        val r = PalmUpRecognizer()
+        val l = synthHand(Side.LEFT, Vec3.ZERO, Vec3.UP, fwd)
+        val fist = synthHand(Side.LEFT, Vec3.ZERO, Vec3.UP, fwd, spread = 0.03f)
+        val right = synthHand(Side.RIGHT, Vec3.ZERO, Vec3(0.8f, 0.6f, 0f), fwd)
+        r.update(frame(0.0, left = l), GestureTargets())
+        assertTrue(r.update(frame(0.31, fist, right), GestureTargets()).isEmpty())
+        assertEquals(Side.RIGHT, r.update(frame(0.62, fist, right), GestureTargets()).single().side)
+    }
+
+    @Test fun staleFrameDoesNotCompleteReachAndNewBeatRearmsIt() {
+        val events = mutableListOf<GestureEvent>()
+        val hub = GestureHub { events += it }
+        val hand = synthHand(Side.RIGHT, Vec3(0f, 1.2f, -0.34f), down, fwd)
+        fun feed(t: Double) = hub.feed(frame(t, right = hand))
+        feed(0.0); feed(0.2)
+        assertTrue(hub.expire(0.5))
+        assertEquals(null, hub.lastFrame)
+        feed(4.0); feed(4.2)
+        assertTrue(events.isEmpty())
+        feed(4.3)
+        assertEquals(1, events.size)
+        hub.beginWait(GestureKind.REACH)
+        feed(4.4); feed(4.6); feed(4.7)
+        assertEquals(2, events.size)
+    }
+
+    @Test fun traceSurvivesTrackingGapAndTwoHandsCanFinishTogether() {
+        val path = listOf(Vec3.ZERO, Vec3(0.2f, 0f, 0f))
+        val events = mutableListOf<GestureEvent>()
+        val hub = GestureHub { events += it }
+        hub.targets = GestureTargets(tracePath = path)
+        hub.feed(frame(0.0, right = tipAt(path.first())))
+        hub.expire(1.0)
+        assertEquals(0.5f, hub.trace.progress)
+        val hand = tipAt(path.last())
+        hub.feed(frame(1.1, Hand(Side.LEFT, hand.joints), hand))
+        assertEquals(1, events.count { it.kind == GestureKind.TRACE })
     }
 
     @Test fun clapCountsTejimeRhythm() {

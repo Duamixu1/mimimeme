@@ -32,9 +32,9 @@ class HandSource(private val scope: CoroutineScope) {
     @Volatile var latestHead: HeadPose? = null
         private set
 
-    fun start() {
+    fun start(allowHands: Boolean) {
         if (job != null) return
-        val h = runCatching { HandTrackingProvider() }.getOrNull()
+        val h = if (allowHands) runCatching { HandTrackingProvider() }.getOrNull() else null
         val m = runCatching { HMDTrackingProvider() }.getOrNull()
         hand = h; hmd = m
         val hr = runCatching { h?.start() }.onFailure { TourStore.log("手部追踪启动异常：${it.message}") }.getOrNull()

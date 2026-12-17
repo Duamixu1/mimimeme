@@ -62,15 +62,12 @@ def bell(freq, dur, partials=((1, 1.0), (2.76, 0.45), (5.4, 0.25), (8.93, 0.12))
 
 
 def mix(*tracks):
-    n = max(len(t) for t, _ in tracks)
+    n = max(int(off * SR) + len(t) for t, off in tracks)
     out = [0.0] * n
     for t, off in tracks:
         o = int(off * SR)
         for i, s in enumerate(t):
-            if o + i < n:
-                out[o + i] += s
-            else:
-                out.append(s)
+            out[o + i] += s
     return out
 
 
