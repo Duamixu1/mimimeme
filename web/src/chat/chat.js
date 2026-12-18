@@ -24,6 +24,7 @@ export async function chatStatus() {
   if (_status) return _status;
   _status = (async () => {
     if (await getSample()) return { live: true, via: 'sample' };
+    if (import.meta.env.VITE_STATIC_SHARE === 'true') return { live: false };
     try {
       const r = await fetch(`${BASE}api/chat/status`, { cache: 'no-store' });
       if (!r.ok) return { live: false };
@@ -131,7 +132,7 @@ export async function askCat({ exhibit, history, question, scene, onText, signal
   // 预设回答也一个字一个字出来，和在线回答的观感一致
   let shown = '';
   for (const ch of text) {
-    if (signal?.aborted) break;
+    if (signal?.aborted) throw new DOMException('已取消', 'AbortError');
     shown += ch; onText?.(shown);
     await new Promise(r => setTimeout(r, 18));
   }

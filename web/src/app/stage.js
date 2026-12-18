@@ -1,5 +1,5 @@
 // 主画面（相当于头显里的 Stage）：
-// - 放它出来（Mixed）：透明背景叠在现实层上，猫从展品里跳出来，跳到被视线选中的人和物上。
+// - 邀咪来身边（Mixed）：透明背景叠在现实层上，猫从展品里跳出来，跳到被视线选中的人和物上。
 // - 走进去（Progressive）：把时代场景渲染到离屏纹理，再从展品的位置开一扇「门」合成到现实层上，沉浸度越高门越大。
 import * as THREE from 'three';
 
@@ -38,7 +38,7 @@ export function createStage({ canvas, labelsEl, sayEl, onWorldHotspot }) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
-  // ---------- 放它出来：叠在现实上的场景 ----------
+  // ---------- 邀咪来身边：叠在现实上的场景 ----------
   const ar = new THREE.Scene();
   ar.add(new THREE.HemisphereLight('#fff8ec', '#3a3f48', 1.6));
   const sun = new THREE.DirectionalLight('#fff1dc', 1.8); sun.position.set(0.6, 2, 1.2); ar.add(sun);
@@ -161,7 +161,7 @@ export function createStage({ canvas, labelsEl, sayEl, onWorldHotspot }) {
     clearWorldLabels();
   }
 
-  // ---------- 放它出来 ----------
+  // ---------- 邀咪来身边 ----------
   function setArt(artBox) {
     // artBox：展品在画面里的框（0–1）。没有就假定在画面正中
     const b = artBox || { x: 0.36, y: 0.2, w: 0.28, h: 0.34 };

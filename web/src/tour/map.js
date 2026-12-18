@@ -1,4 +1,4 @@
-// 桌上沙盘地图：四座馆的小楼 + 纸质老地图 + 带路的白猫。接口见 docs/四馆寻猫.md「沙盘地图」。
+// 桌上沙盘地图：四座馆的小楼 + 纸质老地图 + 带路的白猫。接口见 docs/跟着咪去看展·网页导览.md「沙盘地图」。
 //
 // const map = createTableMap({ rooms, quality = 'high', lights = true, catScale = 0.16 })
 //   map.group        THREE.Group，沙盘本体，直径约 1.26 m（纸面 1.2 m），底面在 y=0，纸面在 y=map.surfaceY

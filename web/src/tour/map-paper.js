@@ -132,14 +132,14 @@ export function paperMapCanvas({ size = 2048, route = [], base = null, refOnly =
   g.fillRect(cx - bw / 2, cy - bh / 2, bw, bh); g.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh);
   g.lineWidth = m(0.001); g.strokeRect(cx - bw / 2 + m(0.004), cy - bh / 2 + m(0.004), bw - m(0.008), bh - m(0.008));
   g.fillStyle = INKC; g.font = `700 ${m(0.024)}px ${SERIF}`;
-  g.fillText('九 命 猫 · 四 馆 寻 猫', cx, cy - m(0.009));
+  g.fillText('跟 着 咪 去 看 展', cx, cy - m(0.009));
   g.font = `500 ${m(0.0125)}px ${SERIF}`; g.fillStyle = 'rgba(58,46,37,0.8)';
   g.fillText('东京 · 首尔 · 伦敦 · 纽约', cx, cy + m(0.018));
   // 红色小印章
   g.fillStyle = '#b8402e';
   g.fillRect(cx + bw / 2 - m(0.03), cy - m(0.012), m(0.022), m(0.022));
   g.fillStyle = '#f3ead2'; g.font = `700 ${m(0.0145)}px ${SERIF}`;
-  g.fillText('猫', cx + bw / 2 - m(0.019), cy - m(0.001));
+  g.fillText('咪', cx + bw / 2 - m(0.019), cy - m(0.001));
   g.restore();
 
   // 图框：双圈 + 刻度

@@ -162,9 +162,9 @@ internal fun FilmPanel() {
         AndroidView(factory = { TextureView(it).apply { surfaceTextureListener = film } },
             modifier = Modifier.fillMaxHeight().aspectRatio(1f))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("熊手之夜", color = Gold, fontSize = 17.sp)
+            Text("白猫的夜行记", color = Gold, fontSize = 17.sp)
             Text("白猫出画", color = Paper, fontSize = 29.sp)
-            Text("伸手迎接白猫。夜游结束时，跟它一起拍手道谢。", color = Paper, fontSize = 18.sp)
+            Text("伸手和白猫打招呼。带回三份祝福，再和它一起拍手道谢。", color = Paper, fontSize = 18.sp)
             Text(when (film.state) {
                 Film.State.OPENING -> "正在打开影片"
                 Film.State.ERROR -> "影片暂时无法播放"

@@ -67,7 +67,7 @@ fun Bubble(modifier: Modifier = Modifier, large: Boolean = false) {
             roomTitle -> "纽约 · 约 1850 年 · 猫纹贴布被"
             ui.gallery && ui.playMode.isNotEmpty() -> "${ui.playMode} · $instruction"
             !ui.gallery -> instruction
-            ui.finished -> "两幅画都醒了"
+            ui.finished -> "再看看咪，它也在看你。"
             else -> "${ui.stationIndex + 1} / 2    $instruction"
         }
         Box(if (large) modifier.fillMaxSize() else modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -105,8 +105,8 @@ fun StageMenu(onLabel: () -> Unit, onKumade: () -> Unit, onLeave: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         if (ui.finished) {
-            Pill(if (ui.gallery) "看熊手之夜" else "看画中猫", { TourStore.switchExhibit() }, primary = true)
-            Pill("再玩一次", { TourStore.startTour() })
+            Pill(if (ui.gallery) "白猫的夜行记" else "画外有猫", { TourStore.switchExhibit() }, primary = true)
+            Pill("再看一次", { TourStore.startTour() })
             Pill("退出", onLeave)
             return@Row
         }
@@ -117,7 +117,7 @@ fun StageMenu(onLabel: () -> Unit, onKumade: () -> Unit, onLeave: () -> Unit) {
         val wait = ui.waiting.firstOrNull()
         if (wait?.kind != null) Pill("看示范", { TourStore.demonstrate() }, primary = wait.highlightDemo)
         else if (!ui.gallery) Pill("熊手", onKumade)
-        Pill(if (ui.gallery) "返回" else "离开夜场", onLeave)
+        Pill(if (ui.gallery) "返回" else "结束夜游", onLeave)
     } }
 }
 

@@ -1,12 +1,19 @@
-# 熊手之夜 · PICO Spatial SDK 应用
+# 跟着咪去看展 · PICO 空间体验
 
-「活展 · 九命猫」参加 PICO Space Program 2026（Spatial SDK / Kotlin 赛道）的头显端。展线总纲见 [`../docs/展线·熊手之夜.md`](../docs/展线·熊手之夜.md)：白猫替出不去的主人逛酉之市，走江户 → 首尔 → 纽约 → 伦敦 → 回到窗边五站。每站做一个手部动作，带回一件吉祥物挂到熊手上。
+> 你负责找咪，咪负责带路。
 
-SDK 能力、权限、模拟器边界，以及和总纲冲突的地方，写在 [`docs/SDK笔记.md`](docs/SDK笔记.md)。
+打开展签，可选两段体验。每一景由一只猫带路，先在原作上找到它，再观察它的回应。
+
+- **开始 · 画外有猫**　向《黑猫巡演》里的黑猫伸手，稍停，看它眨眼。跟着蝴蝶来到闵贞的《猫蝶图》，手心向上，留意白猫的耳朵。见[两画短展脚本](app/src/main/assets/gallery/tour.json)。
+- **白猫的夜行记 · 五站**　窗边的白猫托你给错过集市的屋主捎三份祝福。从江户出发，在首尔接雀羽，在纽约描红心，在伦敦托起晨光。最后回到窗边，跟咪一起看富士山。见[夜游总纲](../docs/展线·白猫的夜行记.md)与[台词和交互](../docs/剧本/剧本.md)。
+
+头显端使用 Spatial SDK 和 Kotlin，面向 PICO Space Program 2026。请按系统提示授权，在空旷的安全区域内操作。调试版的互动实验单独提供录音回听、短片和双人模拟。语音服务尚未接入，网页问答与摄像头识别属于[网页导览](../docs/跟着咪去看展·网页导览.md)。
+
+下方截图、日志与 2026 年 11 月的模拟器数据为开发存档。新版台词、动作和入口以当前应用与脚本为准。设备边界见 [SDK 笔记](docs/SDK笔记.md)。
 
 ![回到窗边：熊手挂高、三个画框亮起](docs/screenshots/12-home-07-done.jpg)
 
-## 目前进度（2026-11-20）
+## 早期开发记录（2026-11-20）
 
 - [x] 工程以官方示例 WelcomeSpace 为基础，Spatial SDK BOM 6.2.8，能在 PICO Emulator 6.2.1 上构建、运行
 - [x] 站点状态机：读剧本会话的正式稿 `docs/剧本/script.json`（98 拍），按 trigger 推进；每次等手势有两级超时（先提示，再由猫替观众做完），展线永远不会卡住
@@ -23,12 +30,12 @@ SDK 能力、权限、模拟器边界，以及和总纲冲突的地方，写在 
 
 ## 构建
 
-**Gradle 工程根在仓库根目录**（`settings.gradle.kts`、`gradlew` 都在 `huozhan/` 下），app 模块的源码在 `pico/app`。这是 Vibe Lab 云打包的要求：工程根必须是仓库根；Gradle wrapper 8.13、AGP 8.13.x；云端用 JDK 17 构建，项目的 Java/Kotlin target 不能超过 17（我们是 11）；`./gradlew assembleRelease` 要产出唯一一个 release APK，不配签名（平台统一签）。详见 [Vibe Lab 提交要求](https://developer.picoxr.com/document/distribute/pico-vibelab-requirements/)。
+**Gradle 工程根在仓库根目录**（包含 `settings.gradle.kts` 和 `gradlew`），app 模块的源码在 `pico/app`。这是 Vibe Lab 云打包的要求：工程根必须是仓库根；Gradle wrapper 8.13、AGP 8.13.x；云端用 JDK 17 构建，项目的 Java/Kotlin target 不能超过 17（我们是 11）；`./gradlew assembleRelease` 要产出唯一一个 release APK，不配签名（平台统一签）。详见 [Vibe Lab 提交要求](https://developer.picoxr.com/document/distribute/pico-vibelab-requirements/)。
 
 本机用 JDK 17–23 都行（Gradle 8.13 不支持在 JDK 25 上运行，Android Studio 自带的 JBR 25 不能用）。还需要 Android SDK（compileSdk 35）。
 
 ```bash
-cd huozhan            # 仓库根
+# 在仓库根目录运行
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 ./gradlew :app:assembleDebug          # 产物 pico/app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:testDebugUnitTest      # 状态机（正式稿 + 占位稿）和手势识别的单元测试
@@ -45,7 +52,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
    ```
 2. 安装、授权、启动：
    ```bash
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
+   adb install -r pico/app/build/outputs/apk/debug/app-debug.apk
    ```
    ```bash
    adb shell pm grant com.huozhan.kumade com.picovr.permission.HAND_TRACKING
@@ -53,8 +60,8 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
    ```bash
    adb shell am start -n com.huozhan.kumade/.platform.LaunchActivity
    ```
-3. 在展签窗点「开始展线」：打开 Stage（Mixed 透视）和熊手窗，进入江户站。
-4. 手势：点展签窗右上角「调试」，每个识别器后面都有「模拟」按钮，拍手另有「手締め」按钮按 3-3-3-1 的节奏模拟。也可以在模拟器的 Setting → Labs 打开摄像头手部追踪，但摄像头**一次只追一只手**，所以双手按玻璃和拍手只能用按钮。
+3. 在展签窗点「白猫的夜行记 · 五站」：打开 Stage（Mixed 透视）和熊手窗，进入江户站。
+4. 手势：点展签窗右上角「调试」，每个识别器后面都有「模拟」按钮，拍手另有「手締め」按钮按 3-3-3-1 的节奏模拟。也可以在模拟器的 Setting → Labs 打开摄像头手部追踪，但摄像头**一次只追一只手**，拍手可用按钮模拟，触碰展柜只需一只手。
 5. 吉祥物：猫递过来之后，熊手窗里会出现「挂上」按钮。
 
 ### 用脚本走一遍（截图用）
@@ -73,14 +80,14 @@ adb shell am broadcast -a com.huozhan.kumade.DEBUG --es cmd gesture --es arg rea
 把五站走完并截图。脚本盯着日志里的「等待：…」替观众做手势 / 挂吉祥物，不依赖节拍 id，剧本换版也能用；`IDLE=1` 时什么都不做，用来验证提示和替做能走完：
 
 ```bash
-tools/walkthrough.sh docs/screenshots
+(cd pico && tools/walkthrough.sh docs/screenshots)
 ```
 
 ## 在真机上跑
 
 1. 打开 PICO 设备的开发者模式和 USB 调试，连上电脑，用 `adb devices` 确认能看到设备。
-2. `adb install -r app/build/outputs/apk/debug/app-debug.apk`，或者在 Android Studio 里 Run。
-3. 第一次点「开始展线」会弹出手部追踪权限，要允许。拒绝的话，展线照样能走：手势全部走超时节拍，或者用调试按钮。
+2. `adb install -r pico/app/build/outputs/apk/debug/app-debug.apk`，或者在 Android Studio 里 Run。
+3. 第一次点「白猫的夜行记 · 五站」会弹出手部追踪权限，要允许。拒绝的话，展线照样能走：手势全部走超时节拍，或者用调试按钮。
 4. 站在 2 × 2 m 的空地上。每进一站，布景会出现在你当前面朝方向的正前方 0.7–0.9 m。位置不对就点调试页的「重新摆放」。
 5. 调试页打开时，Stage 里会出现绿点（掌心）和黄点（食指尖）。用它们核对追踪坐标和布景坐标是不是重合，还有一块 HUD 显示识别器状态。
 
@@ -93,17 +100,17 @@ tools/walkthrough.sh docs/screenshots
 | 3 | 伸手阈值 0.42 m、窗外区域 | 不同身高的人伸手出窗都能触发，站着不动不会误触 | `ReachRecognizer`、`Props.edo` 的 `reachZone` |
 | 4 | 摊掌保持 0.8 s、张开 6 cm | 麻雀能落下，握拳时不会落 | `PalmUpRecognizer` |
 | 5 | 描针脚：近场精度、5 cm 半径 | 15 个针脚能描完，金色进度跟手 | `TraceRecognizer`、`Props.newyork` 的针脚点 |
-| 6 | 双手按玻璃：法向距离 −3～+6 cm | 两手都贴上 1 s 触发 | `PressGlassRecognizer` |
+| 6 | 单手轻触展柜，食指或掌心在前后 9 cm 范围 | 保持约 0.16 s 触发 | `PressGlassRecognizer` |
 | 7 | 拍手：两掌相碰时会不会丢追踪；手締め节奏 | 正常速度拍 3-3-3-1 能过；轻轻合掌不算 | `ClapRecognizer`（已有「快速合拢后丢手也算一拍」的兜底） |
 | 8 | Mixed 透视下手部追踪有数据，`supportState` 是 SUPPORTED | 调试页第一行 | `NightLauncher.open` 的 style |
-| 9 | 运行时权限弹窗能弹出来 | 首次点「开始展线」 | `LabelWindow.openNight` |
+| 9 | 运行时权限弹窗能弹出来 | 首次点「白猫的夜行记 · 五站」 | `LabelWindow.openNight` |
 | 10 | 布景摆放距离、气泡大小和可读性 | 戴上头显看 | `StationProps.standOff`、`NightStage` 的 `panelSize` |
 | 11 | 熊手窗出现在展签窗右边 | 开始展线时 | `Main.kt` 的 `placement` |
 | 12 | 帧率和开场卡顿：四只猫 GLB（各约 1.9 万面、0.9–1 MB）+ 几百个占位件 | 观感，或 `adb shell dumpsys gfxinfo`；打开 Stage 时不应弹「无响应」 | 资产减面；`ModelSlots.preload` / `Geo` 网格缓存 |
 
 ### 开场卡顿（ANR）
 
-四只猫模型到齐后，模拟器上打开 Stage 弹过一次「熊手之夜 isn't responding」。原因是整套布景都在主线程上同步搭建，主线程卡了 5 秒以上：8 次 GLB 加载，加上几百次网格创建。已修：
+四只猫模型到齐后，模拟器上打开 Stage 曾出现一次应用无响应提示。原因是整套布景都在主线程上同步搭建，主线程卡了 5 秒以上：8 次 GLB 加载，加上几百次网格创建。已修：
 - 每个 GLB 只用 `Entity.loadSuspend` 异步加载一次，之后 clone 复用
 - 相同参数的网格和材质只创建一次
 - 每搭完一站让出一次主线程
@@ -181,7 +188,9 @@ docs/SDK笔记.md                  SDK 能力和限制
 
 `speaker` 认 `narrator`、`white-cat`、`seoul-climber`、`seoul-sitter`、`quilt-cat`、`bastet`。认不出的一律挂在白猫身上。展签窗读 `station.exhibit`；剧本里没有这个字段时，用 `app/src/main/assets/exhibits.json` 按站 id 兜底。
 
-### 资产槽位
+### 资产槽位（2026-11-20 开发记录）
+
+最新模型见[资产清单](../assets/README.md)，结尾三个画框展示的是羽毛、红心和圣甲虫。
 
 把 `../assets/models/<槽位>.glb` 放好，重新构建就会被拷进 APK，不用改代码。约定和 `docs/Tripo资产清单.md` 一致：面朝 +Z，原点在底面中心，单位米；代码会再按目标高度等比缩放。
 

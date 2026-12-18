@@ -30,7 +30,7 @@ html = (HERE.parent / 'review' / 'viewer.html').read_text()
 embed = json.dumps({'kind': a.kind, 'view': a.view, 'models': models}, ensure_ascii=False)
 html = html.replace('<script type="importmap">', f'<script>window.EMBED = {embed};</script>\n<script type="importmap">', 1)
 if a.title:
-    html = html.replace('<title>熊手之夜 · 资产查看</title>', f'<title>{a.title}</title>', 1)
+    html = html.replace('<title>跟着咪去看展 · 资产查看</title>', f'<title>{a.title}</title>', 1)
 out = pathlib.Path(a.out)
 out.write_text(html)
 mb = out.stat().st_size / 1e6

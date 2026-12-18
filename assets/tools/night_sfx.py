@@ -1,4 +1,4 @@
-"""熊手之夜后四站的原创合成音效。运行 python3 assets/tools/night_sfx.py。"""
+"""白猫的夜行记后四站的原创合成音效。运行 python3 assets/tools/night_sfx.py。"""
 from math import exp, pi, sin
 from random import seed
 from sfx_synth import SR, bell, env, lowpass, mix, noise, paper, taiko, thump, whoosh, write

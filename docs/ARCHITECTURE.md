@@ -1,8 +1,8 @@
-# 活展 · 网页体验版：架构与分工
+# 跟着咪去看展 · 网页架构
 
-「活展」是一条博物馆可复用的管线：给一件展品和馆方资料，产出能「读、问、看、走进去、放出来」的体验。PICO 头显版用 Spatial SDK（Kotlin）开发；这个网页版给还没有头显的人先体验同一套流程，并且和头显版读同一份 `exhibit.json`。
+网页从四座博物馆的沙盘开始。照片展厅给出猫叫和爪印，作品展签用一个问题指向一处细节，问答、短片和三维场景让观众继续探索。参见[网页导览](跟着咪去看展·网页导览.md)。
 
-第一个案例是展览「九命猫」：四只来自不同文化的猫。
+网页读取 `web/public/exhibits` 和 `web/public/tour/rooms`。PICO 短展读取 `pico/app/src/main/assets/gallery/tour.json`，五站夜游从 `docs/剧本/script.json` 构建，采用独立的手势流程。两端共用作品出处和叙事方向。
 
 | id | 展品 | 收藏 | 类型 | 场景 world | 猫的画风 cat style |
 |---|---|---|---|---|---|
@@ -17,8 +17,9 @@
 web/
   index.html            主应用（app 负责）
   src/core/style.js     共享画风工具：toon 材质、墨线描边、渐变天空、纸纹（已写好，所有人复用，不要改接口）
+  src/tour/             沙盘地图、纸面、展厅照片与声音线索
   src/cat/              角色师：程序化猫 + 青铜猫像
-  src/worlds/           场景师：四个时代场景 + 放出来时飞进现实的道具
+  src/worlds/           四个时代场景 + 邀咪来身边时出现的道具
   src/ar/               视觉工程师：相机、物体检测、展品识别、视线停留
   src/chat/             对话（app 负责）
   src/app/              主流程、窗口、沉浸度合成（app 负责）
@@ -34,7 +35,7 @@ web/
 
 - three.js 0.170，`import * as THREE from 'three'`，插件从 `three/addons/...` 导入。
 - 单位米，Y 朝上，地面 y=0。
-- 只用程序化几何和程序化贴图（CanvasTexture），不引外部模型和图片（展品原图除外）。以后用 Tripo 生成的 GLB 替换时，按「资产槽位」换文件即可，所以每个可替换的东西要有一个槽位 id。
+- 角色和时代场景使用程序化几何与贴图。地图小楼优先用 GLB，加载失败时保留程序化小楼。展厅照片的路径和署名来自房间配置。
 - 性能预算（手机和一体机都要能跑）：一个场景 ≤ 250 个 draw call、≤ 30 万三角面，不开阴影贴图，灯光 ≤ 4 个。
 - 画风：
   - 江户：浮世绘平涂，`toon()` + `inkAll()` 墨线，天空用 `skyDome()` 的蓝→橙「ぼかし」渐变。
@@ -79,7 +80,7 @@ const world = buildWorld({ quality: 'high' | 'low' });
 // world.update(dt, t); world.dispose();
 
 const props = buildReleaseProps();
-// 「放出来」时从画里飞进现实的元素（江户：熊手发簪、萤火；朝鲜：麻雀群；埃及：金色安卡、莲花；美国：布料郁金香、心、鸟）
+// 「邀咪来身边」时从作品飞进展厅的元素（江户：熊手发簪、萤火；朝鲜：麻雀群；埃及：金色安卡、莲花；美国：布料郁金香、心、鸟）
 // props.group: THREE.Group；props.emit(origin: Vector3, dir: Vector3) 从画的位置喷出；props.update(dt, t)；props.dispose()
 ```
 
@@ -101,9 +102,9 @@ gaze.update(pointer, boxes, dt) → { hover, progress, dwell }   // dwell 触发
 
 ### 展品配置：`public/exhibits/<id>/exhibit.json`
 
-和头显版共用。字段沿用原型（`docs/ref/prototype-exhibit-edo.js`），并增加：`kind`（print/statue/painting/textile）、`world`、`cat.style`、`image`（原图文件名）、`credit`、`museum`、`release.props`、`video.slides`、`sources`。`index.json` 列出所有展品 id 和顺序。
+网页独立使用。字段沿用原型（`docs/ref/prototype-exhibit-edo.js`），并增加：`kind`（print/statue/painting/textile）、`world`、`cat.style`、`image`（原图文件名）、`credit`、`museum`、`release.props`、`video.slides`、`sources`。`index.json` 列出所有展品 id 和顺序。
 
-## 分工
+## 初版分工记录
 
 | 角色 | 负责 | 交付 |
 |---|---|---|

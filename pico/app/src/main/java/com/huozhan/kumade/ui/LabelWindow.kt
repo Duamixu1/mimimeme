@@ -86,14 +86,17 @@ fun LabelWindow(modifier: Modifier = Modifier) {
         Column(modifier.fillMaxSize().background(Color(0xFF19191B)).padding(30.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("画中猫", Modifier.weight(1f), color = Paper, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                Column(Modifier.weight(1f)) {
+                    Text("跟着咪去看展", color = Paper, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                    Text("你负责找咪，咪负责带路。", color = Gold, fontSize = 16.sp)
+                }
                 lab.Entry(!openAfterPermission && !tracking.stageOpen)
-                Pill("熊手之夜 · 五站", { TourStore.reload(); openNight() }, enabled = !openAfterPermission && !tracking.stageOpen)
+                Pill("白猫的夜行记 · 五站", { TourStore.reload(); openNight() }, enabled = !openAfterPermission && !tracking.stageOpen)
                 if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
                     Pill("调试", { TourStore.setDebug(true) })
             }
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for ((name, label) in listOf("noir" to "01    伸手唤猫", "min" to "02    摊掌接蝶")) {
+                for ((name, label) in listOf("noir" to "01    伸手，和黑猫打个招呼", "min" to "02    摊掌，等蝴蝶停下")) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val art = remember(name) {
                             context.assets.open("gallery/$name.jpg").use { BitmapFactory.decodeStream(it).asImageBitmap() }
@@ -106,7 +109,7 @@ fun LabelWindow(modifier: Modifier = Modifier) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("放下手柄，面前留出一臂距离", Modifier.weight(1f), color = Paper, fontSize = 17.sp)
-                Pill("开始 · 画中猫", { TourStore.reload(gallery = true); openNight() },
+                Pill("开始 · 画外有猫", { TourStore.reload(gallery = true); openNight() },
                     Modifier.weight(0.7f), primary = true, enabled = !openAfterPermission && !tracking.stageOpen)
             }
         }
@@ -119,7 +122,7 @@ fun LabelWindow(modifier: Modifier = Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (ui.gallery) "画中猫" else "熊手之夜", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(if (ui.gallery) "画外有猫" else "白猫的夜行记", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
             if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
                 Pill(if (debug) "关调试" else "调试", { TourStore.setDebug(!debug) })
@@ -135,7 +138,7 @@ fun LabelWindow(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             when {
                 ui.error != null -> Text(ui.error ?: "", color = Vermilion)
-                !ui.started -> Pill("开始展线", { openNight() }, primary = true)
+                !ui.started -> Pill("跟咪出发", { openNight() }, primary = true)
                 ui.finished -> Pill("再走一遍", {
                     if (tracking.stageOpen) { NightLauncher.foldWindows(context); TourStore.startTour() }
                     else { TourStore.reload(ui.gallery); openNight() }
@@ -173,7 +176,7 @@ private fun ExhibitCard(modifier: Modifier = Modifier) {
         if (!ui.started) {
             Text("展签", color = Muted, fontSize = 13.sp)
             Text("戴好头显，站在一块 2 × 2 m 的空地上。", color = Ink, fontSize = 22.sp)
-            Text("每到一站，猫会请你做一个动作：伸手、摊掌、描针脚、按玻璃、拍手。没有实物布景时，眼前出现的是虚拟替身。", color = Ink.copy(alpha = 0.75f), fontSize = 15.sp, lineHeight = 22.sp)
+            Text("跟着咪的提示伸手、摊掌。想先看看动作，点「看示范」。", color = Ink.copy(alpha = 0.75f), fontSize = 15.sp, lineHeight = 22.sp)
             return@Column
         }
         Text("第 ${ui.stationIndex + 1} 站 · ${ui.stationTitle} · ${TIME_NAMES[ui.time] ?: ui.time}", color = Vermilion, fontSize = 14.sp, fontWeight = FontWeight.Bold)

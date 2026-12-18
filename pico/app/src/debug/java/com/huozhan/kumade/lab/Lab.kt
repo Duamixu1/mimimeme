@@ -88,7 +88,7 @@ internal object Lab {
         Column(modifier.fillMaxSize().background(Color(0xFF19191B)).padding(32.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (video) "江户窗边  ·  模拟器片段" else "画中猫  ·  互动实验", Modifier.weight(1f), color = Paper, fontSize = 30.sp)
+                Text(if (video) "江户窗边  ·  模拟器片段" else "跟着咪去看展  ·  互动实验", Modifier.weight(1f), color = Paper, fontSize = 30.sp)
                 Pill(if (video) "返回实验" else "回到首页", { if (video) video = false else visible = false }, enabled = !opening)
             }
             if (video) {
@@ -102,14 +102,14 @@ internal object Lab {
                 Column(Modifier.weight(0.43f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Image(art, "江户白猫", Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
                         contentScale = ContentScale.Crop)
-                    Pill("看视频  ·  江户窗边", { video = true }, Modifier.fillMaxWidth(), enabled = !opening && !voice)
+                    Pill("看短片  ·  江户窗边", { video = true }, Modifier.fillMaxWidth(), enabled = !opening && !voice)
                 }
                 Column(Modifier.weight(0.57f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     if (voice) {
                         VoicePanel(voiceGateway) { voice = false }
                     } else {
                         Text("江户  /  白猫", color = Gold, fontSize = 16.sp)
-                        Text("放它出来", color = Paper, fontSize = 32.sp)
+                        Text("邀咪来身边", color = Paper, fontSize = 32.sp)
                         Text("看向同伴的右肩，稍停一下", color = Paper, fontSize = 19.sp)
                         Text(notice, color = Paper.copy(alpha = .75f), fontSize = 16.sp)
                         Pill("真机识别", {
@@ -122,7 +122,7 @@ internal object Lab {
                             Pill("模拟 · 跟橙衣", { open(context, true, true) }, Modifier.weight(1f), enabled = !opening)
                         }
                         Spacer(Modifier.weight(1f))
-                        Pill("问它  ·  语音试音", { voice = true }, Modifier.fillMaxWidth(), enabled = !opening)
+                        Pill("录音回听  ·  试音", { voice = true }, Modifier.fillMaxWidth(), enabled = !opening)
                     }
                 }
             }

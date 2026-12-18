@@ -117,7 +117,7 @@ internal fun VoicePanel(gateway: VoiceGateway? = null, onBack: () -> Unit) {
         else if (!it) message = "没有麦克风权限，可返回看视频"
     }
     Text("江户  /  白猫", color = Gold, fontSize = 16.sp)
-    Text("问它", color = Paper, fontSize = 32.sp)
+    Text("录音回听", color = Paper, fontSize = 32.sp)
     Text(message, color = Paper, fontSize = 16.sp)
     Pill(if (recording) "结束录音" else "开始录音", {
         if (recording) stop.set(true)

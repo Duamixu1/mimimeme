@@ -1,4 +1,4 @@
-// 活展 · 网页体验版：把「读、问、看、走进去、放出来」五步串起来。
+// 跟着咪去看展。先找到向导，再顺着它的目光看一处作品细节。
 import * as THREE from 'three';
 import { createStage } from './stage.js';
 import { createVolume } from './volume.js';
@@ -43,7 +43,7 @@ function fallbackCat(THREE) {
 const S = {
   index: null, exhibits: {}, ex: null, step: 'home',
   reality: 'demo', demo: null, cam: null, det: null, rec: null, gaze: null,
-  chatHistory: {}, souvenirs: {}, pointer: { x: innerWidth / 2, y: innerHeight / 2 }, touch: false,
+  visited: new Set(), chatHistory: {}, souvenirs: {}, pointer: { x: innerWidth / 2, y: innerHeight / 2 }, touch: false,
   scanning: false, busy: false, dets: [], relRun: 0, releasing: false,
   rooms: [], roomOf: {}, roomCfg: {}, finding: false, unbindRoom: null,
 };
@@ -176,6 +176,10 @@ function realitySource() { return S.reality === 'camera' ? video : (S.demo?.canv
 // ---------- 首页 ----------
 async function renderHome() {
   S.index = await loadIndex();
+  if (S.index.exhibition) {
+    document.title = S.index.exhibition;
+    $('#home h1').textContent = S.index.exhibition;
+  }
   if (S.index.subtitle) $('#home-sub').textContent = S.index.subtitle;
   const order = S.index.order || (S.index.cards || []).map(c => c.id);
   const cards = $('#cards'); cards.innerHTML = '';
@@ -201,11 +205,18 @@ async function renderHome() {
   }
 }
 function goHome() {
-  stopScan(); exitStage(true); endFind();
+  if (S.busy || tour?.busy) return;
+  chatAbort?.abort();
+  stopScan(); exitStage(true); endFind(); closeWin('video'); closeWin('chat');
+  $('#pico').hidden = true; $('#pico-btn').setAttribute('aria-expanded', 'false');
   tour?.show(); $('#home').classList.remove('leaving');
   $('#home').hidden = false; $('#hud').hidden = true; $('#reality').classList.add('dim');
   $$('#exhibit-tabs button').forEach(b => b.removeAttribute('aria-current'));
   sfx.stopAmbience(); stopSpeaking();
+  if (S.index && S.visited.size === S.index.order.length) {
+    $('#invite').textContent = '四位向导都见过了。还有哪件作品，想和咪再看一眼？';
+  }
+  $('.home-inner').scrollTop = 0;
   setStep(tour ? 'map' : 'home');
 }
 
@@ -245,8 +256,8 @@ async function startScan() {
 }
 function stopScan() {
   S.scanning = false; cancelAnimationFrame(scanRaf);
-  $('#scan-btn').setAttribute('aria-pressed', 'false'); $('#scan-btn').textContent = '用摄像头认出展品';
-  $('#scan-hint').textContent = '对准四件展品中任意一件的原作、打印件或另一块屏幕上的图';
+  $('#scan-btn').setAttribute('aria-pressed', 'false'); $('#scan-btn').textContent = '用摄像头识别作品';
+  $('#scan-hint').textContent = $('#scan-btn').hidden ? '这里用的是演示展厅。' : '也可对准原作、印刷品或屏幕上的图片。';
   $('#home').style.background = '';
 }
 
@@ -266,6 +277,9 @@ async function openExhibit(id, { fromScan = false, find = false } = {}) {
     $('#home').hidden = true; $('#hud').hidden = finding; $('#reality').classList.remove('dim');
     $$('#exhibit-tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === id));
     $$('#exhibit-tabs button').forEach(b => { if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); });
+    $('#pico').hidden = true; $('#pico-btn').setAttribute('aria-expanded','false');
+    $('#win-label').classList.remove('collapsed');
+    $('#hud').scrollTop = 0; $('#win-label .win-body').scrollTop = 0;
     renderLabel(ex);
     const [cm, wm] = await Promise.all([catMod, loadWorld(ex.world)]);
     stage.setExhibit(ex, { createCat: cm?.createCat || fallbackCat(THREE), worldModule: wm });
@@ -275,13 +289,13 @@ async function openExhibit(id, { fromScan = false, find = false } = {}) {
     closeWin('chat'); closeWin('video');
     setStep('read');
     if (fromScan) toast(`认出来了：《${ex.title}》`);
-    if (finding) startFind(ex); else centerArt();
+    if (finding) startFind(ex); else { centerArt(); markVisit(ex); }
   } catch (e) {
     console.error(e); toast(e.message || '打开失败');
   } finally { S.busy = false; }
 }
 
-// ---------- 四馆寻猫：沙盘 → 展厅 → 找猫 ----------
+// ---------- 展厅寻咪：沙盘 → 展厅 → 找猫 ----------
 async function pickRoom(roomId) {
   if (S.busy || tour?.busy) return;
   sfx.unlockAudio();
@@ -297,17 +311,17 @@ function startFind(ex) {
   S.finding = true;
   document.body.classList.add('finding');
   $('#find').hidden = false; $('#find').classList.remove('done');
-  $('#find-where').textContent = [cfg.museum, cfg.title].filter(Boolean).join(' · ');
-  $('#find-title').textContent = '听，有猫在叫';
-  $('#find-hint').textContent = S.touch ? '左右拖动画面，跟着叫声和爪印找到它住的那件展品，点一下。' : '左右拖动画面（或按 ← →），跟着叫声和爪印找到它住的那件展品，看久一点或点一下。';
+  $('#find-where').textContent = '展厅取景 · ' + [cfg.museum, cfg.title].filter(Boolean).join(' · ');
+  $('#find-title').textContent = '听，咪在这儿！';
+  $('#find-hint').textContent = S.touch ? '左右拖动画面，跟着爪印找咪。找到它，点一下作品。' : '左右拖动或按方向键，循着猫叫和爪印找到作品，点一下。';
   setStep('find');
   S.unbindRoom = room.bindPointer($('#stage'), { fit: 'cover' });
   room.startFind({
     onFound: ({ by }) => {
       log(`在${cfg.title || '展厅'}里${by === 'tap' ? '点到' : '看到'}了《${ex.title}》→ 打开展签窗和展品体`);
       $('#find').classList.add('done');
-      $('#find-title').textContent = `找到了：《${ex.title}》`;
-      $('#find-hint').textContent = '';
+      $('#find-title').textContent = '找到' + (ex.cat?.name || '咪') + '了！';
+      $('#find-hint').textContent = ex.cat?.found || '';
       sfx.meow({ pitch: 1.1 });
       setTimeout(() => { if (S.finding && S.ex === ex) finishFind(); }, 1300);
     },
@@ -319,7 +333,7 @@ function centerArt() {
   if (S.reality !== 'camera' && q && S.demo.panToward) S.demo.panToward(q.reduce((u, p) => u + p[0], 0) / q.length);
 }
 function finishFind() {
-  endFind(); centerArt();
+  endFind(); centerArt(); markVisit(S.ex);
   $('#hud').hidden = false; flash($('#win-label'));
   setStep('read');
 }
@@ -332,27 +346,63 @@ function endFind() {
   $('#find').hidden = true;
 }
 
+function cardFor(id) { return S.index?.cards?.find(c => c.id === id); }
+function markVisit(ex) {
+  S.visited.add(ex.id);
+  // 第四次相遇后，给这一趟看展留一个结尾。
+  const complete = S.index.order.every(id => S.visited.has(id));
+  const nb = $('#next-life');
+  if (complete) {
+    nb.hidden = false;
+    nb.querySelector('.eyebrow').textContent = '看展地图';
+    nb.querySelector('b').textContent = '四位向导都见过了，回地图看看';
+    nb.querySelector('small').textContent = '下次看展，记得看看画里的猫在看什么。';
+    nb.onclick = goHome;
+  }
+}
+
 // ---------- 展签窗 ----------
 function renderLabel(ex) {
-  $('#l-series').textContent = [ex.series, ex.culture].filter(Boolean).join(' · ') || (ex.kind || '').toUpperCase();
+  const here = { question: ex.suggestedQuestions?.[0], spot: ex.cat?.guideSpot, culture: cardFor(ex.id)?.culture };
+  $('#l-series').textContent = [ex.series || here?.culture, ex.cat?.name].filter(Boolean).join(' · ');
+  $('#era-name').textContent = ex.chapters?.find(ch => ch.ready)?.title || '走进场景';
+  const clue = $('#clue');
+  clue.hidden = !here?.question || !here?.spot;
+  clue.setAttribute('aria-expanded', 'false');
+  $('#clue-guide').textContent = '咪带你看　·　点一下找线索';
+  $('#clue-question').textContent = here?.question || '';
+  clue.onclick = () => {
+    if (clue.getAttribute('aria-expanded') === 'true') {
+      $('#l-detail').hidden = true;
+      clue.setAttribute('aria-expanded','false');
+      return;
+    }
+    volume.flashHotspot(here.spot);
+    showDetail(here.spot, '跟着咪看原作里的线索');
+  };
   $('#l-title').textContent = ex.title;
-  $('#l-meta').textContent = [ex.artist, ex.year, ex.medium, [ex.museum, ex.accession].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  $('#l-meta').textContent = [ex.artist, ex.year, ex.medium, [ex.museum && ('馆藏于' + ex.museum), ex.accession].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
   $('#l-sum').textContent = ex.summary || '';
   $('#l-sum').classList.add('clamp'); $('#l-more').textContent = '展开简介'; $('#l-more').setAttribute('aria-expanded', 'false');
   $('#l-detail').hidden = true;
   const rc = S.reality !== 'camera' && S.demo?.roomId ? S.demo.credit : null;
   $('#l-credit').textContent = [ex.credit ? `图片：${ex.credit}` : '', rc ? `展厅${rc.text}${rc.staged ? '；作品为示意陈列' : ''}` : ''].filter(Boolean).join('　');
   renderSouvenirs();
-  // 九命：四只猫串成一条线，看完一件可以去找下一只
+  // 从任意一站出发，优先介绍尚未遇见的向导。
   const order = S.index?.order || [];
-  const nextId = order[(order.indexOf(ex.id) + 1) % order.length];
+  const i = order.indexOf(ex.id);
+  const nextId = [...order.slice(i+1), ...order.slice(0,i)].find(id => !S.visited.has(id));
   const card = (S.index?.cards || []).find(c => c.id === nextId);
   const nb = $('#next-life');
   if (nextId && nextId !== ex.id && card) {
     nb.hidden = false;
-    nb.querySelector('b').textContent = card.title || nextId;
+    nb.querySelector('.eyebrow').textContent = '下一站 · 跟咪去看';
+    nb.querySelector('b').textContent = card.title;
     nb.querySelector('small').textContent = [card.culture, card.museum].filter(Boolean).join(' · ');
-    nb.onclick = () => { log(`九命：从《${ex.title}》去找下一只猫`); openExhibit(nextId); };
+    nb.onclick = () => {
+      log('去找下一位向导');
+      openExhibit(nextId, { find: true });
+    };
   } else nb.hidden = true;
 }
 function showDetail(id, why) {
@@ -360,7 +410,27 @@ function showDetail(id, why) {
   const h = (ex.hotspots || []).concat(ex.sceneOnly || []).find(x => x.id === id);
   if (!h) return;
   const d = $('#l-detail'); d.hidden = false; d.innerHTML = '';
-  if (h.x != null && h.y != null) {
+  $('#clue').setAttribute('aria-expanded', String(S.ex.cat?.guideSpot === id));
+  if (h.guideCrop) {
+    // 放大问题指向的整个细节，例如同时保留《猫雀图》中两只猫的视线。
+    const crop = document.createElement('canvas');
+    crop.className = 'guide-crop';
+    crop.setAttribute('role', 'img');
+    crop.setAttribute('aria-label', h.guideAlt || h.title);
+    const art = new Image();
+    art.onload = () => {
+      if (!crop.isConnected) return;
+      const [x, y, w, height] = h.guideCrop;
+      crop.width = Math.round(art.naturalWidth * w);
+      crop.height = Math.round(art.naturalHeight * height);
+      crop.getContext('2d').drawImage(art, -Math.round(art.naturalWidth * x), -Math.round(art.naturalHeight * y));
+      crop.hidden = false;
+      if (!d.hidden) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    crop.hidden = true;
+    d.appendChild(crop);
+    art.src = ex.imageUrl;
+  } else if (h.x != null && h.y != null) {
     const crop = document.createElement('div'); crop.className = 'crop';
     crop.style.backgroundImage = `url('${ex.imageUrl}')`;
     crop.style.backgroundSize = '320%';
@@ -377,25 +447,26 @@ function showDetail(id, why) {
 function renderSouvenirs() {
   const list = S.souvenirs[S.ex?.id] || [];
   const el = $('#souv');
-  if (!list.length) { el.innerHTML = '<em>走进去或放它出来以后，这里会多一样东西。</em>'; return; }
+  if (!list.length) { el.innerHTML = '<em>去它的时代或邀咪来身边，稍等片刻，就能收下小纪念。</em>'; return; }
   el.innerHTML = ''; list.forEach(s => { const sp = document.createElement('span'); sp.textContent = s; el.appendChild(sp); });
 }
 function addSouvenir(name) {
   const arr = (S.souvenirs[S.ex.id] ||= []);
-  if (!arr.includes(name)) { arr.push(name); renderSouvenirs(); log(`展签窗「你带回来的」多了：${name}`); }
+  if (!arr.includes(name)) { arr.push(name); renderSouvenirs(); log(`展签窗「看展纪念」多了：${name}`); }
 }
 
 // ---------- 对话窗 ----------
 let chatAbort = null;
 function setupChat(ex) {
+  chatAbort?.abort();
   const logEl = $('#chat-log'); logEl.innerHTML = '';
   const hist = S.chatHistory[ex.id] ||= [];
+  addMsg('cat', ex.cat?.greeting || '喵。你想知道什么？');
   hist.forEach(m => addMsg(m.role === 'user' ? 'user' : 'cat', m.content));
-  if (!hist.length) addMsg('cat', ex.cat?.greeting || ex.release?.line || '喵。你想知道什么？');
   const chips = $('#chat-chips'); chips.innerHTML = '';
   (ex.suggestedQuestions || []).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); chips.appendChild(b); });
   chatStatus().then(st => {
-    $('#chat-note').textContent = st.live ? `在线：Claude 扮演这只猫，只按展品资料回答` : '离线：用预设回答。配置 Claude 凭证后可以自由提问';
+    $('#chat-note').textContent = st.live ? `在线对话 · 咪根据作品资料回答` : '预设回答 · 试试上面的问题';
   });
 }
 function addMsg(who, text) {
@@ -405,13 +476,16 @@ function addMsg(who, text) {
 async function ask(q) {
   q = q.trim(); if (!q || !S.ex) return;
   openWin('chat');
-  chatAbort?.abort(); chatAbort = new AbortController();
+  chatAbort?.abort();
+  chatAbort = new AbortController();
+  const { signal } = chatAbort;
   const ex = S.ex, hist = S.chatHistory[ex.id] ||= [];
   addMsg('user', q);
   const m = addMsg('cat', ''); m.classList.add('pending');
   const scene = S.step === 'enter' ? `观众已经走进了「${ex.chapters?.[0]?.title || '展品的时代'}」场景` : S.step === 'release' ? '你已经从展品里出来了，正在观众身边的真实展厅里' : '观众站在展品前';
   try {
-    const { text, source } = await askCat({ exhibit: ex, history: hist.slice(-8), question: q, scene, signal: chatAbort.signal, onText: t => { m.textContent = t; m.classList.remove('pending'); $('#chat-log').scrollTop = 1e6; } });
+    const { text, source } = await askCat({ exhibit: ex, history: hist.slice(-8), question: q, scene, signal, onText: t => { if (signal.aborted) return; m.textContent = t; m.classList.remove('pending'); $('#chat-log').scrollTop = 1e6; } });
+    if (signal.aborted || S.ex !== ex) return;
     m.textContent = text; m.classList.remove('pending');
     hist.push({ role: 'user', content: q }, { role: 'assistant', content: text });
     if ($('#tts-on').checked) speak(text);
@@ -421,7 +495,8 @@ async function ask(q) {
       const keys = [h.title, ...(h.keywords || [])].filter(Boolean);
       if (keys.some(k => text.includes(k.replace(/^.*?的/, '')) || text.includes(k))) { volume.flashHotspot(h.id); log(`猫在对话里提到「${h.title}」→ 展品体上的热点闪了一下`); break; }
     }
-    if (source === 'offline') $('#chat-note').textContent = '离线：用预设回答。配置 Claude 凭证后可以自由提问';
+    if (S.ex === ex && ex.cat?.guideSpot && q === ex.suggestedQuestions?.[0]) volume.flashHotspot(ex.cat.guideSpot);
+    if (source === 'offline') $('#chat-note').textContent = '预设回答 · 试试上面的问题';
   } catch (e) { if (e.name !== 'AbortError') { m.textContent = '喵……我有点困，等会儿再聊。'; m.classList.remove('pending'); } }
 }
 
@@ -450,23 +525,23 @@ async function enterWorld() {
     document.body.classList.add('stage-on');
     closeWin('video'); closeWin('chat');
     $('#win-stage').hidden = false;
-    $('#stage-title').textContent = 'STAGE · PROGRESSIVE';
+    $('#stage-title').textContent = '跟着咪 · 去它的时代';
     const ch = ex.chapters?.[0];
     $('#stage-chapters').innerHTML = '';
-    (ex.chapters || []).forEach((c, i) => {
+    (ex.chapters || []).filter(c => c.ready !== false).forEach((c, i) => {
       const row = document.createElement('div'); row.className = 'chap';
       row.innerHTML = `<div><b></b><small></small></div><span class="muted"></span>`;
       row.querySelector('b').textContent = c.title; row.querySelector('small').textContent = c.note || '';
-      row.querySelector('span').textContent = i === 0 ? '正在看' : (c.ready === false ? '待制作' : '');
+      row.querySelector('span').textContent = i === 0 ? '此刻' : '';
       $('#stage-chapters').appendChild(row);
     });
     $('#emit-btn').hidden = true;
     $('#imm-range').value = 100; $('#imm-val').value = 100;
-    $('#stage-hint').textContent = '拖动画面环顾，滚轮或 WASD 走动；点亮着的标签，展签窗会圈出原作里的这一处。';
+    $('#stage-hint').textContent = '拖动画面环顾，点亮起的标记，看看原作里的同一处细节。';
     setStep('enter');
     sfx.whoosh(); sfx.ambience(WORLD_AMB[ex.world]);
     log(`打开 Stage（Progressive），沉浸度 0 → 100：${ch?.title || ex.world}`);
-    setTimeout(() => { if (stage.mode === 'enter') addSouvenir(SOUVENIRS[ex.world]?.enter || `${ch?.title || '那个时代'}的一角`); }, 9000);
+    setTimeout(() => { if (stage.mode === 'enter' && S.ex === ex) addSouvenir(SOUVENIRS[ex.world]?.enter || `${ch?.title || '那个时代'}的一角`); }, 9000);
   } catch (e) { toast(e.message); }
 }
 async function exitStage(silent = false) {
@@ -478,10 +553,10 @@ async function exitStage(silent = false) {
   $('#win-stage').hidden = true;
   $('#labels').innerHTML = '';
   $('#reticle').hidden = true;
-  if (!silent) { setStep('read'); log('回到现在：关闭 Stage，回到 Shared Space'); }
+  if (!silent) { setStep('read'); log('回到作品展签'); }
 }
 
-// ---------- 放它出来 ----------
+// ---------- 邀咪来身边 ----------
 let relRaf = 0, detBusy = false;
 async function startRelease() {
   const ex = S.ex; if (!ex || S.busy || stage.mode === 'release') return;
@@ -489,7 +564,8 @@ async function startRelease() {
   document.body.classList.add('stage-on');
   closeWin('video');
   $('#win-stage').hidden = false;
-  $('#stage-title').textContent = 'STAGE · MIXED';
+  $('#stage-title').textContent = '跟着咪 · 一起逛展';
+  $('#emit-btn').textContent = ({edo:'再看熊手发簪',joseon:'再看麻雀飞起',america:'再看贴布花',egypt:'再看金色安卡'})[ex.world] || '再看一次';
   $('#stage-chapters').innerHTML = '';
   $('#immersion').hidden = true; $('#emit-btn').hidden = false;
   $('#stage-hint').textContent = S.touch ? '把屏幕中心的准星对准身边的人、椅子、植物，停一秒，猫就跳过去。' : '把鼠标停在身边的人、椅子、植物上一秒，猫就跳过去。看回原作，它就回去。';
@@ -510,7 +586,7 @@ async function startRelease() {
   if (!ok || myRun !== S.relRun || stage.mode !== 'release') return;
   if (ex.release?.line) stage.say(ex.release.line, 3800);
   log('打开 Stage（Mixed）：猫从展品里跳了出来');
-  setTimeout(() => { if (stage.mode === 'release') addSouvenir(SOUVENIRS[ex.world]?.release || '一样从展品里掉出来的小东西'); }, 6000);
+  setTimeout(() => { if (stage.mode === 'release' && S.relRun === myRun && S.ex === ex) addSouvenir(SOUVENIRS[ex.world]?.release || '一样从展品里掉出来的小东西'); }, 6000);
   let last = 0;
   const loop = async now => {
     relRaf = requestAnimationFrame(loop);
@@ -579,7 +655,7 @@ function drawBoxes(boxes, hover) {
     b.className = 'detbox' + (d === hover || (hover && hover.box === d.box) ? ' hot' : '') + (d.isExhibit ? ' art' : '');
     Object.assign(b.style, { left: d.box.x * 100 + '%', top: d.box.y * 100 + '%', width: d.box.w * 100 + '%', height: d.box.h * 100 + '%' });
     const t = document.createElement('span'); t.className = 'wlabel det';
-    t.textContent = d.isExhibit ? '原作 · WALL_ART' : `${SEM_ZH[d.semantic] || d.label} · ${d.semantic}`;
+    t.textContent = d.isExhibit ? '回到作品' : (SEM_ZH[d.semantic] || d.label);
     Object.assign(t.style, { left: (d.box.x + d.box.w / 2) * 100 + '%', top: d.box.y * 100 + '%' });
     L.append(b, t);
   }
@@ -655,11 +731,11 @@ async function boot() {
   $('#vid-play').onclick = () => { $('#vid-play').textContent = vid.toggle() ? '暂停' : '播放'; };
   $('#vid-pos').oninput = e => vid.seek(+e.target.value / 1000);
 
-  // 在 Claude 里打开（分享版）时拿不到摄像头：藏起摄像头入口，只用演示展厅
-  if (window.claude || location.protocol === 'file:') {
+  // 静态分享版使用照片展厅，省略相机识别模型。
+  if (import.meta.env.VITE_STATIC_SHARE === 'true' || window.claude || location.protocol === 'file:') {
     $('#reality-btn').hidden = true;
-    $('#scan-btn').hidden = true;
-    $('#scan-hint').textContent = '这里用的是一间画出来的演示展厅。要用摄像头认展品，请在本地运行网页版（见仓库 README）。';
+    $('.home-actions').hidden = true;
+    $('.home .fine').textContent = '展厅实景取材于博物馆，作品为示意陈列，实际收藏机构见展签。';
   }
 
   // 找猫：跳过、方向键左右看
@@ -683,7 +759,7 @@ async function boot() {
   };
   requestAnimationFrame(realityTick);
 
-  // 四馆寻猫：读四间房，首页背景换成桌上沙盘
+  // 展厅寻咪：读四间房，首页背景换成桌上沙盘
   try {
     S.rooms = await loadRooms();
     for (const r of S.rooms) { S.roomCfg[r.id] = r; if (r.exhibit) S.roomOf[r.exhibit] = r.id; }
@@ -697,14 +773,14 @@ async function boot() {
       });
       tour.show();
       document.body.classList.add('has-tour');
-      $('#home-sub').insertAdjacentHTML('afterend', '<p class="map-hint">点沙盘上的一座馆，或点下面的展品</p>');
+      $('#invite').textContent = '选一座馆或一件作品，循着猫叫和爪印去找咪。';
     } catch (e) { console.warn('沙盘地图加载失败，用卡片首页', e); tour = null; $('#map-stage').hidden = true; }
   }
 
   setStep(tour ? 'map' : 'home');
   $('#reality').classList.add('dim');
   try { await renderHome(); }
-  catch (e) { $('#home-sub').textContent = '展品资料还在准备中：' + e.message; }
+  catch (e) { $('#home-sub').textContent = '展品资料还在准备中。' + e.message; }
   // 先用演示展厅当背景（不弹摄像头权限）
   await useDemoRoom(null);
   // 支持 #edo-white-cat 这样的地址直接打开某件展品

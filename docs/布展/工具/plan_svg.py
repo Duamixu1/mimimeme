@@ -19,7 +19,7 @@ a('''<defs>
 <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
 </defs>''')
-a(f'<text x="{X(0)}" y="30" font-size="20" font-weight="700" fill="#2b2622">「熊手之夜」完整展线 · 平面图草稿</text>')
+a(f'<text x="{X(0)}" y="30" font-size="20" font-weight="700" fill="#2b2622">《跟着咪去看展》· 白猫的夜行记 / 布展草图</text>')
 a(f'<text x="{X(20)}" y="30" font-size="12" fill="#7a7068" text-anchor="end">2026-11-20 草稿 v1 · 场地 20 m × 12 m = 240 m²</text>')
 
 def rect(x0, y0, x1, y1, fill, stroke="none", sw=0, extra=""):
@@ -147,8 +147,8 @@ def station(cx, cy, num, name, line2, line3):
 station(7.5, 7.6, "0", "江户 · 窗边", "25 m² · 4 分钟 · 4 人", "伸手出窗，猫来蹭")
 station(12.5, 7.6, "1", "首尔 · 老树", "25 m² · 4 分钟 · 4 人", "摊掌接麻雀 · 雀羽")
 station(17.5, 6.6, "2", "纽约 · 绗缝架", "30 m² · 4 分钟 · 4 人", "描针脚 · 红心")
-station(17.5, 0.6, "3", "伦敦 · 玻璃展柜", "30 m² · 4 分钟 · 4 人", "按玻璃、托猫像 · 圣甲虫")
-station(7.5, 3.3, "4", "回到窗边", "25 m² · 4 分钟 · 4 人", "举熊手、拍手締め")
+station(17.5, 0.6, "3", "伦敦 · 玻璃展柜", "30 m² · 4 分钟 · 4 人", "轻触展柜、托猫像 · 晨光")
+station(7.5, 3.3, "4", "回到窗边", "25 m² · 4 分钟 · 4 人", "举熊手、拍手、望向富士山")
 text(12.5, 2.0, "黎明回廊", 14, "#2b2622", "middle", "700")
 text(12.5, 2.45, "25 m² · 走过约 30 秒", 11, "#4a423b")
 text(12.5, 2.85, "（45 分钟版的预留站）", 11, "#4a423b")
@@ -208,4 +208,4 @@ a(f'<text x="{X(6)}" y="{sy+8}" font-size="11" fill="#7a7068">1 m = 40 px。隔�
 a(f'<text x="{X(6)}" y="{sy+24}" font-size="11" fill="#7a7068">0 站和 4 站是同一间屋的两扇窗：VR 里看是同一扇，实物做两套，前后两批人不会撞在一起。</text>')
 
 a('</svg>')
-open(sys.argv[1], "w").write("\n".join(out))
+open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(out))

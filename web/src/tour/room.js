@@ -1,6 +1,6 @@
 // 照片展厅：没开摄像头时的现实层，用一张真实展厅的照片。
 // 和 src/ar/demo-room.js 的 createDemoRoom 返回同形对象（canvas、detections、artBox、update、setArtVisible、setSway、dispose），
-// 另加 pan(dx) 左右看、startFind({ onFound }) 找猫。照片坐标都是 0–1 归一化（原点左上），见 docs/四馆寻猫.md。
+// 另加 pan(dx) 左右看、startFind({ onFound }) 找猫。照片坐标都是 0–1 归一化（原点左上），见 docs/跟着咪去看展·网页导览.md。
 //
 // 取景：照片按 view.span（可见宽度占照片宽的比例）放大铺满画布，view.cy 定上下位置；
 // 平移时近处（地平线以下）比远处多走一点，做出轻微视差；update() 时整体轻微晃动（模拟手持）。

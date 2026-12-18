@@ -6,7 +6,7 @@
 <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
 </defs>
-<text x="70" y="30" font-size="20" font-weight="700" fill="#2b2622">「熊手之夜」完整展线 · 平面图草稿</text>
+<text x="70" y="30" font-size="20" font-weight="700" fill="#2b2622">《跟着咪去看展》· 白猫的夜行记 / 布展草图</text>
 <text x="870" y="30" font-size="12" fill="#7a7068" text-anchor="end">2026-11-20 草稿 v1 · 场地 20 m × 12 m = 240 m²</text>
 <rect x="70" y="80" width="200" height="480" fill="#eef2f4" stroke="none" stroke-width="0" />
 <rect x="270" y="360" width="200" height="200" fill="#f6e3c8" stroke="none" stroke-width="0" />
@@ -163,12 +163,12 @@
 <text x="712.0" y="103.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">3</text>
 <text x="724.0" y="104.0" font-size="14" fill="#2b2622" text-anchor="start" font-weight="700" >伦敦 · 玻璃展柜</text>
 <text x="712.0" y="122.0" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >30 m² · 4 分钟 · 4 人</text>
-<text x="712.0" y="138.0" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >按玻璃、托猫像 · 圣甲虫</text>
+<text x="712.0" y="138.0" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >轻触展柜、托猫像 · 晨光</text>
 <circle cx="312.0" cy="207.0" r="11" fill="#2b2622"/>
 <text x="312.0" y="211.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">4</text>
 <text x="324.0" y="212.0" font-size="14" fill="#2b2622" text-anchor="start" font-weight="700" >回到窗边</text>
 <text x="312.0" y="230.0" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >25 m² · 4 分钟 · 4 人</text>
-<text x="312.0" y="245.99999999999997" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >举熊手、拍手締め</text>
+<text x="312.0" y="245.99999999999997" font-size="11" fill="#4a423b" text-anchor="start" font-weight="400" >举熊手、拍手、望向富士山</text>
 <text x="570.0" y="160.0" font-size="14" fill="#2b2622" text-anchor="middle" font-weight="700" >黎明回廊</text>
 <text x="570.0" y="178.0" font-size="11" fill="#4a423b" text-anchor="middle" font-weight="400" >25 m² · 走过约 30 秒</text>
 <text x="570.0" y="194.0" font-size="11" fill="#4a423b" text-anchor="middle" font-weight="400" >（45 分钟版的预留站）</text>

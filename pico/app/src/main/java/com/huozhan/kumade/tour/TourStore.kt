@@ -146,7 +146,7 @@ object TourStore {
         resumeStation = null
         val external = ctx.getExternalFilesDir(null)?.let { File(it, "script.json") }?.takeIf { it.isFile }
         try {
-            val (json, from) = if (gallery) ctx.assets.open("gallery/tour.json").bufferedReader().use { it.readText() } to "画中猫"
+            val (json, from) = if (gallery) ctx.assets.open("gallery/tour.json").bufferedReader().use { it.readText() } to "画外有猫"
             else if (external != null) external.readText() to "设备文件 ${external.path}"
             else ctx.assets.open("script.json").bufferedReader().use { it.readText() } to "APK assets/script.json"
             val script = Script.parse(json)
@@ -184,7 +184,7 @@ object TourStore {
 
     fun switchExhibit() {
         if (!tracking.value.stageOpen || !ui.value.finished) return
-        log("展内换展：${if (ui.value.gallery) "熊手之夜" else "画中猫"}")
+        log("展内换展：${if (ui.value.gallery) "白猫的夜行记" else "画外有猫"}")
         AudioCues.spatial = null
         reload(gallery = !ui.value.gallery)
     }

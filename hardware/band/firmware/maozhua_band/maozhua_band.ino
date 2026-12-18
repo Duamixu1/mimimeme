@@ -1,4 +1,4 @@
-// 猫爪手环固件 · 活展「熊手之夜」
+// 猫爪手环固件 · 《跟着咪去看展》· 白猫的夜行记
 // BLE 外设：收到文字命令，播一段振动波形。
 // 板子：M5 Atom Lite / Matrix（ESP32）或 AtomS3 / AtomS3 Lite（ESP32-S3），自动按芯片选引脚。
 // 命令格式见 ../../README.md。协议用 Nordic UART Service（NUS），手机串口类 BLE App 可直接用。

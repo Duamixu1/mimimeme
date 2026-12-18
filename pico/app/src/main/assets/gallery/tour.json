@@ -9,9 +9,9 @@
         "credit": "Google Art Project · Wikimedia Commons · Public domain"
       },
       "beats": [
-        {"id":"noir-enter","trigger":"enter","text":"伸手，让黑猫跳出来","duration":0.7,"next":"noir-reach"},
-        {"id":"noir-reach","trigger":"gesture:reach","hint":"向前伸手，稍停一下","timeout":30,"text":"它跟出来了","duration":5.0,"next":"noir-exit"},
-        {"id":"noir-exit","trigger":"after:noir-reach","text":"下一幅，接住蝴蝶","duration":1.2}
+        {"id":"noir-enter","trigger":"enter","text":"咪，你好！","duration":0.7,"next":"noir-reach"},
+        {"id":"noir-reach","trigger":"gesture:reach","hint":"向黑猫伸手，稍停一下","timeout":30,"text":"看它的眼睛，黑猫在向你慢慢眨眼。","duration":5.0,"next":"noir-exit"},
+        {"id":"noir-exit","trigger":"after:noir-reach","text":"跟上那只蝴蝶。","duration":1.2}
       ]
     },
     {
@@ -21,8 +21,8 @@
         "museum": "克利夫兰艺术博物馆", "accession": "1985.71.5", "credit": "The Cleveland Museum of Art · CC0"
       },
       "beats": [
-        {"id":"min-enter","trigger":"enter","text":"手心朝上，接住蝴蝶","duration":0.7,"next":"min-palm"},
-        {"id":"min-palm","trigger":"gesture:palm-up","hint":"摊开手心，等蝴蝶落下","timeout":30,"text":"看，白猫也醒了","duration":5.5}
+        {"id":"min-enter","trigger":"enter","text":"看，蝴蝶！","duration":0.7,"next":"min-palm"},
+        {"id":"min-palm","trigger":"gesture:palm-up","hint":"摊开手掌，手心朝上","timeout":30,"text":"蝴蝶落下时，留意白猫的耳朵。","duration":5.5}
       ]
     }
   ]

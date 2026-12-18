@@ -74,7 +74,7 @@ tines("headclip")
 # 题字牌
 a(f'<rect x="70" y="17" width="70" height="16" rx="1.5" fill="{RED}"/>')
 a(f'<rect x="71.2" y="18.2" width="67.6" height="13.6" rx="1" fill="none" stroke="#e9c07a" stroke-width="0.35"/>')
-a(f'<text x="105" y="29" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="1.2">熊手之夜</text>')
+a(f'<text x="105" y="29" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="0.7">跟着咪去看展</text>')
 
 # 五个盖章位
 R_ = 13.5
@@ -97,7 +97,7 @@ for i, k in enumerate(["white", "joseon", "quilt", "bronze"]):
     off = 17 + (i % 2) * 11 if side < 0 else 17 + ((i - 2) % 2) * 11
     x = 105 + side * off - (11 if side < 0 else 0)
     cat(k, x, 92, 1.0)
-a(f'<text x="181" y="{F-4}" font-size="2.6" fill="#8a7f72" text-anchor="end">活展 · 九命猫</text>')
+a(f'<text x="105" y="{F-2.7}" font-size="2.65" fill="#6b5140" text-anchor="middle" stroke="#fbf6ec" stroke-width="1.2" paint-order="stroke">你负责找咪，咪负责带路。</text>')
 
 # 正面外形线（剪这条）
 a(f'<path d="{head}" fill="none" stroke="{INK}" stroke-width="0.4"/>')
@@ -106,9 +106,9 @@ a(f'<path d="{head}" fill="none" stroke="{INK}" stroke-width="0.4"/>')
 a(f'<g transform="rotate(180 105 {F})">')
 a(f'<path d="{head}" fill="#fbf6ec"/>')
 tines("headclip", 0.3)
-a(f'<text x="105" y="34" font-size="6" font-weight="700" fill="{RED}" text-anchor="middle">熊手之夜 · 展线</text>')
-lines = ["酉之市那一夜，窗边的白猫，", "替出不去的主人去逛集市：", "从一个画框钻进另一个画框，",
-         "向三只住在画里的猫各讨一件吉祥物，", "天亮前挂满熊手，回到窗边。"]
+a(f'<text x="105" y="34" font-size="6" font-weight="700" fill="{RED}" text-anchor="middle">白猫的夜行记 · 五站</text>')
+lines = ["窗边的咪托你捎三份祝福。", "麻雀抖落一根羽毛，布猫陪你描一颗心，",
+         "青铜猫把第一束晨光送给你。", "等你回到那扇窗前，咪轻轻碰了碰你的手。", "“瞧，咱们看到同一座富士山了。”"]
 for i, s in enumerate(lines):
     a(f'<text x="105" y="{44 + i*5.2}" font-size="3.5" fill="{INK}" text-anchor="middle">{s}</text>')
 # 小路线
@@ -137,8 +137,8 @@ a('</g>')
 a(f'<line x1="72" y1="{F}" x2="99.5" y2="{F}" stroke="{INK}" stroke-width="0.35" stroke-dasharray="2 1.2"/>')
 a(f'<line x1="110.5" y1="{F}" x2="138" y2="{F}" stroke="{INK}" stroke-width="0.35" stroke-dasharray="2 1.2"/>')
 a(f'<line x1="99.5" y1="{F}" x2="110.5" y2="{F}" stroke="{RED}" stroke-width="0.8"/>')
-a(f'<text x="141" y="{F+1}" font-size="2.8" fill="{INK}">← 虚线向后对折</text>')
-a(f'<text x="141" y="{F+4.6}" font-size="2.8" fill="{RED}">红线剪开 1.1 cm，插柄</text>')
+a(f'<text x="164" y="{F-0.6}" font-size="2.8" fill="{INK}">← 虚线向后对折</text>')
+a(f'<text x="164" y="{F+3.8}" font-size="2.8" fill="{RED}">红线剪开 1.1 cm，插柄</text>')
 
 # ================= 柄条 =================
 hx0, hx1, hy = 10, 200, 249
@@ -161,4 +161,4 @@ for i, s_ in enumerate(steps):
     a(f'<text x="10" y="{284.5 + i*3.9}" font-size="2.6" fill="#5c544c">{s_}</text>')
 
 a('</svg>')
-open(sys.argv[1], "w").write("\n".join(o))
+open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(o))

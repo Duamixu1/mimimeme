@@ -18,7 +18,7 @@
           "id": "edo-01",
           "trigger": "enter",
           "speaker": "white-cat",
-          "text": "今天是酉之市。外面的人都去买熊手了。",
+          "text": "找到我啦？窗外的人要去赶酉之市，买把叫熊手的小竹耙。",
           "anim": "cat:sit-window",
           "next": "edo-02"
         },
@@ -26,7 +26,7 @@
           "id": "edo-02",
           "trigger": "after:edo-01",
           "speaker": "white-cat",
-          "text": "屋子的主人出不去。那我替她去逛。",
+          "text": "她今晚没能去。帮我给她带回三份祝福，好吗？",
           "anim": "cat:tail-flick",
           "next": "edo-03"
         },
@@ -62,7 +62,7 @@
           "id": "edo-05",
           "trigger": "after:edo-04",
           "speaker": "white-cat",
-          "text": "画框后面有路。跟我来，天亮前要回来。",
+          "text": "跟我来。每件作品里，都有一只咪接着给你带路。",
           "anim": "cat:jump-frame"
         }
       ]
@@ -157,7 +157,7 @@
           "id": "ny-03",
           "trigger": "gesture:trace",
           "speaker": "quilt-cat",
-          "text": "啊，腿能动了！这块红布叫「土耳其红」，是从印度传来的染法。",
+          "text": "啊，能伸个懒腰了！瞧，旁边有颗红心，也是用红布剪的。",
           "anim": "quilt:peel-off",
           "sfx": "thread-pull",
           "hint": "食指沿针脚描",
@@ -169,7 +169,7 @@
           "id": "ny-04",
           "trigger": "item:red-heart",
           "speaker": "quilt-cat",
-          "text": "带上被面上的红心。家可以用各处来的布拼出来。",
+          "text": "被面上的心留着。这颗新描的，带回去吧。",
           "anim": "quilt:wave",
           "hint": "在熊手窗里点「挂上」",
           "timeout": 20
@@ -204,7 +204,7 @@
           "id": "ldn-02",
           "trigger": "after:ldn-01",
           "speaker": "white-cat",
-          "text": "两只手按在玻璃上，一起数到三。",
+          "text": "伸出一只手，轻轻碰一下眼前的玻璃。",
           "anim": "cat:sit",
           "next": "ldn-03"
         },
@@ -215,7 +215,7 @@
           "text": "玻璃没了。捧起我，看胸口那只圣甲虫——它是早晨的太阳。",
           "anim": "glass:dissolve",
           "sfx": "glass-chime",
-          "hint": "双手按住玻璃",
+          "hint": "单手轻触玻璃",
           "timeout": 40,
           "give": "scarab",
           "next": "ldn-04"
@@ -224,7 +224,7 @@
           "id": "ldn-04",
           "trigger": "after:ldn-03",
           "speaker": "bastet",
-          "text": "非洲野猫是所有家猫的祖先。你们都是我的孩子。",
+          "text": "把这束光带回窗边吧，铜上的圣甲虫还会留在这里。",
           "anim": "bastet:scarab-glow",
           "next": "ldn-05"
         },
@@ -263,7 +263,7 @@
           "id": "fin-02",
           "trigger": "after:fin-01",
           "speaker": "white-cat",
-          "text": "也许她是自己选择留下的。",
+          "text": "挂高一点。她回来的时候，一抬头就能看见。",
           "anim": "cat:ears-down",
           "next": "fin-03"
         },
@@ -289,7 +289,7 @@
           "id": "fin-05",
           "trigger": "after:fin-04",
           "speaker": "white-cat",
-          "text": "这是我的第九条命。现在，它跟你回家。",
+          "text": "下回你来带路，好不好？",
           "anim": "cat:walk-to-visitor",
           "sfx": "purr"
         }

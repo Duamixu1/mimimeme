@@ -29,9 +29,9 @@ import com.pico.spatial.ui.design.Text
 
 private val CHARM_COLORS = mapOf("sparrow-feather" to Color(0xFF8A6A4A), "red-heart" to Color(0xFFC0262D), "scarab" to Color(0xFFD4A73A))
 private val CHARM_NOTES = mapOf(
-    "sparrow-feather" to "猫雀谐音「耄鹊」，长寿之喜",
-    "red-heart" to "被面上的心；红布是源自印度的「土耳其红」",
-    "scarab" to "早晨的太阳，重生",
+    "sparrow-feather" to "老树上飘下的雀羽，祝她长寿。",
+    "red-heart" to "照着被面新描的红心，等她回家。",
+    "scarab" to "青铜猫送的一束光，陪她看日出。",
 )
 
 /**
@@ -43,8 +43,8 @@ fun KumadeWindow(modifier: Modifier = Modifier) {
     val ui by TourStore.ui.collectAsState()
     val hung = ui.items.count { it.state == ItemState.HUNG }
     Column(modifier.fillMaxSize().background(Color(0xFF241C16)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("熊手", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("酉之市的熊手要挂满吉祥物，「把福气耙进门」。已挂 $hung / ${ui.items.size}", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+        Text("白猫的夜行记 · 三份祝福", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("把祝福挂在熊手上，替白猫把福气耙进门。已挂 $hung / ${ui.items.size}", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
         KumadeDrawing(ui.items.associate { it.id to (it.state == ItemState.HUNG) })
         // 章：每站最后一拍播完时盖在熊手柄上（有实物时工作人员给纸熊手盖章）
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -67,7 +67,7 @@ fun KumadeWindow(modifier: Modifier = Modifier) {
                 Box(Modifier.size(18.dp).clip(CircleShape).background(if (item.state == ItemState.NOT_YET) Color.White.copy(alpha = 0.15f) else CHARM_COLORS[item.id] ?: Gold))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text("${item.name} · ${item.stationTitle}", color = Color.White, fontSize = 16.sp)
-                    Text(if (item.state == ItemState.NOT_YET) "还没拿到" else CHARM_NOTES[item.id] ?: "", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                    Text(if (item.state == ItemState.NOT_YET) "等咪带你去找" else CHARM_NOTES[item.id] ?: "", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
                 }
                 when (item.state) {
                     ItemState.OFFERED -> Pill("挂上", { TourStore.hangItem(item.id) }, primary = true)

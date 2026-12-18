@@ -20,7 +20,7 @@ import com.pico.spatial.ui.platform.resize.ContainerResizeType
  * 三个容器：
  * - 展签窗（DefaultWindowContainer，Planar）：当前站、作品信息、开始 / 调试
  * - 熊手窗（WindowContainer，Planar）：收集到的吉祥物，点「挂上」触发 item:<id>
- * - 熊手之夜（Stage）：五站的虚拟替身、猫、台词气泡；手部追踪只在这里（Full Space）有数据
+ * - 白猫的夜行记（Stage）：五站的虚拟替身、猫、台词气泡；手部追踪只在这里（Full Space）有数据
  */
 fun mainApp(scope: SpatialAppScope) =
     with(scope) {

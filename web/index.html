@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>活展 · 九命猫</title>
-<meta name="description" content="在展品前，让展品里的猫活过来：读、问、看、走进去、放出来。PICO 头显作品「活展」的网页体验版。">
+<title>跟着咪去看展</title>
+<link rel="icon" href="/mimi.svg" type="image/svg+xml">
+<meta name="description" content="你负责找咪，咪负责带路。跟着四只猫，从江户版画、朝鲜绘画、美国贴布被和古埃及青铜像里，找出容易错过的细节。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap">
@@ -25,39 +26,40 @@
   <circle cx="22" cy="22" r="2.6" class="dot"/>
 </svg>
 <div id="say" class="say" hidden></div>
-<!-- 四馆寻猫：桌上沙盘地图（首页背景） -->
+<!-- 跟着咪去看展：桌上沙盘地图（首页背景） -->
 <canvas id="map-stage" aria-label="桌上沙盘：四座博物馆" hidden></canvas>
 <!-- 在展厅里找猫 -->
 <div id="find" class="find" role="status" hidden>
   <p class="eyebrow" id="find-where"></p>
-  <b id="find-title">听，有猫在叫</b>
+  <b id="find-title">听，咪在这儿！</b>
   <span id="find-hint"></span>
-  <button type="button" class="linkbtn" id="find-skip">直接看展品</button>
+  <button type="button" class="linkbtn" id="find-skip">直接去见咪</button>
 </div>
 
 <!-- 顶栏 -->
 <header id="top">
-  <button class="brand" id="go-home" type="button" title="回到展览首页"><b>活展</b><span>九命猫</span></button>
-  <nav id="exhibit-tabs" aria-label="切换展品"></nav>
+  <button class="brand" id="go-home" type="button" title="回到看展地图" aria-label="跟着咪去看展，回到看展地图"><img src="/mimi.svg" alt="" width="30" height="30"><b>跟着咪去看展</b></button>
+  <nav id="exhibit-tabs" aria-label="直接拜访一位向导"></nav>
   <div class="top-right">
-    <span class="space-chip" id="space-chip">Shared Space</span>
+    <span class="space-chip" id="space-chip">看展地图</span>
     <button class="ghost" id="reality-btn" type="button">打开摄像头</button>
-    <button class="ghost" id="pico-btn" type="button" aria-expanded="false">在 PICO 上</button>
+    <button class="ghost" id="pico-btn" type="button" aria-expanded="false">PICO 体验</button>
   </div>
 </header>
 
 <!-- 首页：展览入口 -->
 <section id="home" class="home">
   <div class="home-inner">
-    <p class="eyebrow">活展 · 网页体验版</p>
-    <h1>九命猫</h1>
-    <p class="lede" id="home-sub">四只来自不同博物馆的猫。从桌上的沙盘出发，点一座馆，走进它最好看的那间房，循着猫叫找到展品，再读它、问它、走进它的时代，把它放出来。</p>
+    <p class="eyebrow edition">博物馆漫游　/　网页体验</p>
+    <h1>跟着咪去看展</h1>
+    <p class="lede" id="home-sub">你负责找咪，咪负责带路。</p>
+    <p class="invite" id="invite">选一件作品，跟着咪看一处容易错过的细节。</p>
     <div class="cards" id="cards"></div>
     <div class="home-actions">
-      <button class="primary" id="scan-btn" type="button">用摄像头认出展品</button>
-      <span class="hint" id="scan-hint">对准四件展品中任意一件的原作、打印件或另一块屏幕上的图</span>
+      <button class="scan-option" id="scan-btn" type="button">用摄像头识别作品</button>
+      <span class="hint" id="scan-hint">也可对准原作、印刷品或屏幕上的图片。</span>
     </div>
-    <p class="fine">这是 PICO 头显作品「活展」的网页版，界面按头显里的窗口来画。没有摄像头也能体验：展厅用的是四座馆真实房间的照片（作品是示意陈列）。</p>
+    <p class="fine">不开摄像头也能逛展。展厅实景取材于博物馆，作品为示意陈列，实际收藏机构见展签。</p>
   </div>
 </section>
 
@@ -65,29 +67,32 @@
 <main id="hud" hidden>
   <!-- 展签窗 -->
   <section class="win" id="win-label" aria-label="展签窗">
-    <div class="win-bar"><span>展签窗 · PLANAR</span><button type="button" class="collapse" id="label-collapse" aria-label="收起展签窗">–</button></div>
+    <div class="win-bar"><span>作品展签</span><button type="button" class="collapse" id="label-collapse" aria-label="收起展签窗">–</button></div>
     <div class="win-body">
       <p class="l-series" id="l-series"></p>
       <h2 class="l-title" id="l-title"></h2>
       <p class="l-meta" id="l-meta"></p>
-      <p class="l-sum clamp" id="l-sum"></p>
+      <button class="clue" type="button" id="clue" aria-controls="l-detail" aria-expanded="false" hidden>
+          <span id="clue-guide"></span><b id="clue-question"></b>
+        </button>
+        <p class="l-sum clamp" id="l-sum"></p>
       <button type="button" class="linkbtn" id="l-more" aria-expanded="false">展开简介</button>
       <div class="detail" id="l-detail" hidden></div>
       <div class="entries">
-        <button type="button" class="entry" data-go="ask"><b>问它</b><span>对话窗</span></button>
-        <button type="button" class="entry" data-go="video"><b>看视频</b><span>视频窗</span></button>
-        <button type="button" class="entry" data-go="enter"><b>走进去</b><span>STAGE · PROGRESSIVE</span></button>
-        <button type="button" class="entry" data-go="release"><b>放它出来</b><span>STAGE · MIXED</span></button>
+        <button type="button" class="entry" data-go="ask"><b>和咪聊聊</b><span>听它讲作品</span></button>
+        <button type="button" class="entry" data-go="video"><b>看短片</b><span>放大原作细节</span></button>
+        <button type="button" class="entry" data-go="enter"><b>去它的时代</b><span id="era-name">跟咪走进场景</span></button>
+        <button type="button" class="entry" data-go="release"><b>邀咪来身边</b><span>和它一起逛展厅</span></button>
       </div>
-      <div class="souv">你带回来的<div class="souv-list" id="souv"><em>走进去或放它出来以后，这里会多一样东西。</em></div></div>
-      <button type="button" class="next-life" id="next-life" hidden><span class="eyebrow">九命 · 下一只猫</span><b></b><small></small></button>
+      <div class="souv">看展纪念<div class="souv-list" id="souv"><em>去它的时代或邀咪来身边，稍等片刻，就能收下小纪念。</em></div></div>
+      <button type="button" class="next-life" id="next-life" hidden><span class="eyebrow">下一站</span><b></b><small></small></button>
       <p class="credit" id="l-credit"></p>
     </div>
   </section>
 
   <!-- 展品体 -->
   <section class="win" id="win-volume" aria-label="展品体">
-    <div class="win-bar"><span>展品体 · VOLUMETRIC</span><span class="muted">拖动旋转 · 点一下听声音</span></div>
+    <div class="win-bar"><span>看原作</span><span class="muted">拖动旋转 · 点标记看细节</span></div>
     <div class="vol-stage" id="vol-stage"><canvas id="vol-canvas"></canvas></div>
     <div class="vol-tools">
       <button type="button" class="btn-g" id="vol-flip">翻到背面</button>
@@ -100,12 +105,12 @@
 
   <!-- 对话窗 -->
   <section class="win" id="win-chat" aria-label="对话窗" hidden>
-    <div class="win-bar"><span>对话窗 · PLANAR</span><button type="button" data-close="chat" aria-label="关闭对话窗">×</button></div>
+    <div class="win-bar"><span>和咪聊聊</span><button type="button" data-close="chat" aria-label="关闭对话窗">×</button></div>
     <div class="chat-log" id="chat-log" aria-live="polite"></div>
     <div class="chips" id="chat-chips"></div>
     <form class="chat-form" id="chat-form">
       <button type="button" class="btn-g" id="chat-mic" title="按住说话" hidden>说</button>
-      <input id="chat-input" autocomplete="off" placeholder="问展品里的猫…" maxlength="200">
+      <input id="chat-input" autocomplete="off" placeholder="咪，你在看什么？" maxlength="200">
       <button type="submit" class="btn-g primary" id="chat-send">问</button>
     </form>
     <div class="chat-note"><span id="chat-note">正在连接…</span><label class="tts"><input type="checkbox" id="tts-on"> 朗读</label></div>
@@ -113,7 +118,7 @@
 
   <!-- 视频窗 -->
   <section class="win" id="win-video" aria-label="视频窗" hidden>
-    <div class="win-bar"><span>视频窗 · PLANAR</span><button type="button" data-close="video" aria-label="关闭视频窗">×</button></div>
+    <div class="win-bar"><span>跟咪看短片</span><button type="button" data-close="video" aria-label="关闭视频窗">×</button></div>
     <div class="vid-screen"><canvas id="vid-canvas" width="640" height="400"></canvas></div>
     <div class="vid-cap" aria-live="polite"><b id="vid-title"></b><span id="vid-caption"></span></div>
     <div class="vid-ctl">
@@ -125,7 +130,7 @@
 
   <!-- 章节窗（走进去） -->
   <section class="win" id="win-stage" aria-label="Stage 控制" hidden>
-    <div class="win-bar"><span id="stage-title">STAGE</span><button type="button" data-close="stage" aria-label="回到现在">×</button></div>
+    <div class="win-bar"><span id="stage-title">跟上咪</span><button type="button" data-close="stage" aria-label="回到展签">×</button></div>
     <div class="win-body">
       <div id="stage-chapters"></div>
       <div class="immersion" id="immersion">
@@ -135,8 +140,8 @@
       </div>
       <p class="muted" id="stage-hint"></p>
       <div class="stage-actions">
-        <button type="button" class="btn-g" id="emit-btn">再放一些出来</button>
-        <button type="button" class="btn-g primary" id="exit-stage">回到现在</button>
+        <button type="button" class="btn-g" id="emit-btn">再看一次</button>
+        <button type="button" class="btn-g primary" id="exit-stage">回到展签</button>
       </div>
     </div>
   </section>
@@ -144,16 +149,15 @@
 
 <!-- 在 PICO 上：每一步对应的头显能力 -->
 <aside id="pico" hidden>
-  <p class="eyebrow">此刻在 PICO 上</p>
+  <p class="eyebrow">跟着咪去看展 · 两种玩法</p>
   <h3 id="pc-title"></h3>
   <dl>
-    <dt>空间状态</dt><dd id="pc-space"></dd>
-    <dt>窗口</dt><dd id="pc-wins"></dd>
-    <dt>SDK 能力</dt><dd id="pc-sdk"></dd>
-    <dt>网页里</dt><dd id="pc-web"></dd>
+    <dt>网页进度</dt><dd id="pc-space"></dd>
+    <dt>眼前所见</dt><dd id="pc-wins"></dd>
+    <dt>头显体验</dt><dd id="pc-sdk"></dd>
+    <dt>网页体验</dt><dd id="pc-web"></dd>
   </dl>
-  <p class="eyebrow">联动记录</p>
-  <ol class="log" id="log"></ol>
+  <details><summary>查看交互记录</summary><ol class="log" id="log"></ol></details>
 </aside>
 
 <div id="toast" role="status" hidden></div>

@@ -1,5 +1,5 @@
-// 四馆寻猫的入口：桌上沙盘地图（src/tour/map.js）的画布、镜头和点选。
-// 主流程只管 show / hide / focus，点楼后回调 onPick(roomId)。见 docs/四馆寻猫.md。
+// 跟着咪去看展的入口：桌上沙盘地图（src/tour/map.js）的画布、镜头和点选。
+// 主流程只管 show / hide / focus，点楼后回调 onPick(roomId)。见 docs/跟着咪去看展·网页导览.md。
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -29,7 +29,7 @@ export async function createTour({ canvas, rooms, onPick, onHover }) {
   desk.position.y = -0.02;
   scene.add(desk);
 
-  const map = createTableMap({ rooms, quality: touch ? 'low' : 'high', modelBase: `${BASE}models/` });
+  const map = createTableMap({ rooms, quality: touch ? 'low' : 'high', modelBase: `${BASE}models/`, paperBase: `${BASE}tour/map-models/paper.png` });
   scene.add(map.group);
 
   const controls = new OrbitControls(camera, canvas);
@@ -39,26 +39,34 @@ export async function createTour({ canvas, rooms, onPick, onHover }) {
   controls.minPolarAngle = Math.PI * 0.12;
   controls.minDistance = 0.6; controls.maxDistance = 2.6;
 
-  // 首页左侧有面板：桌面宽屏时把沙盘往右挪一点，别被面板挡住
-  const shift = new THREE.Vector3();
+  // 在地图可见区域内取景，窄屏时给下方的作品列表留出位置。
   function homeView() {
     const v = map.view;
-    const wide = innerWidth > 900;
-    shift.set(wide ? -0.22 : 0, 0, wide ? 0 : 0.18);
-    camera.position.copy(v.position).add(shift);
-    controls.target.copy(v.target).add(shift);
+    const w = innerWidth, h = innerHeight;
+    const wide = w > 900;
+    const aside = wide ? 440 : 0;
+    const top = wide ? 0 : (w <= 560 ? 82 : 46);
+    const availableH = wide ? h : h * .44 - top;
+    const size = Math.max(1, Math.min((w - aside) * .96, availableH * 1.23));
+    const scale = Math.max(1, h * 1.08 / size);
+    controls.maxDistance = Math.max(2.6, scale * 1.8);
+    camera.position.copy(v.position).sub(v.target).multiplyScalar(scale).add(v.target);
+    controls.target.copy(v.target);
+    camera.setViewOffset(w, h, -aside / 2, (h - availableH) / 2 - top, w, h);
     controls.update();
   }
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h;
+    if (!busy && visible) homeView();
+    else camera.updateProjectionMatrix();
   }
-  addEventListener('resize', resize); resize(); homeView();
 
   // 悬停和点击（拖动超过 5 px 算转视角，不算点）
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   let down = null, busy = false, visible = true;
+  addEventListener('resize', resize); resize();
   const setPtr = e => {
     const r = canvas.getBoundingClientRect();
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -103,12 +111,26 @@ export async function createTour({ canvas, rooms, onPick, onHover }) {
     async focus(roomId) {
       if (busy) return false;
       busy = true; controls.enabled = false; canvas.style.cursor = '';
+      const view = camera.view;
+      if (view?.enabled) {
+        const { offsetX, offsetY, fullWidth: w, fullHeight: h } = view;
+        const start = performance.now();
+        await new Promise(resolve => {
+          function center(now) {
+            const k = Math.max(0, 1 - (now - start) / 340);
+            camera.setViewOffset(w,h,offsetX*k*k,offsetY*k*k,w,h);
+            if (k > 0) requestAnimationFrame(center);
+            else { camera.clearViewOffset(); resolve(); }
+          }
+          requestAnimationFrame(center);
+        });
+      }
       try { return await map.focus(roomId, camera); }
       finally { busy = false; }
     },
     show() {
       visible = true; canvas.hidden = false;
-      map.resume(); homeView();
+      map.resume();
       controls.enabled = true;
       resize();
     },
